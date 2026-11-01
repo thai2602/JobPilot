@@ -21,7 +21,6 @@ export default function Footer() {
       ? [
          { label: "Trung tâm tài khoản", href: "/ho-so-nguoi-dung" },
          { label: "CV của tôi", href: "/cv-cua-toi" },
-         { label: "Đã ứng tuyển", href: "/cong-viec-da-ung-tuyen" },
          { label: "Việc làm đã lưu", href: "/viec-lam-da-luu" },
       ]
       : [
@@ -111,7 +110,7 @@ export default function Footer() {
                         {[
                            { label: "Tư vấn nghề nghiệp", href: "/cam-nang" },
                            { label: "Hướng dẫn viết CV", href: "/cv-mau" },
-                           { label: "Kinh nghiệm phỏng vấn", href: "/cam-nang" },
+                           { label: "Kinh nghiệm phỏng vấn", href: "/cam-nang/chuan-bi-phong-van-dau-tien" },
                         ].map((item, i) => {
                            const isActive = pathname === item.href;
                            return (

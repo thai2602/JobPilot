@@ -313,7 +313,7 @@ export default function SavedJobsPage() {
             </span>
             <h1 className="mt-5 text-3xl font-black tracking-tight text-slate-950 md:text-4xl">Việc làm đã lưu</h1>
             <p className="mt-3 text-sm leading-7 text-slate-600 md:text-base">
-              Xem lại các vị trí bạn quan tâm, so sánh thông tin và tiếp tục ứng tuyển khi đã sẵn sàng.
+              Xem lại các vị trí bạn quan tâm, so sánh thông tin và tham khảo mức lương, yêu cầu công việc.
             </p>
           </div>
 
@@ -405,7 +405,7 @@ export default function SavedJobsPage() {
           </div>
           <h2 className="mt-5 text-xl font-black text-slate-950">Bạn chưa lưu công việc nào</h2>
           <p className="mx-auto mt-2 max-w-lg text-sm leading-7 text-slate-600">
-            Nhấn biểu tượng lưu tại một tin tuyển dụng để quay lại xem và ứng tuyển sau.
+            Nhấn biểu tượng lưu tại một tin tuyển dụng để quay lại xem lại sau.
           </p>
           <Link
             href="/tim-viec"

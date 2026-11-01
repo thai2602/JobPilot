@@ -11,10 +11,7 @@ import {
 import { toVietnameseJobTitle } from "../../utils/jobTitle";
 import { generateSlug } from "../../utils/slug";
 import { readAuthUser } from "../../utils/auth";
-import { hasCreatedCv } from "../../utils/cv";
-import ApplyCvModal from "../../components/ApplyCvModal";
 import { jobsApi } from "../../services/jobsApi";
-import { applicationsApi } from "../../services/applicationsApi";
 import { savedJobsApi } from "../../services/savedJobsApi";
 import { mapApiJob, type Job } from "./jobMapping";
 
@@ -30,8 +27,6 @@ export default function JobDetailPage() {
    const [activeTab, setActiveTab] = useState<"description" | "requirements" | "benefits">("description");
    const [toast, setToast] = useState<{ kind: "success" | "error"; message: string } | null>(null);
    const [isSaved, setIsSaved] = useState(false);
-   const [isApplied, setIsApplied] = useState(false);
-   const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
 
    useEffect(() => {
       if (job) document.title = `${job.title} – ${job.company} | JobPilot`;
@@ -72,67 +67,13 @@ export default function JobDetailPage() {
    useEffect(() => {
       if (!job) return;
       const savedRaw = localStorage.getItem("jobpilot_saved_jobs");
-      const appliedRaw = localStorage.getItem("jobpilot_applications");
       const saved: any[] = savedRaw ? (JSON.parse(savedRaw) ?? []).filter(Boolean) : [];
-      const applied: any[] = appliedRaw ? (JSON.parse(appliedRaw) ?? []).filter(Boolean) : [];
       setIsSaved(saved.some((s) => s && s.title === job.title && s.company === job.company));
-      setIsApplied(applied.some((a) => a && a.title === job.title && a.company === job.company));
    }, [job]);
 
    const showToast = (message: string, kind: "success" | "error" = "success") => {
       setToast({ message, kind });
       setTimeout(() => setToast(null), 2600);
-   };
-
-   const handleApply = () => {
-      if (job?.expired) { showToast("Tin tuyển dụng này đã hết hạn ứng tuyển.", "error"); return; }
-      if (!readAuthUser()) { showToast("Bạn cần đăng nhập trước khi ứng tuyển.", "error"); return; }
-      if (!hasCreatedCv()) { showToast("Bạn chưa có CV. Vui lòng tạo CV trước.", "error"); return; }
-      if (isApplied) { showToast("Bạn đã ứng tuyển vị trí này rồi.", "error"); return; }
-      setIsApplyModalOpen(true);
-   };
-
-   const handleConfirmApply = async (cvId: number) => {
-      setIsApplyModalOpen(false);
-      let finalId = `${job!.company}-${job!.title}-${Date.now()}`;
-      if (job!.id) {
-         try {
-            const data = await applicationsApi.create({ jobId: job!.id, cvId });
-            finalId = `api-${data.id}`;
-         } catch (err) {
-            console.error("Lỗi gửi application lên API:", err);
-            showToast(
-               err instanceof Error ? `Không thể ứng tuyển: ${err.message}` : "Không thể ứng tuyển trên máy chủ.",
-               "error",
-            );
-            return;
-         }
-      }
-
-      const application = {
-         id: finalId,
-         jobId: job!.id,
-         company: job!.company,
-         title: job!.title,
-         salary: job!.salary,
-         place: job!.place,
-         appliedAt: new Date().toLocaleString("vi-VN"),
-         status: "Đang chờ xác nhận",
-         trackingNote: "Hồ sơ đã được gửi lên hệ thống và đang chờ phản hồi.",
-         cvId,
-      };
-
-      try {
-         const raw = localStorage.getItem("jobpilot_applications");
-         const current = raw ? JSON.parse(raw) : [];
-         const updated = [application, ...(Array.isArray(current) ? current : [])];
-         localStorage.setItem("jobpilot_applications", JSON.stringify(updated));
-         window.dispatchEvent(new Event("jobpilot-data-updated"));
-         setIsApplied(true);
-         showToast("Ứng tuyển thành công! Hồ sơ của bạn đã được ghi nhận.");
-      } catch {
-         showToast("Không thể lưu ứng tuyển vào trình duyệt.", "error");
-      }
    };
 
    const handleToggleSave = async () => {
@@ -270,15 +211,11 @@ export default function JobDetailPage() {
                   >
                      <Bookmark className={`w-5 h-5 ${isSaved ? "fill-rose-500" : ""}`} />
                   </button>
-                  <button
-                     onClick={handleApply}
-                     disabled={isApplied || job.expired}
-                     className={`flex-1 md:flex-none px-8 py-3 rounded-xl text-sm font-extrabold text-white transition-all shadow-md cursor-pointer ${
-                        isApplied || job.expired ? "bg-slate-300 text-slate-500 cursor-not-allowed" : "bg-emerald-600 hover:bg-emerald-800 active:scale-95 shadow-emerald-600/20"
-                     }`}
-                  >
-                     {isApplied ? "Đã ứng tuyển" : job.expired ? "Đã hết hạn ứng tuyển" : "Ứng tuyển ngay"}
-                  </button>
+                  {job.expired && (
+                     <span className="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold border border-slate-200">
+                        Tin đã hết hạn, chỉ để tham khảo
+                     </span>
+                  )}
                </div>
             </div>
 
@@ -303,7 +240,7 @@ export default function JobDetailPage() {
                   </p>
                </div>
                <div className="space-y-1">
-                  <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Hạn nộp hồ sơ</p>
+                  <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Hạn tuyển dụng</p>
                   <p className={`text-sm font-bold flex items-center gap-1.5 ${job.expired ? "text-rose-600" : "text-slate-700"}`}>
                      <CalendarClock className={`w-4 h-4 ${job.expired ? "text-rose-400" : "text-slate-500"}`} />
                      {job.deadline ?? "Không thời hạn"}{job.expired ? " (đã hết hạn)" : ""}
@@ -398,13 +335,6 @@ export default function JobDetailPage() {
                </div>
             </div>
          )}
-
-         {/* Apply Modal */}
-         <ApplyCvModal
-            isOpen={isApplyModalOpen}
-            onClose={() => setIsApplyModalOpen(false)}
-            onConfirm={handleConfirmApply}
-         />
       </div>
    );
 }

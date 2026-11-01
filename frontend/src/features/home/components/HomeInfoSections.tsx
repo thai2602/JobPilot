@@ -1,115 +1,96 @@
 import Link from "next/link";
-import { ArrowRight, Briefcase, Building2, Compass, FileText, ShieldCheck, Wallet } from "lucide-react";
+import { ArrowRight, BookOpen, Bot, FileText, Search } from "lucide-react";
+import cvImage from "../../../assets/banner/company/image_2.png";
+import handbookImage from "../../../assets/banner/company/image_3.png";
 
-const highlights = [
-   { title: "Tin tổng hợp, có nguồn", desc: "Tin tuyển dụng được tổng hợp từ các trang việc làm công khai, ghi rõ hạn nộp.", accent: "#047857", icon: ShieldCheck },
-   { title: "Lọc theo địa điểm", desc: "Tìm nhanh việc làm theo tỉnh thành, cấp bậc và hình thức làm việc.", accent: "#0369a1", icon: Compass },
-   { title: "Minh bạch thu nhập", desc: "Hiển thị khoảng lương khi nhà tuyển dụng công bố, kèm thống kê lương theo ngành.", accent: "#7c3aed", icon: Wallet },
-];
-
-const quickLinks = [
+const photoTools = [
    {
-      title: "Tìm việc nhanh",
-      desc: "Tìm đúng cơ hội theo vị trí, cấp bậc, hình thức làm việc và mức thu nhập kỳ vọng.",
-      to: "/tim-viec",
-      icon: Briefcase,
-      accent: "#059669",
-   },
-   {
-      title: "Danh sách công ty",
-      desc: "Đánh giá doanh nghiệp theo văn hóa, phúc lợi và nhu cầu tuyển dụng theo từng ngành.",
-      to: "/cong-ty",
-      icon: Building2,
-      accent: "#0284c7",
-   },
-   {
-      title: "Kho CV mẫu",
-      desc: "Lựa chọn mẫu CV chuyên nghiệp theo ngành nghề và cấp độ kinh nghiệm của bạn.",
-      to: "/cv-mau",
+      title: "Tạo CV miễn phí",
+      desc: "Bốn mẫu CV, nhập từ PDF có sẵn và trợ lý AI chấm điểm trước khi gửi.",
+      href: "/cv-mau",
       icon: FileText,
-      accent: "#7c3aed",
+      image: cvImage,
+   },
+   {
+      title: "Cẩm nang tìm việc",
+      desc: "Hướng dẫn ngắn cho từng bước: viết CV, phỏng vấn, đàm phán lương.",
+      href: "/cam-nang",
+      icon: BookOpen,
+      image: handbookImage,
    },
 ];
 
-/** "Tại sao nên tìm việc qua JobPilot?" */
-export function WhyJobPilot() {
+/** Khối công cụ: một thẻ lớn dẫn sang trang tiện ích, hai thẻ ảnh cho CV và cẩm nang. */
+export function HomeTools() {
    return (
-      <>
-         <div className="flex items-start gap-3 mb-4">
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">Tại sao nên tìm việc qua JobPilot?</h2>
-         </div>
-         <section className="rounded-[12px] border border-gray-200/80 bg-white px-6 py-8 md:px-8">
-            <div className="grid gap-6 md:grid-cols-3">
-               {highlights.map(({ title, desc, accent, icon: Icon }) => (
-                  <article key={title} className="rounded-[12px] border border-gray-200/80 bg-white p-6 shadow-sm text-center">
-                     <div className="flex flex-col items-center gap-4">
-                        <div className="h-16 w-16 flex items-center justify-center rounded-full border border-slate-200">
-                           <Icon className="h-8 w-8" style={{ color: accent }} />
-                        </div>
-                        <div>
-                           <h4 className="text-lg font-semibold text-slate-900">{title}</h4>
-                           <p className="mt-2 text-sm text-slate-600 max-w-[22rem] mx-auto">{desc}</p>
-                        </div>
-                     </div>
-                  </article>
-               ))}
-            </div>
-         </section>
-      </>
-   );
-}
-
-export function SignUpCta() {
-   return (
-      <section className="rounded-[16px] border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white px-6 py-8 shadow-[0_4px_16px_rgba(16,185,129,0.08)] md:px-10 md:py-12">
-         <div className="space-y-6 lg:space-y-4 lg:flex lg:items-center lg:justify-between">
-            <div className="max-w-2xl">
-               <h2 className="text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">
-                  Bắt đầu hành trình tìm việc
-               </h2>
-               <p className="mt-4 text-base leading-7 text-emerald-800 max-w-xl">
-                  Đăng ký miễn phí để lưu việc làm, theo dõi công ty yêu thích và sử dụng công cụ hỗ trợ tìm việc của JobPilot.
-               </p>
-            </div>
-            <Link
-               href="/dang-ky"
-               className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 px-6 py-3 text-sm font-semibold text-white shadow transition-colors lg:shrink-0"
-            >
-               Đăng ký tài khoản
+      <section aria-labelledby="home-tools-title" className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
+         <div className="flex flex-col rounded-3xl bg-slate-100 p-6 sm:p-8">
+            <h2 id="home-tools-title" className="text-3xl font-black tracking-tight text-slate-900">Công cụ cho người tìm việc</h2>
+            <p className="mb-8 mt-3 max-w-md text-[15px] leading-relaxed text-slate-700">
+               Miễn phí, không cần cài đặt: tính lương Gross ⇄ Net theo quy định 2026, xem mặt bằng lương và việc làm theo mức lương mong muốn.
+            </p>
+            <Link href="/tien-ich" className="mt-auto inline-flex w-fit items-center gap-1.5 rounded-full bg-emerald-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-800">
+               Mở trang tiện ích <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
          </div>
+         {photoTools.map(({ title, desc, href, icon: Icon, image }) => (
+            <Link key={href} href={href} className="group relative min-h-[260px] overflow-hidden rounded-3xl bg-slate-800">
+               <img src={image.src} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/50 to-slate-950/20" aria-hidden="true" />
+               <div className="relative flex h-full flex-col p-5">
+                  <span className="grid h-11 w-11 place-items-center rounded-full bg-white/20 text-white backdrop-blur">
+                     <Icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <h3 className="mt-auto pt-16 text-xl font-black text-white">{title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-200">{desc}</p>
+               </div>
+            </Link>
+         ))}
       </section>
    );
 }
 
-export function QuickLinks() {
+const steps = [
+   { icon: FileText, title: "Tạo CV", desc: "Chọn mẫu hoặc nhập từ CV PDF có sẵn, chỉnh trong vài phút." },
+   { icon: Search, title: "Tìm việc phù hợp", desc: "Lọc theo địa điểm, cấp bậc, mức lương và xem gợi ý theo CV." },
+   { icon: Bot, title: "Hỏi trợ lý AI", desc: "Nhờ trợ lý AI nhận xét CV, so sánh mức lương và tư vấn hướng đi dựa trên dữ liệu tin tuyển dụng." },
+];
+
+export function HowItWorks() {
    return (
-      <section>
-         <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">
-               Khám phá các chuyên mục
-            </h2>
-         </div>
-         <div className="grid gap-5 md:grid-cols-3">
-            {quickLinks.map(({ title, desc, to, accent, icon: Icon }) => (
-               <Link key={to} href={to} className="group">
-                  <article className="rounded-[12px] border border-gray-200 bg-white p-6 shadow-sm hover:shadow-md transition">
-                     <div className="flex flex-col items-center text-center gap-4">
-                        <div className="h-14 w-14 flex items-center justify-center rounded-full border border-slate-200">
-                           <Icon className="h-7 w-7" style={{ color: accent }} />
-                        </div>
-                        <div>
-                           <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
-                           <p className="mt-2 text-sm leading-6 text-slate-600">{desc}</p>
-                        </div>
-                        <span className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-slate-700 transition-transform duration-200 group-hover:translate-x-1">
-                           Xem ngay <ArrowRight className="h-4 w-4" />
-                        </span>
-                     </div>
-                  </article>
-               </Link>
+      <section aria-labelledby="steps-title">
+         <h2 id="steps-title" className="text-2xl font-black tracking-tight text-slate-900">Bắt đầu chỉ với 3 bước</h2>
+         <ol className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {steps.map(({ icon: Icon, title, desc }, index) => (
+               <li key={title} className="flex gap-4">
+                  <span className="relative grid h-14 w-14 shrink-0 place-items-center rounded-full border-2 border-dashed border-emerald-700 text-emerald-800">
+                     <Icon className="h-6 w-6" aria-hidden="true" />
+                     <span className="absolute -right-1 -top-1 grid h-6 w-6 place-items-center rounded-full bg-emerald-900 text-[12px] font-black text-white">{index + 1}</span>
+                  </span>
+                  <div>
+                     <h3 className="text-base font-black text-slate-900">{title}</h3>
+                     <p className="mt-1 text-sm leading-relaxed text-slate-700">{desc}</p>
+                  </div>
+               </li>
             ))}
+         </ol>
+      </section>
+   );
+}
+
+/** Chỉ hiện với khách chưa đăng nhập. */
+export function SignUpCta() {
+   return (
+      <section className="flex flex-col gap-5 rounded-[28px] bg-emerald-900 px-5 py-8 sm:px-10 md:flex-row md:items-center md:justify-between">
+         <div className="max-w-2xl">
+            <h2 className="text-2xl font-black tracking-tight text-white">Lưu việc, quản lý CV ở một chỗ</h2>
+            <p className="mt-2 text-[15px] leading-relaxed text-emerald-100">
+               Tài khoản miễn phí giúp bạn lưu tin tuyển dụng, tạo nhiều phiên bản CV và hỏi trợ lý AI về định hướng nghề nghiệp.
+            </p>
          </div>
+         <Link href="/dang-ky" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-emerald-900 hover:bg-emerald-50">
+            Tạo tài khoản <ArrowRight className="h-4 w-4" aria-hidden="true" />
+         </Link>
       </section>
    );
 }

@@ -6,7 +6,8 @@
   </a>
 </p>
 
-<h1 align="center"><b>IE303 Course Project: Career Analysis and Job Search Platform</b></h1>
+<h1 align="center"><b>IE207 Project: Standardization and Retrieval of Real-World Recruitment Data Using Hybrid RAG for Career Counseling</b></h1>
+<h3 align="center">An Application in a Job Analytics and Search Platform</h3>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Java-21-orange?style=for-the-badge&logo=openjdk" alt="Java 21" />
@@ -19,24 +20,20 @@
 
 ## Course Information
 
-- **Course:** Java Technology (IE303)
-- **Class:** IE303.Q21.CNVN
-- **Academic term:** Semester 2, 2025–2026
+- **Course:** Project (Đồ án) (IE207)
+- **Class:** IE207.R11.CNVN
+- **Academic term:** Semester 1, 2026–2027
 - **Instructor:** Huỳnh Văn Tín, M.Sc.
 
-## Team Members
+## Author
 
-| No. | Student ID | Full Name | Role | GitHub | Email |
-| :-- | :--------- | :-------- | :--- | :----- | :---- |
-| 1 | 23521416 | Lê Hoàng Thái | Team Leader | [thai2602](https://github.com/thai2602) | <23521416@gm.uit.edu.vn> |
-| 2 | 23521478 | Lê Trần Đức Thiện | Member | — | <23521478@gm.uit.edu.vn> |
-| 3 | 23521664 | Nguyễn Tấn Trọng | Member | — | <23521664@gm.uit.edu.vn> |
-| 4 | 23521720 | Nguyễn Minh Tuấn | Member | [MinhTuan-K18](https://github.com/MinhTuan-K18) | <23521720@gm.uit.edu.vn> |
+| Student ID | Full Name | GitHub | Email |
+| :--------- | :-------- | :----- | :---- |
+| 23521416 | Lê Hoàng Thái | [thai2602](https://github.com/thai2602) | <23521416@gm.uit.edu.vn> |
 
 ## Useful Links
 
-- **Project report:** Coming soon
-- **Task assignments:** [IE303 Project Management](https://docs.google.com/spreadsheets/d/1uTk0Fm5hLVeCZlcBdFD41b2_mcxjzoDZoWpbaZZQnUc/edit?usp=sharing)
+- **Project report:** [docs/bai-thu-hoach](docs/bai-thu-hoach) (draft, in Vietnamese)
 - **Database ERD:** [docs/db-erd.png](docs/db-erd.png)
 - **Vietnamese README:** [Original Vietnamese version](pri_docs/README.vi.md)
 
@@ -54,7 +51,7 @@
 
 ## Overview
 
-**JobPilot** is a full-stack career platform that combines job discovery, company profiles, CV management, online applications, and an AI assistant for career guidance. The application uses a Next.js frontend, a Spring Boot REST API backend, and PostgreSQL/ParadeDB for transactional storage, vector retrieval, and lexical search.
+**JobPilot** is a full-stack career platform that combines job discovery, company profiles, CV management, and an AI assistant for career guidance. Job postings are crawled and refreshed periodically as reference data for comparison and career advice; JobPilot does not accept applications and has no recruiter role. The application uses a Next.js frontend, a Spring Boot REST API backend, and PostgreSQL/ParadeDB for transactional storage, vector retrieval, and lexical search.
 
 The current data pipeline uses PostgreSQL as the canonical source for job postings and company information. Active jobs and historical records are embedded into separate pgvector stores and retrieved through a Hybrid RAG pipeline.
 
@@ -104,14 +101,14 @@ crawler.companies / crawler.jobs
 - Google Sign-In.
 - JWT protection for account operations.
 - User profile management.
-- Saved jobs and applications synchronized through the backend API, with local fallback state on the frontend.
+- Saved jobs synchronized through the backend API, with local fallback state on the frontend.
 
 ### Job Discovery
 
 - Paginated job search with keywords and flexible filters.
 - Job detail pages using Next.js dynamic slugs.
 - Save and unsave jobs with state that persists across page reloads.
-- Apply for jobs and review submitted applications.
+- Expired postings stay visible, flagged as expired, so they can be used as reference for salary and requirements.
 - A dedicated recommendation module that scores and suggests jobs based on the candidate's CV and profile context.
 
 ### Company Directory
@@ -221,7 +218,6 @@ jobpilot/
 │   │   ├── modules/job/              # Job management and search APIs
 │   │   ├── modules/company/          # Company directory and detail APIs
 │   │   ├── modules/cv/               # CV storage and PDF extraction
-│   │   ├── modules/application/      # Job application management
 │   │   ├── modules/savedjob/         # Saved job management
 │   │   ├── modules/recommendation/   # CV-based job recommendations
 │   │   ├── modules/crawler/          # Crawler-to-canonical data normalization
@@ -256,8 +252,8 @@ jobpilot/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/thai2602/IE303---Website-Analysis-and-Search-Career.git
-cd IE303---Website-Analysis-and-Search-Career
+git clone https://github.com/thai2602/JobPilot.git
+cd JobPilot
 ```
 
 ### 2. Create Local Environment Files
@@ -284,7 +280,7 @@ Update the database connection settings, `JWT_SECRET_KEY`, `GOOGLE_CLIENT_ID`, a
 docker compose up -d db
 ```
 
-The container exposes PostgreSQL at `localhost:5432` by default. The schema is created by Flyway when the backend starts (next step): it applies the SQL migrations in `backend/src/main/resources/db/migration` and records them in `flyway_schema_history`. A database that was initialised by the old `init-db.sh` script (schema up to V11, no history table) is baselined at version 11 automatically. Add new migrations as `V12__<description>.sql`, `V13__...` and never edit one that has already been applied.
+The container exposes PostgreSQL at `localhost:5432` by default. The schema is created by Flyway when the backend starts (next step): it applies the SQL migrations in `backend/src/main/resources/db/migration` and records them in `flyway_schema_history`. A database that was initialised by the old `init-db.sh` script (schema up to V11, no history table) is baselined at version 11 automatically. Add new migrations as `V14__<description>.sql`, `V15__...` and never edit one that has already been applied.
 
 ### 4. Start the Backend
 
@@ -338,7 +334,6 @@ GitHub Actions runs frontend type checks and builds, along with `mvn verify` for
 | Jobs | `/api/jobs/**` | Paginated job listings and job details |
 | Companies | `/api/companies/**` | Company directory, details, and profile completeness filtering |
 | CVs | `/api/cvs/**` | CV CRUD, template listings, and PDF extraction |
-| Applications | `/api/applications/**` | Submit, list, and delete job applications |
 | Saved jobs | `/api/saved-jobs/**` | Save, list, and unsave jobs |
 | Recommendations | `/api/recommendations/**` | CV-based job recommendations and context for the LLM |
 | Chatbot | `/api/chatbot/**` | Chat, SSE streaming, chat history, CV auditing, rewriting, and RAG evaluation |
@@ -347,4 +342,4 @@ After starting the backend, visit <http://localhost:8080/swagger-ui.html> for th
 
 ---
 
-<p align="center">Developed with ❤️ by the JobPilot Team — UIT IE303 2025–2026</p>
+<p align="center">Developed by Lê Hoàng Thái — UIT IE207 2026–2027</p>

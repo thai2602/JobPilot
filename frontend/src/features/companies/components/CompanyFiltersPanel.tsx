@@ -48,7 +48,8 @@ function FilterGroup({ title, options, selected, onSelect, children }: {
    children?: React.ReactNode;
 }) {
    return (
-      <fieldset>
+      // fieldset mặc định có min-width: min-content, phải bỏ để tên dài được cắt gọn thay vì tràn khỏi cột lọc
+      <fieldset className="min-w-0">
          <legend className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider mb-2.5">{title}</legend>
          {/* Mobile: chip xếp hàng cho gọn; desktop: danh sách dọc */}
          <div className="flex flex-wrap gap-2 lg:flex-col lg:flex-nowrap lg:gap-1.5">

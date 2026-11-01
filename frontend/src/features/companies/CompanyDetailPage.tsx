@@ -317,7 +317,7 @@ export default function CompanyDetailPage() {
                                     href={pos.slug ? `/tim-viec/${encodeURIComponent(pos.slug)}` : `/tim-viec?search=${encodeURIComponent(pos.title)}`}
                                     className="inline-flex items-center gap-1 text-xs font-extrabold text-emerald-700 hover:text-emerald-800"
                                  >
-                                    Ứng tuyển ngay <ArrowUpRight className="w-3.5 h-3.5" />
+                                    Xem chi tiết <ArrowUpRight className="w-3.5 h-3.5" />
                                  </Link>
                               </div>
                            </div>

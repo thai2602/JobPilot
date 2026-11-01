@@ -1,48 +1,35 @@
 package com.jobportal.modules.job;
 
-import com.jobportal.common.exception.BadRequestException;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
-/** Expired jobs stay visible on the board but can no longer receive applications. */
+/** Expired jobs stay visible on the board, flagged as expired so the UI can show them as reference only. */
 class JobServiceTest {
 
-    private final JobRepository jobRepository = mock(JobRepository.class);
-    private final JobService jobService = new JobService(jobRepository);
-
     @Test
-    void openJobAcceptsApplications() {
+    void openJobIsNotExpired() {
         Job job = job(7L, "PUBLISHED", LocalDateTime.now().plusDays(3));
-        when(jobRepository.findById(7L)).thenReturn(Optional.of(job));
 
-        assertThat(jobService.requireOpenJob(7L)).isSameAs(job);
+        assertThat(JobService.isOpen(job, LocalDateTime.now())).isTrue();
         assertThat(JobResponse.from(job).expired()).isFalse();
     }
 
     @Test
-    void jobPastDeadlineRejectsApplications() {
+    void jobPastDeadlineIsExpired() {
         Job job = job(8L, "PUBLISHED", LocalDateTime.now().minusDays(1));
-        when(jobRepository.findById(8L)).thenReturn(Optional.of(job));
 
-        assertThatThrownBy(() -> jobService.requireOpenJob(8L))
-                .isInstanceOf(BadRequestException.class)
-                .hasMessageContaining("hết hạn");
+        assertThat(JobService.isOpen(job, LocalDateTime.now())).isFalse();
         assertThat(JobResponse.from(job).expired()).isTrue();
     }
 
     @Test
-    void closedJobRejectsApplicationsEvenWithoutDeadline() {
+    void closedJobIsExpiredEvenWithoutDeadline() {
         Job job = job(9L, "CLOSED", null);
-        when(jobRepository.findById(9L)).thenReturn(Optional.of(job));
 
-        assertThatThrownBy(() -> jobService.requireOpenJob(9L)).isInstanceOf(BadRequestException.class);
+        assertThat(JobService.isOpen(job, LocalDateTime.now())).isFalse();
         assertThat(JobResponse.from(job).expired()).isTrue();
     }
 

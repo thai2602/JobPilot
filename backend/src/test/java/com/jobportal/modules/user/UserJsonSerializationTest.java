@@ -1,6 +1,5 @@
 package com.jobportal.modules.user;
 
-import com.jobportal.modules.application.Application;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -21,17 +20,6 @@ class UserJsonSerializationTest {
         for (String json : new String[] {json3, json2}) {
             assertThat(json).contains("\"email\"").doesNotContain("password").doesNotContain(PASSWORD_HASH);
         }
-    }
-
-    @Test
-    void applicationEntityDoesNotEmbedUser() throws Exception {
-        Application application = new Application();
-        application.setId(1L);
-        application.setUser(user());
-
-        String json = JsonMapper.builder().build().writeValueAsString(application);
-
-        assertThat(json).doesNotContain("\"user\"").doesNotContain(PASSWORD_HASH);
     }
 
     private static User user() {

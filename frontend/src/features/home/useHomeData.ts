@@ -1,58 +1,60 @@
 import { useEffect, useState } from "react";
-import { applicationsApi, type ApiApplication } from "../../services/applicationsApi";
 import { companiesApi } from "../../services/companiesApi";
-import { jobsApi } from "../../services/jobsApi";
+import { jobsApi, type SalaryInsights } from "../../services/jobsApi";
 import { recommendationsApi } from "../../services/recommendationsApi";
 import { readAuthUser } from "../../utils/auth";
 import { getActiveCvId } from "../../utils/cv";
+import { mapApiCompany, type CompanyItem } from "../companies/companyMapping";
 import {
-   RECOMMENDATION_GROUP,
-   buildIndustryGroups,
    buildJobDistribution,
-   buildMarketStats,
    buildRecruitmentTrend,
    buildSalaryByPosition,
+   mapHomeJob,
    mapRecommendation,
-   pickFeaturedCompanies,
    type DistributionPoint,
-   type HomeCompany,
-   type HomeIndustry,
-   type MarketStat,
+   type HomeJob,
    type RecruitmentTrendPoint,
    type SalaryPoint,
 } from "./homeData";
 
-const FETCH_LIMIT = 100;
+/** Số tin lấy về để vẽ biểu đồ tuyển dụng. */
+const CHART_SAMPLE_SIZE = 100;
 
 /** loading → chưa có kết quả; error → API lỗi; ready → đã có dữ liệu thật (có thể rỗng). */
 export type SectionStatus = "loading" | "ready" | "error";
 
 export type HomeData = {
    jobsStatus: SectionStatus;
-   companiesStatus: SectionStatus;
-   marketStats: MarketStat[];
+   jobs: HomeJob[];
+   /** true khi danh sách là gợi ý theo CV của người dùng thay vì tin mới */
+   personalized: boolean;
+   insights: SalaryInsights | null;
+   chartsStatus: SectionStatus;
    recruitmentTrend: RecruitmentTrendPoint[];
    jobDistribution: DistributionPoint[];
    salaryByPosition: SalaryPoint[];
-   featuredCompanies: HomeCompany[];
-   topIndustries: HomeIndustry[];
-   /** Id các job người dùng đã ứng tuyển theo server */
-   serverAppliedJobIds: number[];
+   companiesStatus: SectionStatus;
+   companies: CompanyItem[];
+   totalCompanies: number | null;
 };
 
 const initialData: HomeData = {
    jobsStatus: "loading",
-   companiesStatus: "loading",
-   marketStats: buildMarketStats(null, null, FETCH_LIMIT),
+   jobs: [],
+   personalized: false,
+   insights: null,
+   chartsStatus: "loading",
    recruitmentTrend: [],
    jobDistribution: [],
    salaryByPosition: [],
-   featuredCompanies: [],
-   topIndustries: [],
-   serverAppliedJobIds: [],
+   companiesStatus: "loading",
+   companies: [],
+   totalCompanies: null,
 };
 
-/** Tải song song việc làm, công ty, gợi ý theo CV và đơn đã ứng tuyển cho trang chủ. */
+const valueOf = <T,>(result: PromiseSettledResult<T>): T | null => (result.status === "fulfilled" ? result.value : null);
+
+/** Tải song song tin mới (hoặc gợi ý theo CV), thống kê lương và công ty nổi bật. */
 export function useHomeData(): HomeData {
    const [data, setData] = useState<HomeData>(initialData);
 
@@ -62,40 +64,32 @@ export function useHomeData(): HomeData {
       const load = async () => {
          const authUser = readAuthUser();
          const cvId = getActiveCvId();
-         const [jobsResult, companiesResult, recommendationsResult, applicationsResult] = await Promise.allSettled([
-            jobsApi.list({ offset: 0, limit: FETCH_LIMIT }),
-            companiesApi.list({ offset: 0, limit: FETCH_LIMIT, completeOnly: true }),
-            authUser && cvId ? recommendationsApi.forCv({ cvId, limit: 3 }) : Promise.resolve(null),
-            authUser ? applicationsApi.listMine() : Promise.resolve<ApiApplication[] | null>(null),
+         const [jobsResult, chartJobsResult, insightsResult, directoryResult, recommendationsResult] = await Promise.allSettled([
+            jobsApi.list({ offset: 0, limit: 6 }),
+            jobsApi.list({ offset: 0, limit: CHART_SAMPLE_SIZE }),
+            jobsApi.salaryInsights(),
+            companiesApi.directory({ limit: 8, sort: "featured" }),
+            authUser && cvId ? recommendationsApi.forCv({ cvId, limit: 6 }) : Promise.resolve(null),
          ]);
          if (cancelled) return;
 
-         const jobs = jobsResult.status === "fulfilled" ? jobsResult.value : null;
-         const companies = companiesResult.status === "fulfilled" ? companiesResult.value : null;
-         if (!jobs) console.warn("Không tải được việc làm cho trang chủ.", jobsResult.status === "rejected" ? jobsResult.reason : undefined);
-         if (!companies) console.warn("Không tải được công ty cho trang chủ.", companiesResult.status === "rejected" ? companiesResult.reason : undefined);
-
-         const recommended = recommendationsResult.status === "fulfilled"
-            ? recommendationsResult.value?.recommendations ?? []
-            : [];
-         const recommendationGroup: HomeIndustry[] = recommended.length
-            ? [{ industry: RECOMMENDATION_GROUP, color: "#059669", jobs: recommended.map(mapRecommendation) }]
-            : [];
+         const latest = valueOf(jobsResult);
+         const recommended = valueOf(recommendationsResult)?.recommendations ?? [];
+         const directory = valueOf(directoryResult);
+         const chartJobs = valueOf(chartJobsResult);
 
          setData({
-            jobsStatus: jobs ? "ready" : "error",
-            companiesStatus: companies ? "ready" : "error",
-            marketStats: buildMarketStats(jobs, companies, FETCH_LIMIT),
-            recruitmentTrend: jobs ? buildRecruitmentTrend(jobs) : [],
-            jobDistribution: jobs ? buildJobDistribution(jobs) : [],
-            salaryByPosition: jobs ? buildSalaryByPosition(jobs) : [],
-            featuredCompanies: companies ? pickFeaturedCompanies(companies) : [],
-            topIndustries: [...recommendationGroup, ...(jobs ? buildIndustryGroups(jobs) : [])]
-               .filter((group) => group.jobs.length > 0)
-               .slice(0, 3),
-            serverAppliedJobIds: applicationsResult.status === "fulfilled"
-               ? (applicationsResult.value ?? []).map((application) => application.job?.id).filter((id): id is number => Boolean(id))
-               : [],
+            jobsStatus: latest || recommended.length ? "ready" : "error",
+            jobs: recommended.length ? recommended.map(mapRecommendation) : (latest ?? []).map(mapHomeJob),
+            personalized: recommended.length > 0,
+            insights: valueOf(insightsResult),
+            chartsStatus: chartJobs ? "ready" : "error",
+            recruitmentTrend: chartJobs ? buildRecruitmentTrend(chartJobs) : [],
+            jobDistribution: chartJobs ? buildJobDistribution(chartJobs) : [],
+            salaryByPosition: chartJobs ? buildSalaryByPosition(chartJobs) : [],
+            companiesStatus: directory ? "ready" : "error",
+            companies: (directory?.items ?? []).map(mapApiCompany),
+            totalCompanies: directory?.total ?? null,
          });
       };
 

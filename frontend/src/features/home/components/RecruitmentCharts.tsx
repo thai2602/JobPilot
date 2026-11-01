@@ -38,7 +38,7 @@ export default function RecruitmentCharts({ status, trend, distribution, salaryB
          </div>
 
          <div className="grid gap-6">
-            <div className="rounded-[12px] border border-gray-200/80 bg-white px-6 py-12 md:px-8">
+            <div className="rounded-3xl border border-slate-200 bg-white px-5 py-8 md:px-8">
                <h3 className="text-lg font-bold text-slate-900">Biểu đồ tăng trưởng</h3>
                <p className="mt-0.5 text-sm text-slate-700">Số lượng việc làm mới và công ty tuyển dụng mỗi tháng</p>
 
@@ -62,7 +62,7 @@ export default function RecruitmentCharts({ status, trend, distribution, salaryB
             </div>
 
             <div className="grid gap-6 lg:grid-cols-2">
-               <div className="rounded-[12px] border border-gray-200/80 bg-white px-6 py-12 md:px-8">
+               <div className="rounded-3xl border border-slate-200 bg-white px-5 py-8 md:px-8">
                   <h3 className="text-lg font-bold text-slate-900">Phân bố việc làm theo ngành</h3>
                   <div className="mt-6">
                      {status === "ready" && distribution.length ? (
@@ -91,7 +91,7 @@ export default function RecruitmentCharts({ status, trend, distribution, salaryB
                   </div>
                </div>
 
-               <div className="rounded-[12px] border border-gray-200/80 bg-white px-6 py-12 md:px-8">
+               <div className="rounded-3xl border border-slate-200 bg-white px-5 py-8 md:px-8">
                   <h3 className="text-lg font-bold text-slate-900">Mức lương trung bình</h3>
                   <div className="mt-6">
                      {status === "ready" && salaryByPosition.length ? (

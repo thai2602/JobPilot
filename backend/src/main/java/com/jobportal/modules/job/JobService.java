@@ -1,7 +1,6 @@
 package com.jobportal.modules.job;
 
 import com.jobportal.common.OffsetBasedPageRequest;
-import com.jobportal.common.exception.BadRequestException;
 import com.jobportal.common.exception.NotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -44,15 +43,6 @@ public class JobService {
     /** Job entity for attaching to saved jobs; 404 when it does not exist. */
     public Job requireJob(Long id) {
         return jobRepository.findById(id).orElseThrow(JobService::jobNotFound);
-    }
-
-    /** Job entity for a new application; 400 when the job is closed or past its deadline. */
-    public Job requireOpenJob(Long id) {
-        Job job = requireJob(id);
-        if (!isOpen(job, LocalDateTime.now())) {
-            throw new BadRequestException("Tin tuyển dụng đã hết hạn ứng tuyển");
-        }
-        return job;
     }
 
     public static boolean isOpen(Job job, LocalDateTime now) {

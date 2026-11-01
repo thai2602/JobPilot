@@ -1,6 +1,5 @@
 package com.jobportal.modules.recommendation;
 
-import com.jobportal.modules.application.ApplicationRepository;
 import com.jobportal.modules.company.Company;
 import com.jobportal.modules.cv.UserCv;
 import com.jobportal.modules.cv.UserCvRepository;
@@ -37,7 +36,6 @@ public class JobRecommendationService {
 
     private final JobRepository jobRepository;
     private final UserCvRepository userCvRepository;
-    private final ApplicationRepository applicationRepository;
     private final JobMatchScorer matchScorer;
 
     @Transactional(readOnly = true)
@@ -53,11 +51,9 @@ public class JobRecommendationService {
         }
 
         List<Job> candidates = loadOpenJobs();
-        Set<Long> appliedJobIds = new HashSet<>(applicationRepository.findAppliedJobIdsByUserId(userId));
         int limit = clamp(requestedLimit, 1, MAX_RECOMMENDATIONS);
 
         List<JobRecommendationView> recommendations = candidates.stream()
-                .filter(job -> !appliedJobIds.contains(job.getId()))
                 .map(job -> toRecommendation(cv, job))
                 .filter(recommendation -> recommendation.matchScore() >= MIN_MATCH_SCORE)
                 .sorted(Comparator.comparingInt(JobRecommendationView::matchScore).reversed()

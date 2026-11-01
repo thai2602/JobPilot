@@ -69,7 +69,8 @@ export default function FloatingChatbot() {
   ];
   const isAllowedPath = allowedPaths.includes(pathname) ||
     pathname.startsWith("/tim-viec/") ||
-    pathname.startsWith("/cong-ty/");
+    pathname.startsWith("/cong-ty/") ||
+    pathname.startsWith("/cam-nang/");
 
   // Tự động scroll xuống dưới
   useEffect(() => {

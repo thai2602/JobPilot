@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Briefcase, CheckCircle2, Info } from "lucide-react";
-import ApplyCvModal from "../../components/ApplyCvModal";
 import { generateSlug } from "../../utils/slug";
 import CareerArticles from "./components/CareerArticles";
 import JobCard from "./components/JobCard";
@@ -69,7 +68,7 @@ export default function JobsPage() {
                   <div className="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-2xl px-5 py-4">
                      <Info className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
                      <p className="text-[13.5px] text-amber-900 leading-relaxed">
-                        <span className="font-bold">Hiện chưa có tin còn hạn nộp hồ sơ.</span>{" "}
+                        <span className="font-bold">Hiện chưa có tin còn hạn.</span>{" "}
                         Các tin dưới đây đã hết hạn, được giữ lại để bạn tham khảo mức lương và yêu cầu công việc.
                      </p>
                   </div>
@@ -116,10 +115,8 @@ export default function JobsPage() {
                         job={job}
                         saved={actions.isSaved(job)}
                         saving={actions.isSaving(job)}
-                        applied={actions.isApplied(job)}
                         onOpen={() => router.push(`/tim-viec/${job.slug ?? generateSlug(`${job.title} ${job.company}`)}`)}
                         onToggleSaved={() => actions.toggleSaved(job)}
-                        onApply={() => actions.startApplication(job)}
                      />
                   ))}
 
@@ -148,12 +145,6 @@ export default function JobsPage() {
          </div>
 
          <CareerArticles />
-
-         <ApplyCvModal
-            isOpen={actions.applyingJob !== null}
-            onClose={actions.cancelApplication}
-            onConfirm={actions.confirmApplication}
-         />
       </div>
    );
 }

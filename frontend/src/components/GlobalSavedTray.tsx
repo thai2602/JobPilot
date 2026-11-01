@@ -2,10 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Building2, CalendarClock, Clock3, Heart, MapPin, Trash2, Wallet, X } from "lucide-react";
-import { getApplicationStatusMeta } from "../utils/application";
+import { Building2, CalendarClock, Heart, Trash2, X } from "lucide-react";
 import { toVietnameseJobTitle } from "../utils/jobTitle";
-import { applicationsApi, type ApiApplication } from "../services/applicationsApi";
 import { savedJobsApi, type ApiSavedJob } from "../services/savedJobsApi";
 import { readAuthUser, subscribeAuthUserChange } from "../utils/auth";
 import { isCvEditorRoute } from "../utils/routes";
@@ -18,11 +16,8 @@ type SavedItem = {
    field?: string;
    salary?: string;
    type?: string;
-   appliedAt?: string;
    savedAt?: string;
-   status?: string;
    jobId?: number;
-   cvId?: number;
 };
 
 const formatSalary = (salaryMin?: number, salaryMax?: number) =>
@@ -32,19 +27,6 @@ const formatSalary = (salaryMin?: number, salaryMax?: number) =>
 
 const formatJobType = (jobType?: string) =>
    jobType === "FULL_TIME" ? "Full-time" : jobType === "REMOTE" ? "Remote" : "Hybrid";
-
-const mapApplication = (application: ApiApplication): SavedItem => ({
-   id: `api-${application.id}`,
-   jobId: application.job.id,
-   cvId: application.cvId,
-   title: application.job.title,
-   company: application.job.company?.name,
-   place: application.job.locationCity,
-   salary: formatSalary(application.job.salaryMin, application.job.salaryMax),
-   type: formatJobType(application.job.jobType),
-   appliedAt: application.appliedAt ? new Date(application.appliedAt).toLocaleString("vi-VN") : undefined,
-   status: application.status,
-});
 
 const mapSavedJob = (savedJob: ApiSavedJob): SavedItem => ({
    id: `api-saved-${savedJob.id}`,
@@ -76,12 +58,10 @@ export default function GlobalSavedTray() {
    const pathname = usePathname();
    const editorWorkspace = isCvEditorRoute(pathname);
    const [showTray, setShowTray] = useState(false);
-   const [applications, setApplications] = useState<SavedItem[]>([]);
    const [savedJobs, setSavedJobs] = useState<SavedItem[]>([]);
    const [trayError, setTrayError] = useState("");
 
    const syncFromStorage = () => {
-      setApplications(readList("jobpilot_applications"));
       setSavedJobs(readList("jobpilot_saved_jobs"));
    };
 
@@ -94,22 +74,11 @@ export default function GlobalSavedTray() {
          syncFromStorage();
          if (!readAuthUser()) return;
 
-         Promise.all([applicationsApi.listMine(), savedJobsApi.listMine()])
-            .then(([serverApplications, serverSavedJobs]) => {
+         savedJobsApi.listMine()
+            .then((serverSavedJobs) => {
                if (cancelled || currentVersion !== syncVersion) return;
-               const mappedApplications = serverApplications.map(mapApplication);
                const mappedSavedJobs = serverSavedJobs.map(mapSavedJob);
-               const localApplications = readList("jobpilot_applications");
                const localSavedJobs = readList("jobpilot_saved_jobs");
-               const mergedApplications = [
-                  ...mappedApplications,
-                  ...localApplications.filter((localItem) =>
-                     !localItem.id?.startsWith("api-") &&
-                     !mappedApplications.some(
-                        (serverItem) => serverItem.title === localItem.title && serverItem.company === localItem.company,
-                     ),
-                  ),
-               ];
                const mergedSavedJobs = [
                   ...mappedSavedJobs,
                   ...localSavedJobs.filter((localItem) =>
@@ -119,9 +88,7 @@ export default function GlobalSavedTray() {
                      ),
                   ),
                ];
-               setApplications(mergedApplications);
                setSavedJobs(mergedSavedJobs);
-               localStorage.setItem("jobpilot_applications", JSON.stringify(mergedApplications));
                localStorage.setItem("jobpilot_saved_jobs", JSON.stringify(mergedSavedJobs));
                window.dispatchEvent(new Event("jobpilot-data-updated"));
             })
@@ -136,7 +103,7 @@ export default function GlobalSavedTray() {
 
       // Listen for storage events from other tabs
       const handleStorage = (event: StorageEvent) => {
-         if (event.key === "jobpilot_applications" || event.key === "jobpilot_saved_jobs" || event.key === null) {
+         if (event.key === "jobpilot_saved_jobs" || event.key === null) {
             syncFromStorage();
          }
       };
@@ -155,27 +122,6 @@ export default function GlobalSavedTray() {
          window.removeEventListener("jobpilot-data-updated", handleCustomUpdate);
       };
    }, [editorWorkspace]);
-
-   const removeApplication = async (id?: string) => {
-      if (!id) {
-         return;
-      }
-
-      setTrayError("");
-      try {
-         if (id.startsWith("api-")) {
-            const backendId = Number(id.slice(4));
-            if (!Number.isInteger(backendId)) throw new Error("ID ứng tuyển không hợp lệ.");
-            await applicationsApi.remove(backendId);
-         }
-         const updated = applications.filter((item) => item.id !== id);
-         setApplications(updated);
-         localStorage.setItem("jobpilot_applications", JSON.stringify(updated));
-         window.dispatchEvent(new Event("jobpilot-data-updated"));
-      } catch (error) {
-         setTrayError(error instanceof Error ? error.message : "Không thể xóa hồ sơ ứng tuyển.");
-      }
-   };
 
    const removeSavedJob = async (id?: string) => {
       if (!id) {
@@ -269,8 +215,8 @@ export default function GlobalSavedTray() {
                            <Heart style={{ width: 18, height: 18, color: "#fff" }} />
                         </div>
                         <div>
-                           <h3 style={{ fontSize: "18px", fontWeight: 800, color: "#0f172a", lineHeight: 1.2 }}>Vị trí đã ứng tuyển</h3>
-                           <p style={{ margin: 0, fontSize: 12, color: "#64748b" }}>Theo dõi hồ sơ ứng tuyển và mục đã lưu</p>
+                           <h3 style={{ fontSize: "18px", fontWeight: 800, color: "#0f172a", lineHeight: 1.2 }}>Việc làm đã lưu</h3>
+                           <p style={{ margin: 0, fontSize: 12, color: "#64748b" }}>Các tin bạn lưu lại để tham khảo</p>
                         </div>
                      </div>
                      <button
@@ -299,62 +245,6 @@ export default function GlobalSavedTray() {
                   )}
 
                   <div style={{ display: "grid", gap: "14px" }}>
-                     <div>
-                        <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 8 }}>
-                           Đã ứng tuyển ({applications.length})
-                        </div>
-                        <div style={{ display: "grid", gap: 10 }}>
-                           {applications.length === 0 ? (
-                              <div style={{ fontSize: 13, color: "#94a3b8" }}>Chưa có ứng tuyển nào.</div>
-                           ) : (
-                              applications.map((item) => {
-                                 const status = getApplicationStatusMeta(item.status);
-                                 return (
-                                    <article key={item.id} style={{ position: "relative", border: "1px solid #e2e8f0", borderRadius: 12, padding: 12, background: "#f8fafc" }}>
-                                       <div style={{ fontSize: 14, fontWeight: 800, color: "#0f172a", paddingRight: 36 }}>{toVietnameseJobTitle(item.title || "Vị trí chưa xác định")}</div>
-                                       <div style={{ marginTop: 4, fontSize: 12, color: "#475569", display: "flex", alignItems: "center", gap: 6 }}>
-                                          <Building2 style={{ width: 12, height: 12 }} />
-                                          {item.company || "Chưa có công ty"}
-                                       </div>
-                                       <div style={{ marginTop: 6, display: "flex", gap: 8, flexWrap: "wrap" }}>
-                                          {item.place && (
-                                             <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11, border: "1px solid #e2e8f0", borderRadius: 999, background: "#fff", padding: "3px 8px" }}>
-                                                <MapPin style={{ width: 11, height: 11 }} />
-                                                {item.place}
-                                             </span>
-                                          )}
-                                          {item.salary && (
-                                             <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11, border: "1px solid #e2e8f0", borderRadius: 999, background: "#fff", padding: "3px 8px" }}>
-                                                <Wallet style={{ width: 11, height: 11 }} />
-                                                {item.salary}
-                                             </span>
-                                          )}
-                                          {item.type && (
-                                             <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11, border: "1px solid #e2e8f0", borderRadius: 999, background: "#fff", padding: "3px 8px" }}>
-                                                <Clock3 style={{ width: 11, height: 11 }} />
-                                                {item.type}
-                                             </span>
-                                          )}
-                                       </div>
-                                       <div style={{ marginTop: 7, fontSize: 11, color: "#64748b", display: "flex", alignItems: "center", gap: 6 }}>
-                                          <CalendarClock style={{ width: 12, height: 12 }} />
-                                          {item.appliedAt || "Chưa xác định thời gian"}
-                                       </div>
-                                       <div style={{ marginTop: 6, fontSize: 11, fontWeight: 700, color: "#0f172a" }}>{status.label}</div>
-                                       <button
-                                          onClick={() => removeApplication(item.id)}
-                                          style={{ position: "absolute", top: 8, right: 8, width: 28, height: 28, borderRadius: 8, border: "1px solid #fecaca", background: "#fff1f2", color: "#be123c", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
-                                          title="Xóa hồ sơ ứng tuyển"
-                                       >
-                                          <Trash2 style={{ width: 13, height: 13 }} />
-                                       </button>
-                                    </article>
-                                 );
-                              })
-                           )}
-                        </div>
-                     </div>
-
                      <div>
                         <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 8 }}>
                            Công việc đã lưu ({savedJobs.length})

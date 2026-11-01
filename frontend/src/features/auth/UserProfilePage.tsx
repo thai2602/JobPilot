@@ -4,14 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ChangeEvent, type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
-   Bookmark, Briefcase, Check, Download, FileText, LogOut, Mail,
+   Bookmark, Check, Download, FileText, LogOut, Mail,
    Pencil, Save, ShieldCheck, Trash2, Upload, UserRound, X,
 } from "lucide-react";
 import {
    clearAuthUser, readAuthSessionInfo, readAuthUser, subscribeAuthUserChange,
    updateAuthUser, type AuthSessionInfo, type AuthUser,
 } from "../../utils/auth";
-import { applicationsApi } from "../../services/applicationsApi";
 import { cvApi } from "../../services/cvApi";
 import { savedJobsApi } from "../../services/savedJobsApi";
 import { userApi } from "../../services/userApi";
@@ -57,7 +56,6 @@ const readStoredList = (key: string): unknown[] => {
 
 const readAccountCounts = () => ({
    cvs: readStoredList("jobpilot.my-cvs").length,
-   applications: readStoredList("jobpilot_applications").length,
    savedJobs: readStoredList("jobpilot_saved_jobs").length,
 });
 
@@ -112,7 +110,7 @@ export default function UserProfilePage() {
    const [isEditing, setIsEditing] = useState(false);
    const [isProcessingAvatar, setIsProcessingAvatar] = useState(false);
    const [feedback, setFeedback] = useState<Feedback>(null);
-   const [counts, setCounts] = useState({ cvs: 0, applications: 0, savedJobs: 0 });
+   const [counts, setCounts] = useState({ cvs: 0, savedJobs: 0 });
    // Ngày tạo tài khoản lấy từ server; undefined = đang tải, null = không lấy được
    const [joinedAt, setJoinedAt] = useState<string | null | undefined>(undefined);
 
@@ -128,7 +126,7 @@ export default function UserProfilePage() {
          setForm(emptyForm);
          setInitialForm(emptyForm);
          setSessionInfo({ hasToken: false, isValid: false, isExpired: false });
-         setCounts({ cvs: 0, applications: 0, savedJobs: 0 });
+         setCounts({ cvs: 0, savedJobs: 0 });
       }
    };
 
@@ -153,12 +151,11 @@ export default function UserProfilePage() {
       userApi.getMe()
          .then((me) => { if (!cancelled) setJoinedAt(me.createdAt ?? null); })
          .catch(() => { if (!cancelled) setJoinedAt(null); });
-      Promise.allSettled([cvApi.listMine(), applicationsApi.listMine(), savedJobsApi.listMine()])
-         .then(([cvs, applications, savedJobs]) => {
+      Promise.allSettled([cvApi.listMine(), savedJobsApi.listMine()])
+         .then(([cvs, savedJobs]) => {
             if (cancelled) return;
             setCounts((local) => ({
                cvs: cvs.status === "fulfilled" ? cvs.value.length : local.cvs,
-               applications: applications.status === "fulfilled" ? applications.value.length : local.applications,
                savedJobs: savedJobs.status === "fulfilled" ? savedJobs.value.length : local.savedJobs,
             }));
          });
@@ -269,7 +266,6 @@ export default function UserProfilePage() {
       const exportPayload = {
          exportedAt: new Date().toISOString(),
          profile: currentUser,
-         applications: readStoredList("jobpilot_applications"),
          savedJobs: readStoredList("jobpilot_saved_jobs"),
          cvs: readStoredList("jobpilot.my-cvs"),
       };
@@ -284,13 +280,12 @@ export default function UserProfilePage() {
    };
 
    const handleClearDeviceData = () => {
-      const confirmed = window.confirm("Xóa cache CV, ứng tuyển và việc làm đã lưu trên thiết bị này? Dữ liệu trên máy chủ không bị xóa.");
+      const confirmed = window.confirm("Xóa cache CV và việc làm đã lưu trên thiết bị này? Dữ liệu trên máy chủ không bị xóa.");
       if (!confirmed) return;
       localStorage.removeItem("jobpilot.my-cvs");
-      localStorage.removeItem("jobpilot_applications");
       localStorage.removeItem("jobpilot_saved_jobs");
       window.dispatchEvent(new Event("jobpilot-data-updated"));
-      setCounts({ cvs: 0, applications: 0, savedJobs: 0 });
+      setCounts({ cvs: 0, savedJobs: 0 });
       setFeedback({ kind: "success", message: "Đã xóa dữ liệu tạm trên thiết bị. Dữ liệu máy chủ vẫn được giữ nguyên." });
    };
 
@@ -305,7 +300,7 @@ export default function UserProfilePage() {
          <section aria-label="Đang tải tài khoản" className="mx-auto max-w-6xl animate-pulse space-y-5">
             <div className="h-44 rounded-[30px] bg-slate-200" />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-               {[1, 2, 3].map((item) => <div key={item} className="h-24 rounded-2xl bg-slate-100" />)}
+               {[1, 2].map((item) => <div key={item} className="h-24 rounded-2xl bg-slate-100" />)}
             </div>
          </section>
       );
@@ -316,7 +311,7 @@ export default function UserProfilePage() {
          <section className="mx-auto max-w-2xl rounded-[28px] border border-slate-200 bg-white p-8 text-center shadow-sm">
             <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-700"><UserRound className="h-7 w-7" /></div>
             <h1 className="mt-5 text-2xl font-black text-slate-900">Tài khoản JobPilot</h1>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">Đăng nhập để quản lý hồ sơ, CV và các hoạt động ứng tuyển của bạn.</p>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">Đăng nhập để quản lý hồ sơ, CV và các việc làm đã lưu của bạn.</p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
                <Link href="/dang-nhap?next=/ho-so-nguoi-dung" className="rounded-full bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-800">Đăng nhập</Link>
                <Link href="/dang-ky" className="rounded-full border border-slate-200 px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50">Tạo tài khoản</Link>
@@ -349,15 +344,14 @@ export default function UserProfilePage() {
                <div className="w-full rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur md:w-64">
                   <div className="flex items-center justify-between text-xs font-bold"><span>Mức độ hoàn thiện hồ sơ</span><span className="text-emerald-300">{profileCompletion}%</span></div>
                   <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-emerald-400 transition-all" style={{ width: `${profileCompletion}%` }} /></div>
-                  <p className="mt-2 text-xs leading-5 text-slate-300">Hồ sơ đầy đủ giúp bạn quản lý CV và ứng tuyển thuận tiện hơn.</p>
+                  <p className="mt-2 text-xs leading-5 text-slate-300">Hồ sơ đầy đủ giúp bạn quản lý CV và nhận tư vấn phù hợp hơn.</p>
                </div>
             </div>
          </div>
 
-         <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+         <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
             {[
                { label: "CV của tôi", value: counts.cvs, href: "/cv-cua-toi", icon: FileText, tone: "text-violet-600 bg-violet-50" },
-               { label: "Đã ứng tuyển", value: counts.applications, href: "/cong-viec-da-ung-tuyen", icon: Briefcase, tone: "text-emerald-700 bg-emerald-50" },
                { label: "Việc làm đã lưu", value: counts.savedJobs, href: "/viec-lam-da-luu", icon: Bookmark, tone: "text-rose-600 bg-rose-50" },
             ].map(({ label, value, href, icon: Icon, tone }) => (
                <Link key={label} href={href} className="group flex flex-col items-start gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:flex-row sm:items-center sm:gap-4 sm:p-4">

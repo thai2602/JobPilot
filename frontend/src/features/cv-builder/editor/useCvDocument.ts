@@ -6,7 +6,7 @@ import { ApiError } from "../../../services/httpClient";
 import { readAuthUser } from "../../../utils/auth";
 import { saveCvsToLocalStorage } from "../../../utils/cv";
 import { useCvContext } from "../CvContext";
-import { buildSavePayload, emptyCvData, mapSavedCvToEditorData, mergeExtractedCv } from "./cvEditorData";
+import { TEMPLATE_OPTIONS, buildSavePayload, emptyCvData, mapSavedCvToEditorData, mergeExtractedCv } from "./cvEditorData";
 import { useStagedProgress } from "./progress";
 
 export type SaveStatus = "idle" | "saving" | "success" | "error";
@@ -44,6 +44,16 @@ export function useCvDocument() {
   useEffect(() => {
     fetchCvs();
   }, [fetchCvs]);
+
+  // CV mới mở từ trang Mẫu CV (/cv-editor?mau=cong-nghe): dùng mẫu và màu đi kèm mẫu đó
+  useEffect(() => {
+    if (urlCvId) return;
+    const requested = new URLSearchParams(window.location.search).get("mau");
+    const option = TEMPLATE_OPTIONS.find((item) => item.id === requested);
+    if (!option) return;
+    setCvData((current) => ({ ...current, template: option.id, color: option.color }));
+    markClean();
+  }, [markClean, setCvData, urlCvId]);
 
   // Mở CV khi vào từ route /cv-cua-toi/chinh-sua/:id
   useEffect(() => {

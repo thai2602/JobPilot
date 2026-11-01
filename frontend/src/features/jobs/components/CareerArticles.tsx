@@ -1,59 +1,44 @@
 import Link from "next/link";
-import { CalendarClock } from "lucide-react";
-import { companyAvatars, imageSrc } from "../../companies/companyAssets";
+import { BookOpen, Clock } from "lucide-react";
+import { handbookArticles, handbookCategories, readingMinutes } from "../../blog/handbookArticles";
+import { categoryStyles } from "../../blog/handbookStyles";
 
-const articles = [
-   {
-      title: "5 cách tối ưu CV cho vị trí Frontend React Developer",
-      category: "CV & Portfolio",
-      readTime: "8 phút đọc",
-      summary: "Các mục cần nhấn mạnh trong CV công nghệ để tăng tỉ lệ qua vòng lọc hồ sơ, từ cấu trúc dự án đến cách mô tả impact bằng số liệu. Bài viết kèm ví dụ thực tế cho Fresher và Mid-level.",
-      image: companyAvatars[0],
-   },
-   {
-      title: "Checklist chuẩn bị phỏng vấn cho ứng viên trái ngành",
-      category: "Phỏng vấn",
-      readTime: "6 phút đọc",
-      summary: "Danh sách các câu hỏi thường gặp và cách trả lời thuyết phục với recruiter, đặc biệt cho ứng viên chuyển ngành. Có mẫu câu trả lời STAR, checklist luyện tập và lỗi cần tránh trước vòng phỏng vấn cuối.",
-      image: companyAvatars[1],
-   },
-   {
-      title: "Xu hướng lương ngành IT, Marketing, Sales năm 2026",
-      category: "Báo cáo thị trường",
-      readTime: "10 phút đọc",
-      summary: "Tổng hợp mức lương theo vị trí và kinh nghiệm tại các thành phố lớn, bao gồm biên độ lương theo cấp bậc và kỹ năng. Dữ liệu cập nhật theo nhóm ngành để bạn đặt kỳ vọng đàm phán phù hợp hơn.",
-      image: companyAvatars[2],
-   },
-];
+const featured = handbookArticles.filter((article) => article.featured).slice(0, 3);
 
 export default function CareerArticles() {
    return (
       <section className="space-y-6">
          <div className="flex items-center justify-between flex-wrap gap-4">
             <h2 className="text-xl sm:text-2xl font-black text-slate-900 flex items-center gap-2.5">
-               <CalendarClock className="w-6 h-6 text-slate-500" /> Bài viết cẩm nang sự nghiệp
+               <BookOpen className="w-6 h-6 text-slate-500" aria-hidden="true" /> Cẩm nang tìm việc
             </h2>
-            <Link href="/cam-nang" className="text-[13px] font-extrabold text-sky-700 hover:text-sky-800 hover:underline">Xem tất cả bài viết ↗</Link>
+            <Link href="/cam-nang" className="text-[13px] font-extrabold text-emerald-700 hover:text-emerald-800 hover:underline">Xem tất cả bài viết</Link>
          </div>
 
          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {articles.map((article) => (
-               <article key={article.title} className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all duration-300 flex flex-col group">
-                  <div className="h-44 w-full bg-slate-100 overflow-hidden relative">
-                     <img src={imageSrc(article.image)} alt={article.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                     <span className="absolute top-4 left-4 text-[11px] font-extrabold bg-sky-50 border border-sky-100 text-sky-700 px-3 py-1 rounded-xl shadow-md uppercase tracking-wider">
-                        {article.category}
-                     </span>
-                  </div>
-                  <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
-                     <div className="space-y-2">
-                        <span className="text-[11px] text-slate-500 font-bold">{article.readTime}</span>
-                        <h3 className="text-[15.5px] font-black text-slate-900 leading-snug group-hover:text-sky-700 transition-colors">{article.title}</h3>
-                        <p className="text-[13px] text-slate-500 leading-relaxed font-medium">{article.summary}</p>
+            {featured.map((article) => {
+               const style = categoryStyles[article.category];
+               const Icon = style.icon;
+               return (
+                  <Link
+                     key={article.slug}
+                     href={`/cam-nang/${article.slug}`}
+                     className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-5 transition-colors hover:border-emerald-300"
+                  >
+                     <div className="flex items-center gap-3">
+                        <span className={`grid h-10 w-10 place-items-center rounded-2xl ${style.tile}`}>
+                           <Icon className="h-5 w-5" aria-hidden="true" />
+                        </span>
+                        <span className={`rounded-full px-2.5 py-1 text-[12px] font-bold ${style.badge}`}>{handbookCategories[article.category].label}</span>
                      </div>
-                  </div>
-               </article>
-            ))}
+                     <h3 className="mt-4 text-base font-black leading-snug text-slate-900 group-hover:text-emerald-800">{article.title}</h3>
+                     <p className="mt-2 line-clamp-3 text-[13px] leading-relaxed text-slate-700">{article.summary}</p>
+                     <span className="mt-auto flex items-center gap-1.5 pt-4 text-[12px] text-slate-600">
+                        <Clock className="h-3.5 w-3.5" aria-hidden="true" /> {readingMinutes(article)} phút đọc
+                     </span>
+                  </Link>
+               );
+            })}
          </div>
       </section>
    );

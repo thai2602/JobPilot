@@ -120,8 +120,8 @@ function getPasswordStrength(password: string): PasswordStrength {
 const perks = [
    "Lưu và quản lý nhiều mẫu CV",
    "Nhận gợi ý việc làm phù hợp",
-   "Ứng tuyển chỉ với 1 click",
-   "Theo dõi trạng thái ứng tuyển",
+   "Lưu việc làm để xem lại và so sánh",
+   "Hỏi trợ lý AI về thị trường và mức lương",
 ];
 
 export default function RegisterPage() {

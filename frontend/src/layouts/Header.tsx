@@ -29,7 +29,7 @@ const navLinks = [
 const isNavLinkActive = (pathname: string, href: string) =>
    pathname === href || pathname.startsWith(`${href}/`);
 
-const protectedAccountPaths = ["/cv-cua-toi", "/cong-viec-da-ung-tuyen", "/cv-editor", "/chatbot"];
+const protectedAccountPaths = ["/cv-cua-toi", "/cv-editor", "/chatbot"];
 const isProtectedAccountPath = (pathname: string) =>
    protectedAccountPaths.some((path) => pathname === path || pathname.startsWith(`${path}/`));
 
@@ -270,13 +270,6 @@ export default function Header() {
                                  CV của tôi
                               </Link>
                               <Link
-                                 href="/cong-viec-da-ung-tuyen"
-                                 role="menuitem"
-                                 className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-emerald-50 hover:text-emerald-800"
-                              >
-                                 Công việc đã ứng tuyển
-                              </Link>
-                              <Link
                                  href="/viec-lam-da-luu"
                                  role="menuitem"
                                  className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-emerald-50 hover:text-emerald-800"
@@ -404,14 +397,6 @@ export default function Header() {
                                     className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-emerald-50 hover:text-emerald-800"
                                  >
                                     CV của tôi
-                                 </Link>
-                                 <Link
-                                    href="/cong-viec-da-ung-tuyen"
-                                    role="menuitem"
-                                    onClick={() => setMobileOpen(false)}
-                                    className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-emerald-50 hover:text-emerald-800"
-                                 >
-                                    Công việc đã ứng tuyển
                                  </Link>
                                  <Link
                                     href="/viec-lam-da-luu"

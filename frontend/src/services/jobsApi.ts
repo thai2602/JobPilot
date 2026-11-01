@@ -32,7 +32,7 @@ export interface ApiJob {
   createdAt?: string;
   updatedAt?: string;
   isDeleted?: boolean;
-  /** Tin đã đóng hoặc quá hạn nộp: vẫn hiển thị nhưng không nhận ứng tuyển */
+  /** Tin đã đóng hoặc quá hạn nộp: vẫn hiển thị để tham khảo */
   expired?: boolean;
 }
 
@@ -45,6 +45,23 @@ export interface JobListParams {
   jobLevel?: string;
 }
 
+/** Nhóm thống kê lương (triệu/tháng): trung vị và khoảng giữa 50% số tin. */
+export interface SalaryGroup {
+  key: string;
+  count: number;
+  median: number;
+  p25: number;
+  p75: number;
+}
+
+export interface SalaryInsights {
+  totalJobs: number;
+  jobsWithSalary: number;
+  overall: SalaryGroup | null;
+  byLevel: SalaryGroup[];
+  byIndustry: SalaryGroup[];
+}
+
 const listPath = (params: JobListParams = {}) => {
   const url = new URL(buildApiUrl("/api/jobs", params));
   return `${url.pathname}${url.search}`;
@@ -53,6 +70,16 @@ const listPath = (params: JobListParams = {}) => {
 export const jobsApi = {
   list(params: JobListParams = {}): Promise<ApiJob[]> {
     return apiRequest<ApiJob[]>(listPath(params), { auth: false });
+  },
+
+  salaryInsights(): Promise<SalaryInsights> {
+    return apiRequest<SalaryInsights>("/api/jobs/salary-insights", { auth: false });
+  },
+
+  /** Tin có lương gần mức mong muốn (triệu/tháng), tin còn hạn trước. */
+  nearSalary(targetMillions: number, limit = 6): Promise<ApiJob[]> {
+    const url = new URL(buildApiUrl("/api/jobs/salary-insights/jobs", { target: targetMillions, limit }));
+    return apiRequest<ApiJob[]>(`${url.pathname}${url.search}`, { auth: false });
   },
 
   getById(id: number): Promise<ApiJob> {

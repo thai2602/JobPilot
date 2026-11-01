@@ -1,11 +1,8 @@
-import { API_URL } from "../../config/env";
-import type { ApiCompany } from "../../services/companiesApi";
 import type { ApiJob } from "../../services/jobsApi";
 import type { JobRecommendation } from "../../services/recommendationsApi";
 import { cleanApiText, splitApiText } from "../../utils/content";
 import { toVietnameseJobTitle } from "../../utils/jobTitle";
 import { formatSalaryRange } from "../../utils/salary";
-import { fallbackCompanyLogo } from "../companies/companyAssets";
 import { jobLevelLabels, jobTypeLabels } from "../jobs/jobMapping";
 
 const levelLabel = (value?: string | null): string => (value && jobLevelLabels[value]) || cleanApiText(value);
@@ -24,79 +21,7 @@ export type HomeJob = {
    expired: boolean;
 };
 
-export type HomeIndustry = {
-   industry: string;
-   color: string;
-   jobs: HomeJob[];
-};
-
-export type HomeCompany = {
-   name: string;
-   slug?: string;
-   employees: string;
-   location: string;
-   openJobs: number;
-   color: string;
-   initial: string;
-   avatar?: string;
-   category: string;
-};
-
-export type RecruitmentTrendPoint = {
-   month: string;
-   jobs: number;
-   companies: number;
-   salary: number;
-};
-
-export type DistributionPoint = {
-   name: string;
-   value: number;
-   color: string;
-};
-
-export type SalaryPoint = {
-   position: string;
-   salary: number;
-   color: string;
-};
-
-export type MarketStat = {
-   label: string;
-   /** null = chưa có số liệu (đang tải hoặc API lỗi) */
-   value: string | null;
-   accent: string;
-};
-
 export const RECOMMENDATION_GROUP = "Gợi ý phù hợp với CV";
-
-const industryColors = ["#059669", "#0284c7", "#7c3aed", "#ea580c", "#f59e0b"];
-
-const resolveAssetUrl = (value?: string): string | undefined => {
-   const source = value?.trim();
-   if (!source) return undefined;
-   if (/^(https?:|data:|blob:)/i.test(source)) return source;
-   return `${API_URL}${source.startsWith("/") ? "" : "/"}${source}`;
-};
-
-/** Lương theo triệu đồng; API có thể trả theo đồng hoặc theo triệu. */
-const salaryInMillions = (job: Pick<ApiJob, "salaryMin" | "salaryMax">): number[] =>
-   [job.salaryMin, job.salaryMax]
-      .filter((value): value is number => typeof value === "number" && value > 0)
-      .map((value) => value >= 100_000 ? value / 1_000_000 : value);
-
-const average = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
-
-const isSameDay = (left: Date, right: Date) =>
-   left.getFullYear() === right.getFullYear()
-   && left.getMonth() === right.getMonth()
-   && left.getDate() === right.getDate();
-
-const parseDate = (value?: string): Date | null => {
-   if (!value) return null;
-   const date = new Date(value);
-   return Number.isNaN(date.getTime()) ? null : date;
-};
 
 export const mapHomeJob = (job: ApiJob): HomeJob => ({
    id: job.id,
@@ -131,23 +56,39 @@ export const mapRecommendation = (job: JobRecommendation): HomeJob => ({
       .slice(0, 3),
 });
 
-/** Ba ngành có nhiều tin nhất, mỗi ngành ba tin. */
-export const buildIndustryGroups = (jobs: ApiJob[]): HomeIndustry[] => {
-   const grouped = new Map<string, HomeJob[]>();
-   jobs.forEach((job) => {
-      const mapped = mapHomeJob(job);
-      const industry = mapped.industry ?? "Ngành nghề khác";
-      grouped.set(industry, [...(grouped.get(industry) ?? []), mapped]);
-   });
+export type RecruitmentTrendPoint = {
+   month: string;
+   jobs: number;
+   companies: number;
+   salary: number;
+};
 
-   return Array.from(grouped.entries())
-      .sort((left, right) => right[1].length - left[1].length)
-      .slice(0, 3)
-      .map(([industry, groupedJobs], index) => ({
-         industry,
-         color: industryColors[index % industryColors.length],
-         jobs: groupedJobs.slice(0, 3),
-      }));
+export type DistributionPoint = {
+   name: string;
+   value: number;
+   color: string;
+};
+
+export type SalaryPoint = {
+   position: string;
+   salary: number;
+   color: string;
+};
+
+const chartColors = ["#059669", "#0284c7", "#7c3aed", "#ea580c", "#f59e0b"];
+
+/** Lương theo triệu đồng; API có thể trả theo đồng hoặc theo triệu. */
+const salaryInMillions = (job: Pick<ApiJob, "salaryMin" | "salaryMax">): number[] =>
+   [job.salaryMin, job.salaryMax]
+      .filter((value): value is number => typeof value === "number" && value > 0)
+      .map((value) => value >= 100_000 ? value / 1_000_000 : value);
+
+const average = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
+
+const parseDate = (value?: string): Date | null => {
+   if (!value) return null;
+   const date = new Date(value);
+   return Number.isNaN(date.getTime()) ? null : date;
 };
 
 /** Số tin, số công ty và lương trung bình theo tháng tạo tin, sáu tháng gần nhất. */
@@ -187,7 +128,7 @@ export const buildJobDistribution = (jobs: ApiJob[]): DistributionPoint[] => {
    return Array.from(counts.entries())
       .sort((left, right) => right[1] - left[1])
       .slice(0, 5)
-      .map(([name, value], index) => ({ name, value, color: industryColors[index % industryColors.length] }));
+      .map(([name, value], index) => ({ name, value, color: chartColors[index % chartColors.length] }));
 };
 
 export const buildSalaryByPosition = (jobs: ApiJob[]): SalaryPoint[] => {
@@ -205,46 +146,6 @@ export const buildSalaryByPosition = (jobs: ApiJob[]): SalaryPoint[] => {
       .map(([position, salaries], index) => ({
          position,
          salary: Math.round(average(salaries) * 10) / 10,
-         color: industryColors[index % industryColors.length],
+         color: chartColors[index % chartColors.length],
       }));
-};
-
-/** Bốn công ty nổi bật: ưu tiên isFeatured, sau đó nhiều tin nhất. */
-export const pickFeaturedCompanies = (companies: ApiCompany[]): HomeCompany[] =>
-   [...companies]
-      .sort((left, right) => Number(Boolean(right.isFeatured)) - Number(Boolean(left.isFeatured))
-         || (right.positions?.length ?? 0) - (left.positions?.length ?? 0))
-      .slice(0, 4)
-      .map((company, index) => ({
-         name: company.name,
-         slug: company.slug,
-         employees: cleanApiText(company.size) || "Đang cập nhật",
-         location: cleanApiText(company.headquarters)
-            || cleanApiText(company.positions?.find((job) => job.locationCity)?.locationCity)
-            || "Đang cập nhật",
-         openJobs: company.positions?.length ?? 0,
-         color: company.color || industryColors[index % industryColors.length],
-         initial: company.name.slice(0, 1).toUpperCase(),
-         avatar: resolveAssetUrl(company.logoUrl) || fallbackCompanyLogo(company.name),
-         category: cleanApiText(company.industry) || "Lĩnh vực đang cập nhật",
-      }));
-
-/** API trả tối đa `limit` bản ghi; chạm trần thì hiển thị "N+". */
-const countLabel = (count: number, limit: number) => `${count}${count === limit ? "+" : ""}`;
-
-export const buildMarketStats = (jobs: ApiJob[] | null, companies: ApiCompany[] | null, limit: number): MarketStat[] => {
-   const today = new Date();
-   return [
-      {
-         label: "Việc mới hôm nay",
-         value: jobs ? String(jobs.filter((job) => {
-            const createdAt = parseDate(job.createdAt);
-            return createdAt !== null && isSameDay(createdAt, today);
-         }).length) : null,
-         accent: "#f59e0b",
-      },
-      // API trả cả tin hết hạn; chỉ đếm tin còn nhận hồ sơ
-      { label: "Việc làm đang tuyển", value: jobs ? String(jobs.filter((job) => !job.expired).length) : null, accent: "#22c55e" },
-      { label: "Doanh nghiệp đầy đủ hồ sơ", value: companies ? countLabel(companies.length, limit) : null, accent: "#6366f1" },
-   ];
 };

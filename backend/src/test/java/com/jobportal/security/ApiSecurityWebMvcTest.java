@@ -1,9 +1,5 @@
 package com.jobportal.security;
 
-import com.jobportal.modules.application.Application;
-import com.jobportal.modules.application.ApplicationController;
-import com.jobportal.modules.application.ApplicationRepository;
-import com.jobportal.modules.application.ApplicationService;
 import com.jobportal.modules.cv.CvController;
 import com.jobportal.modules.cv.CvExtractionAgnosticService;
 import com.jobportal.modules.cv.CvMapper;
@@ -59,9 +55,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Runs the real SecurityConfig + controllers + CvService against mocked repositories to verify
  * authentication, CV ownership (BOLA) and that no password hash is ever serialized.
  */
-@WebMvcTest(controllers = {CvController.class, UserController.class, ApplicationController.class, SavedJobController.class})
+@WebMvcTest(controllers = {CvController.class, UserController.class, SavedJobController.class})
 @Import({SecurityConfig.class, CurrentUserService.class, CvService.class, ApiSecurityWebMvcTest.MapperConfig.class,
-        ApplicationService.class, SavedJobService.class, JobService.class})
+        SavedJobService.class, JobService.class})
 class ApiSecurityWebMvcTest {
 
     /** Real MapStruct mapper, looked up at runtime so the test does not depend on the generated class at compile time. */
@@ -85,7 +81,6 @@ class ApiSecurityWebMvcTest {
     @MockitoBean private UserCvRepository userCvRepository;
     @MockitoBean private CvTemplateRepository cvTemplateRepository;
     @MockitoBean private UserRepository userRepository;
-    @MockitoBean private ApplicationRepository applicationRepository;
     @MockitoBean private SavedJobRepository savedJobRepository;
     @MockitoBean private JobRepository jobRepository;
     @MockitoBean private CvExtractionAgnosticService cvExtractionAgnosticService;
@@ -199,23 +194,6 @@ class ApiSecurityWebMvcTest {
     }
 
     @Test
-    void applicationsResponseContainsNoUserOrPassword() throws Exception {
-        Application application = new Application();
-        application.setId(5L);
-        application.setUser(userA);
-        application.setJob(newJob());
-        when(applicationRepository.findByUserIdOrderByAppliedAtDesc(USER_A)).thenReturn(List.of(application));
-
-        mockMvc.perform(get("/api/applications").with(as(USER_A, "a@example.com")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(5))
-                .andExpect(jsonPath("$[0].job.title").value("Java Developer"))
-                .andExpect(jsonPath("$[0].user").doesNotExist())
-                .andExpect(content().string(not(containsString("password"))))
-                .andExpect(content().string(not(containsString(PASSWORD_HASH))));
-    }
-
-    @Test
     void savedJobsResponseContainsNoUserOrPassword() throws Exception {
         SavedJob savedJob = new SavedJob();
         savedJob.setId(6L);
@@ -230,17 +208,6 @@ class ApiSecurityWebMvcTest {
                 .andExpect(jsonPath("$[0].user").doesNotExist())
                 .andExpect(content().string(not(containsString("password"))))
                 .andExpect(content().string(not(containsString(PASSWORD_HASH))));
-    }
-
-    @Test
-    void applyingWithAnotherUsersCvIsRejected() throws Exception {
-        when(jobRepository.findById(100L)).thenReturn(Optional.of(newJob()));
-
-        mockMvc.perform(post("/api/applications").with(as(USER_A, "a@example.com"))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"jobId\":100,\"cvId\":" + CV_OF_B + "}"))
-                .andExpect(status().isBadRequest());
-        verify(applicationRepository, never()).save(any());
     }
 
     // ── Response DTOs, validation and error bodies ───────────────────────────
@@ -300,14 +267,14 @@ class ApiSecurityWebMvcTest {
     }
 
     @Test
-    void applyingToUnknownJobIs404() throws Exception {
+    void savingUnknownJobIs404() throws Exception {
         when(jobRepository.findById(999L)).thenReturn(Optional.empty());
 
-        mockMvc.perform(post("/api/applications").with(as(USER_A, "a@example.com"))
+        mockMvc.perform(post("/api/saved-jobs").with(as(USER_A, "a@example.com"))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"jobId\":999}"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").isNotEmpty());
-        verify(applicationRepository, never()).save(any());
+        verify(savedJobRepository, never()).save(any());
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────

@@ -118,3 +118,10 @@ export const mapApiCompany = (apiCompany: ApiCompany): CompanyItem => {
       image: fallbackCompanyImage(apiCompany.name),
    };
 };
+
+/** Nhãn số tin: ưu tiên tin còn hạn, nếu không có thì nói rõ tin đã hết hạn. */
+export const jobCountLabel = ({ openJobs, totalJobs }: Pick<CompanyItem, "openJobs" | "totalJobs">): string => {
+   if (openJobs > 0) return `${openJobs} vị trí đang tuyển`;
+   if (totalJobs > 0) return `${totalJobs} tin đã hết hạn`;
+   return "Chưa có tin tuyển dụng";
+};

@@ -27,7 +27,7 @@ public interface JobRepository extends JpaRepository<Job, Long> {
      * ones (open jobs first). DRAFT rows (incomplete crawls) are never shown.
      */
     @Query("SELECT j FROM Job j JOIN FETCH j.company c WHERE " +
-           "(:search IS NULL OR :search = '' OR LOWER(j.title) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(j.description) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(j.company.name) LIKE LOWER(CONCAT('%', :search, '%'))) AND " +
+           "(:search IS NULL OR :search = '' OR LOWER(j.title) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(j.description) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(j.company.name) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(j.industry) LIKE LOWER(CONCAT('%', :search, '%'))) AND " +
            "(:location IS NULL OR :location = '' OR LOWER(j.locationCity) LIKE LOWER(CONCAT('%', :location, '%')) OR LOWER(j.locationAddress) LIKE LOWER(CONCAT('%', :location, '%'))) AND " +
            "(:jobType IS NULL OR :jobType = '' OR j.jobType = :jobType) AND " +
            "(:jobLevel IS NULL OR :jobLevel = '' OR j.jobLevel = :jobLevel) AND " +
@@ -67,6 +67,18 @@ public interface JobRepository extends JpaRepository<Job, Long> {
     List<Job> findOpenByCompanyIds(
             @Param("companyIds") List<Long> companyIds,
             @Param("now") LocalDateTime now);
+
+    @Query("SELECT new com.jobportal.modules.job.JobSalaryRow(j.id, j.salaryMin, j.salaryMax, j.jobLevel, j.industry, j.status, j.expiredAt) " +
+           "FROM Job j JOIN j.company c WHERE " +
+           "(j.isDeleted = false OR j.isDeleted IS NULL) AND j.status IN ('PUBLISHED', 'CLOSED') AND " +
+           "(c.isDeleted = false OR c.isDeleted IS NULL) AND " +
+           "(j.salaryMin > 0 OR j.salaryMax > 0)")
+    List<JobSalaryRow> findVisibleSalaryRows();
+
+    @Query("SELECT COUNT(j) FROM Job j JOIN j.company c WHERE " +
+           "(j.isDeleted = false OR j.isDeleted IS NULL) AND j.status IN ('PUBLISHED', 'CLOSED') AND " +
+           "(c.isDeleted = false OR c.isDeleted IS NULL)")
+    long countVisible();
 
     /** Số tin hiển thị (kể cả đã hết hạn) theo công ty: mỗi dòng là [companyId, count]. */
     @Query("SELECT j.company.id, COUNT(j) FROM Job j WHERE " +

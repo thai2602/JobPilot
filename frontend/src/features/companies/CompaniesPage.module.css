@@ -680,6 +680,15 @@
 .companyIdentity p svg {
   width: 13px;
   height: 13px;
+  flex: 0 0 13px;
+}
+
+/* Một số công ty ghi cả danh sách chi nhánh vào địa chỉ: chỉ hiện một dòng, rê chuột để xem đủ */
+.companyIdentity p span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .companyDescription {

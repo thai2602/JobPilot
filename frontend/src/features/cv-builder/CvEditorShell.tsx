@@ -5,7 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   BookOpen,
   Bookmark,
-  Briefcase,
   Building2,
   ChevronRight,
   FileText,
@@ -53,7 +52,6 @@ const navGroups: Array<{ label: string; items: NavItem[] }> = [
       { label: "CV của tôi", href: "/cv-cua-toi", icon: Folder },
       { label: "CV mẫu", href: "/cv-mau", icon: FileText },
       { label: "Việc làm đã lưu", href: "/viec-lam-da-luu", icon: Bookmark },
-      { label: "Đã ứng tuyển", href: "/cong-viec-da-ung-tuyen", icon: Briefcase },
     ],
   },
   {

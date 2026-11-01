@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { jobsApi } from "../../services/jobsApi";
-import { mapApiJob, type Job } from "./jobMapping";
+import { locationOptions, mapApiJob, type Job } from "./jobMapping";
 
 const PAGE_SIZE = 6;
 
@@ -24,6 +24,16 @@ export function useJobsList() {
    const [reloadKey, setReloadKey] = useState(0);
    // Bỏ kết quả của request cũ khi bộ lọc đã đổi
    const requestId = useRef(0);
+
+   // Mở từ ô tìm kiếm trang chủ: /tim-viec?q=ke+toan&dia-diem=Hà+Nội
+   useEffect(() => {
+      const params = new URLSearchParams(window.location.search);
+      const search = params.get("q")?.trim() ?? "";
+      const location = locationOptions.find((option) => option === params.get("dia-diem")) ?? null;
+      if (!search && !location) return;
+      setFilters((current) => ({ ...current, search, location }));
+      setDebouncedSearch(search);
+   }, []);
 
    useEffect(() => {
       const timer = setTimeout(() => setDebouncedSearch(filters.search), 300);

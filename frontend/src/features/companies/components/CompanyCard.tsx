@@ -1,15 +1,9 @@
 import Link from "next/link";
 import { ArrowUpRight, Briefcase, MapPin, Users } from "lucide-react";
 import styles from "../CompaniesPage.module.css";
-import { fieldColors, fieldLabels, type CompanyItem } from "../companyMapping";
+import { fieldColors, fieldLabels, jobCountLabel, type CompanyItem } from "../companyMapping";
 
 const defaultTone = { bg: "#f1f5f9", text: "#475569" };
-
-const jobCountLabel = ({ openJobs, totalJobs }: CompanyItem): string => {
-   if (openJobs > 0) return `${openJobs} vị trí đang tuyển`;
-   if (totalJobs > 0) return `${totalJobs} tin đã hết hạn`;
-   return "Chưa có tin tuyển dụng";
-};
 
 export default function CompanyCard({ company, eager }: { company: CompanyItem; eager: boolean }) {
    const tone = fieldColors[company.field] ?? defaultTone;
@@ -38,7 +32,7 @@ export default function CompanyCard({ company, eager }: { company: CompanyItem; 
                      <div className={styles.companyNameRow}>
                         <h3>{company.name}</h3>
                      </div>
-                     <p><MapPin aria-hidden="true" /> {company.location}</p>
+                     <p title={company.location}><MapPin aria-hidden="true" /> <span>{company.location}</span></p>
                   </div>
                </div>
 

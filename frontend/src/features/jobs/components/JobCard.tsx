@@ -1,5 +1,5 @@
 import type React from "react";
-import { Bookmark, CheckCircle2, Clock3, Flame, MapPin, Wallet } from "lucide-react";
+import { Bookmark, Clock3, Flame, MapPin, Wallet } from "lucide-react";
 import { API_URL } from "../../../config/env";
 import { imageSrc } from "../../companies/companyAssets";
 import type { Job } from "../jobMapping";
@@ -36,15 +36,13 @@ type Props = {
    job: Job;
    saved: boolean;
    saving: boolean;
-   applied: boolean;
    onOpen: () => void;
    onToggleSaved: () => void;
-   onApply: () => void;
 };
 
 const metaChip = "inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-50 text-slate-700 border border-slate-200/70 text-[12px] font-semibold";
 
-export default function JobCard({ job, saved, saving, applied, onOpen, onToggleSaved, onApply }: Props) {
+export default function JobCard({ job, saved, saving, onOpen, onToggleSaved }: Props) {
    // Các nút nằm trong thẻ có thể bấm được, nên không để click lan lên mở trang chi tiết
    const stop = (action: () => void) => (e: React.MouseEvent) => {
       e.stopPropagation();
@@ -112,28 +110,15 @@ export default function JobCard({ job, saved, saving, applied, onOpen, onToggleS
                >
                   <Bookmark className={`w-4 h-4 ${saved ? "fill-current" : ""}`} />
                </button>
-               {applied ? (
-                  <span className="px-5 py-3 bg-slate-100 text-slate-600 font-extrabold text-[13.5px] rounded-xl border border-slate-200 inline-flex items-center gap-1.5">
-                     <CheckCircle2 className="w-4 h-4 text-emerald-700" aria-hidden="true" /> Đã ứng tuyển
-                  </span>
-               ) : expired ? (
-                  // Tin hết hạn không nhận hồ sơ; vẫn cho xem chi tiết để tham khảo
-                  <button
-                     type="button"
-                     onClick={stop(onOpen)}
-                     className="px-5 py-3 bg-white text-slate-700 font-extrabold text-[13.5px] rounded-xl border border-slate-300 hover:bg-slate-100 transition-colors cursor-pointer"
-                  >
-                     Xem chi tiết
-                  </button>
-               ) : (
-                  <button
-                     type="button"
-                     onClick={stop(onApply)}
-                     className="px-5 py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[13.5px] rounded-xl transition-all shadow-md active:scale-95 cursor-pointer"
-                  >
-                     Ứng tuyển
-                  </button>
-               )}
+               <button
+                  type="button"
+                  onClick={stop(onOpen)}
+                  className={expired
+                     ? "px-5 py-3 bg-white text-slate-700 font-extrabold text-[13.5px] rounded-xl border border-slate-300 hover:bg-slate-100 transition-colors cursor-pointer"
+                     : "px-5 py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[13.5px] rounded-xl transition-all shadow-md active:scale-95 cursor-pointer"}
+               >
+                  Xem chi tiết
+               </button>
             </div>
          </div>
       </article>

@@ -319,7 +319,7 @@ export default function LoginPage() {
                <ul style={{ display: "grid", gap: "8px", color: "#334155", fontSize: "13px", lineHeight: 1.5 }}>
                   {[
                      "Tạo và chỉnh sửa CV theo mẫu, nhờ AI chấm điểm",
-                     "Lưu việc làm và theo dõi hồ sơ đã ứng tuyển",
+                     "Lưu việc làm để xem lại và so sánh",
                      "Nhận gợi ý việc làm phù hợp với CV",
                   ].map((item) => (
                      <li key={item} style={{ display: "flex", gap: "8px", alignItems: "flex-start" }}>

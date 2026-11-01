@@ -27,7 +27,7 @@ export type Job = {
    jobLevel?: string;
    experienceYears?: string;
    expiredAt?: string;
-   /** Đã đóng hoặc quá hạn nộp: hiển thị nhưng không cho ứng tuyển */
+   /** Đã đóng hoặc quá hạn nộp: hiển thị để tham khảo */
    expired: boolean;
    /** "dd/mm/yyyy" hoặc null khi tin không có hạn nộp */
    deadline: string | null;
