@@ -21,7 +21,7 @@ import {
 import { type MouseEvent as ReactMouseEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import logoImg from "../../assets/logo/Screenshot_2026-05-07_133557-removebg-preview.png";
 import {
-  clearAuthUser,
+  logoutByUser,
   readAuthUser,
   subscribeAuthUserChange,
   type AuthUser,
@@ -184,7 +184,7 @@ export default function CvEditorShell({ children }: { children: ReactNode }) {
 
   const handleLogout = () => {
     if (!confirmLeaveEditor()) return;
-    clearAuthUser();
+    logoutByUser();
     setMobileOpen(false);
     router.replace("/dang-nhap");
   };

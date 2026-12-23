@@ -8,7 +8,7 @@ import {
    Pencil, Save, ShieldCheck, Trash2, Upload, UserRound, X,
 } from "lucide-react";
 import {
-   clearAuthUser, readAuthSessionInfo, readAuthUser, subscribeAuthUserChange,
+   logoutByUser, readAuthSessionInfo, readAuthUser, subscribeAuthUserChange,
    updateAuthUser, type AuthSessionInfo, type AuthUser,
 } from "../../utils/auth";
 import { cvApi } from "../../services/cvApi";
@@ -291,7 +291,7 @@ export default function UserProfilePage() {
 
    const handleLogout = () => {
       if (isDirty && !window.confirm("Bạn có thay đổi chưa lưu. Vẫn đăng xuất?")) return;
-      clearAuthUser();
+      logoutByUser();
       router.replace("/dang-nhap");
    };
 

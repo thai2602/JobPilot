@@ -2,11 +2,11 @@
 
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { isCvEditorRoute } from "../utils/routes";
+import { isAuthRoute, isCvEditorRoute } from "../utils/routes";
 
 export default function RouteAwareMain({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const editorWorkspace = isCvEditorRoute(pathname);
+  const editorWorkspace = isCvEditorRoute(pathname) || isAuthRoute(pathname);
 
   return (
     <main className={editorWorkspace

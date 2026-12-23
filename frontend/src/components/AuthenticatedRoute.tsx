@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
-import { readAuthUser, subscribeAuthUserChange } from "../utils/auth";
+import { isIntentionalLogout, readAuthUser, subscribeAuthUserChange } from "../utils/auth";
 
 type AuthStatus = "checking" | "authenticated" | "redirecting";
 
@@ -21,6 +21,8 @@ export default function AuthenticatedRoute({ children }: { children: ReactNode }
       }
 
       setStatus("redirecting");
+      // Đăng xuất chủ động: nút đăng xuất tự chuyển về /dang-nhap, không kèm ?next=.
+      if (isIntentionalLogout()) return;
       const returnPath = `${pathname}${window.location.search}`;
       router.replace(`/dang-nhap?next=${encodeURIComponent(returnPath)}`);
     };

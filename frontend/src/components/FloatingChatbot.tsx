@@ -63,8 +63,6 @@ export default function FloatingChatbot() {
     "/tien-ich",
     "/cam-nang",
     "/cv-mau",
-    "/dang-nhap",
-    "/dang-ky",
     "/ho-so-nguoi-dung",
   ];
   const isAllowedPath = allowedPaths.includes(pathname) ||

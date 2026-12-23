@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { isCvEditorRoute } from "../utils/routes";
+import { isAuthRoute, isCvEditorRoute } from "../utils/routes";
 import { useEffect, useState } from "react";
 import logoImg from "../assets/logo/Screenshot_2026-05-07_133557-removebg-preview.png";
 import { readAuthUser, subscribeAuthUserChange, type AuthUser } from "../utils/auth";
@@ -28,7 +28,7 @@ export default function Footer() {
          { label: "Đăng ký", href: "/dang-ky" },
       ];
 
-   if (isCvEditorRoute(pathname)) {
+   if (isCvEditorRoute(pathname) || isAuthRoute(pathname)) {
       return null;
    }
 

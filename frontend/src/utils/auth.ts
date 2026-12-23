@@ -215,6 +215,23 @@ export function updateAuthUser(fields: Partial<AuthUser>): boolean {
    return true;
 }
 
+// Người dùng chủ động đăng xuất: các guard không chèn ?next= của trang đang đứng
+// (nếu không, lần đăng nhập sau sẽ bị đưa ngược về trang đó thay vì trang chủ).
+let intentionalLogout = false;
+
+export function isIntentionalLogout() {
+   return intentionalLogout;
+}
+
+export function logoutByUser() {
+   intentionalLogout = true;
+   clearAuthUser();
+}
+
+export function resetIntentionalLogout() {
+   intentionalLogout = false;
+}
+
 export function clearAuthUser() {
    if (typeof window !== "undefined") {
       localStorage.removeItem(AUTH_USER_STORAGE_KEY);

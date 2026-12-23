@@ -7,15 +7,18 @@ import { ChevronDown, Menu, X } from "lucide-react";
 import {
    clearAuthUser,
    hasStoredAuthUser,
+   isIntentionalLogout,
+   logoutByUser,
    readAuthSessionInfo,
    readAuthUser,
    removeLegacyAuthFields,
+   resetIntentionalLogout,
    subscribeAuthUserChange,
    type AuthUser,
 } from "../utils/auth";
 import { saveCvsToLocalStorage } from "../utils/cv";
 import { cvApi } from "../services/cvApi";
-import { isCvEditorRoute } from "../utils/routes";
+import { isAuthRoute, isCvEditorRoute } from "../utils/routes";
 import logoImg from "../assets/logo/Screenshot_2026-05-07_133557-removebg-preview.png";
 
 const navLinks = [
@@ -43,8 +46,14 @@ export default function Header() {
    const profileMenuRef = useRef<HTMLDivElement | null>(null);
 
    useEffect(() => {
+      if (isAuthRoute(pathname)) resetIntentionalLogout();
+
       const syncAuthenticatedUser = () => {
          const user = readAuthUser();
+         if (!user && isIntentionalLogout()) {
+            setCurrentUser(null);
+            return;
+         }
          if (editorWorkspace) {
             setCurrentUser(user);
             if (user) removeLegacyAuthFields();
@@ -135,10 +144,12 @@ export default function Header() {
    const isLoginPage = pathname === "/dang-nhap";
    const isRegisterPage = pathname === "/dang-ky";
 
+   if (isAuthRoute(pathname)) return null;
+
    const userInitial = currentUser?.name.trim().charAt(0).toUpperCase() ?? "U";
    const logoSrc = typeof logoImg === 'string' ? logoImg : (logoImg as any).src;
    const handleLogout = () => {
-      clearAuthUser();
+      logoutByUser();
       setProfileMenuOpen(false);
       setMobileOpen(false);
       router.replace("/dang-nhap");
@@ -295,21 +306,21 @@ export default function Header() {
                         )}
                      </div>
                   ) : (
-                     <>
+                     <div className="flex items-center gap-1">
                         <Link
                            href="/dang-nhap"
-                           className={`px-4 py-2 text-sm font-semibold rounded-full whitespace-nowrap transition-all duration-200 ${isLoginPage ? "bg-white text-slate-900 border border-slate-200 shadow-sm" : "text-slate-700 border border-white/50 bg-white/40 hover:bg-white/90 hover:text-slate-900"}`}
+                           className={`px-4 py-2 text-sm font-semibold rounded-full whitespace-nowrap transition-colors duration-200 bg-slate-900 text-white hover:bg-slate-700 ${isLoginPage ? "ring-2 ring-slate-900/20 ring-offset-2" : ""}`}
                         >
                            Đăng nhập
                         </Link>
 
                         <Link
                            href="/dang-ky"
-                           className={`px-4 py-2 text-sm font-semibold rounded-full whitespace-nowrap transition-all duration-200 ${isRegisterPage ? "bg-white text-slate-900 border border-slate-200 shadow-sm" : "text-slate-700 border border-white/50 bg-white/40 hover:bg-white/90 hover:text-slate-900"}`}
+                           className={`px-4 py-2 text-sm font-semibold rounded-full whitespace-nowrap transition-colors duration-200 ${isRegisterPage ? "bg-slate-100 text-slate-900" : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"}`}
                         >
                            Đăng ký
                         </Link>
-                     </>
+                     </div>
                   )}
                </div>
 

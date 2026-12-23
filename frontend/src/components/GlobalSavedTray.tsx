@@ -6,7 +6,7 @@ import { Building2, CalendarClock, Heart, Trash2, X } from "lucide-react";
 import { toVietnameseJobTitle } from "../utils/jobTitle";
 import { savedJobsApi, type ApiSavedJob } from "../services/savedJobsApi";
 import { readAuthUser, subscribeAuthUserChange } from "../utils/auth";
-import { isCvEditorRoute } from "../utils/routes";
+import { isAuthRoute, isCvEditorRoute } from "../utils/routes";
 
 type SavedItem = {
    id?: string;
@@ -144,7 +144,7 @@ export default function GlobalSavedTray() {
       }
    };
 
-   if (editorWorkspace) {
+   if (editorWorkspace || isAuthRoute(pathname)) {
       return null;
    }
 
