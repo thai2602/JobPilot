@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
@@ -103,6 +104,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                     fieldErrors.putIfAbsent(name != null ? name : "param", error.getDefaultMessage()));
         });
         return build(HttpStatus.BAD_REQUEST, firstOr(fieldErrors, VALIDATION_FAILED), fieldErrors, request);
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleMaxUploadSizeExceededException(
+            MaxUploadSizeExceededException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        return handleExceptionInternal(ex,
+                body(status, "File quá lớn. Vui lòng chọn file PDF tối đa 10 MB.", null, request),
+                headers, status, request);
     }
 
     /** Every other Spring MVC exception (incl. ResponseStatusException) ends up here. */

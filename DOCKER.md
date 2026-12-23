@@ -99,7 +99,8 @@ api.jobpilot.example.com {
 POSTGRES_PASSWORD=<mật khẩu mạnh>
 NEXT_PUBLIC_API_URL=https://api.jobpilot.example.com
 CORS_ALLOWED_ORIGINS=https://jobpilot.example.com
-# Lấy IP thật của người dùng từ proxy (cần cho giới hạn tần suất chatbot)
+# Lấy IP thật của người dùng từ proxy. Bắt buộc: thiếu dòng này thì mọi người dùng chung
+# một hạn mức đăng nhập và chatbot.
 SERVER_FORWARD_HEADERS_STRATEGY=native
 ```
 

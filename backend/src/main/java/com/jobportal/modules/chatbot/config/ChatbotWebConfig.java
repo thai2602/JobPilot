@@ -10,7 +10,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.time.Clock;
 
-/** Gắn giới hạn tần suất vào các endpoint chatbot gọi LLM (không áp cho /history). */
+/** Gắn giới hạn tần suất vào các endpoint gọi LLM (không áp cho /history). */
 @Configuration
 @RequiredArgsConstructor
 @EnableConfigurationProperties(ChatbotRateLimitProperties.class)
@@ -28,6 +28,8 @@ public class ChatbotWebConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(chatbotRateLimitInterceptor())
                 .addPathPatterns("/api/chatbot/chat", "/api/chatbot/stream", "/api/chatbot/audit",
-                        "/api/chatbot/rewrite", "/api/chatbot/eval");
+                        "/api/chatbot/rewrite", "/api/chatbot/eval",
+                        // Trích xuất CV cũng gọi LLM nên dùng chung hạn mức.
+                        "/api/cvs/extract");
     }
 }

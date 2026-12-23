@@ -16,7 +16,6 @@ import dev.langchain4j.model.openai.OpenAiChatModel;
 import dev.langchain4j.rag.content.retriever.ContentRetriever;
 import dev.langchain4j.rag.content.retriever.EmbeddingStoreContentRetriever;
 import dev.langchain4j.service.AiServices;
-import dev.langchain4j.store.memory.chat.InMemoryChatMemoryStore;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -58,8 +57,11 @@ public class ChatbotConfig {
      * sessionId).
      */
     @Bean
-    public ChatMemoryProvider chatMemoryProvider() {
-        InMemoryChatMemoryStore sharedStore = new InMemoryChatMemoryStore();
+    public ChatMemoryProvider chatMemoryProvider(
+            @Value("${chatbot.memory.max-conversations:1000}") int maxConversations,
+            @Value("${chatbot.memory.idle-timeout:24h}") java.time.Duration idleTimeout) {
+        BoundedChatMemoryStore sharedStore =
+                new BoundedChatMemoryStore(maxConversations, idleTimeout, java.time.Clock.systemUTC());
         return memoryId -> MessageWindowChatMemory.builder()
                 .id(memoryId)
                 .maxMessages(20)
