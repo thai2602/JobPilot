@@ -12,12 +12,65 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-jobpilot}
       PDB_TUNE: ${PDB_TUNE:-false}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      # Chỉ mở cho máy chủ cục bộ; backend nói chuyện với db qua mạng nội bộ của compose.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      # -h 127.0.0.1: server tạm lúc khởi tạo lần đầu không nghe TCP nên không báo healthy sớm.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
     shm_size: 512mb
     volumes:
       # Schema migrations are applied by the backend (Flyway) on startup;
       # the image only bootstraps the ParadeDB extensions on first init.
       - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    container_name: jobpilot_backend
+    # Secret và cấu hình ứng dụng; file sau ghi đè file trước.
+    env_file:
+      - path: ./backend/.env
+        required: false
+      - path: ./.env
+        required: false
+    # Ghi đè các giá trị "localhost" trong file .env: bên trong compose, database là "db".
+    environment:
+      PORT: 8080
+      SERVER_PORT: 8080
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-jobpilot}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-123456}
+      PGVECTOR_HOST: db
+      PGVECTOR_PORT: 5432
+      PGVECTOR_DATABASE: ${POSTGRES_DB:-jobpilot}
+      PGVECTOR_USERNAME: ${POSTGRES_USER:-postgres}
+      PGVECTOR_PASSWORD: ${POSTGRES_PASSWORD:-123456}
+      # Reranker (tuỳ chọn) chạy trên máy host.
+      RAG_RERANKER_URL: ${DOCKER_RERANKER_URL:-http://host.docker.internal:8000/rerank}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${BACKEND_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Được nhúng vào JavaScript lúc build: đổi giá trị thì phải build lại.
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080}
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
+    container_name: jobpilot_frontend
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      - backend
     restart: unless-stopped
 
 volumes:
