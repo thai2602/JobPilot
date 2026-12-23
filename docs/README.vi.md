@@ -174,7 +174,7 @@ RAG_HISTORICAL_RUN_ON_START=true
 | React | 18.2 | Xây dựng giao diện component UI |
 | TypeScript | 5.2 | Định kiểu tĩnh (Static typing) |
 | TailwindCSS | 3.4 | Định kiểu giao diện Utility-first |
-| Firebase | 12.x | Xác thực người dùng qua Google |
+| Google Identity Services | — | Đăng nhập Google (script tải từ Google) |
 | Lucide React | 0.300 | Bộ biểu tượng (Icons) |
 | Recharts | 3.8 | Vẽ biểu đồ và trực quan hóa dữ liệu |
 | React Markdown | 10.x | Render định dạng Markdown cho Chatbot |
