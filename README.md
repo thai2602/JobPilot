@@ -34,8 +34,9 @@
 ## Useful Links
 
 - **Project report:** [docs/bai-thu-hoach](docs/bai-thu-hoach) (draft, in Vietnamese)
+- **Run with Docker Compose / deploy to a VPS:** [DOCKER.md](DOCKER.md) (in Vietnamese)
 - **Database ERD:** [docs/db-erd.png](docs/db-erd.png)
-- **Vietnamese README:** [Original Vietnamese version](pri_docs/README.vi.md)
+- **Vietnamese README:** [Original Vietnamese version](docs/README.vi.md)
 
 ## Table of Contents
 
@@ -234,7 +235,7 @@ jobpilot/
 │   ├── src/hooks/                    # Reusable custom hooks
 │   └── src/utils/                    # Shared frontend utilities
 ├── docs/                             # Project documentation and ERD
-├── docker-compose.yml                # ParadeDB/PostgreSQL service
+├── docker-compose.yml                # ParadeDB, backend and frontend (see DOCKER.md)
 ├── .env.example                      # Reference template for environment variables
 └── README.md
 ```

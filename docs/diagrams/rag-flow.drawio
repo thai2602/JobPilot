@@ -1,0 +1,149 @@
+<mxfile host="app.diagrams.net" agent="Claude" version="24.0.0">
+  <diagram id="jobpilot-rag" name="Luong Hybrid RAG">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1450" pageHeight="1350" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Dau vao -->
+        <mxCell id="start" value="&lt;b&gt;Người dùng gửi câu hỏi&lt;/b&gt;&lt;br&gt;message · conversationId · activeCvId" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="390" y="20" width="340" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="ctrl" value="&lt;b&gt;ChatbotController&lt;/b&gt; — POST /api/chatbot/stream&lt;br&gt;giới hạn tần suất · kiểm tra câu hỏi · gắn người dùng JWT" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="390" y="105" width="340" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="err" value="&lt;b&gt;Từ chối&lt;/b&gt;&lt;br&gt;vượt hạn mức → HTTP 429 (interceptor)&lt;br&gt;câu hỏi không hợp lệ → SSE event &lt;b&gt;error&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="880" y="100" width="300" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="svc" value="&lt;b&gt;CvAiService&lt;/b&gt; (LangChain4j AiServices)&lt;br&gt;bộ nhớ hội thoại 20 tin nhắn · có activeCvId → chatWithCv" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="390" y="205" width="340" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Container truy xuat -->
+        <mxCell id="rag" value="&lt;b&gt;ContextAwareContentRetriever — truy xuất ngữ cảnh&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontSize=13;arcSize=2;" vertex="1" parent="1">
+          <mxGeometry x="40" y="290" width="1140" height="580" as="geometry" />
+        </mxCell>
+        <mxCell id="clean" value="Làm sạch truy vấn&lt;br&gt;(loại khối JSON CV lớn)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="450" y="325" width="220" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="router" value="&lt;b&gt;Router ý định&lt;/b&gt;: điểm tín hiệu HR / Job / lịch sử&lt;br&gt;(score-margin quyết định kho cần truy vấn)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="720" y="325" width="300" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Lane HR -->
+        <mxCell id="laneHR" value="&lt;b&gt;HR Store&lt;/b&gt; — chỉ vector&lt;br&gt;(tri thức CV / ATS)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffaf0;strokeColor=#d79b00;verticalAlign=top;fontSize=12;arcSize=3;" vertex="1" parent="1">
+          <mxGeometry x="60" y="430" width="280" height="320" as="geometry" />
+        </mxCell>
+        <mxCell id="hr1" value="Vector search (pgvector, cosine)&lt;br&gt;24 ứng viên · ngưỡng ≥ 0.60" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="75" y="485" width="250" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="hr2" value="Rerank cross-encoder → giữ 8" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="75" y="600" width="250" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Lane Active Job -->
+        <mxCell id="laneJob" value="&lt;b&gt;Active Job Store&lt;/b&gt; — Hybrid (tin đang tuyển)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffaf0;strokeColor=#d79b00;verticalAlign=top;fontSize=12;arcSize=3;" vertex="1" parent="1">
+          <mxGeometry x="360" y="430" width="420" height="320" as="geometry" />
+        </mxCell>
+        <mxCell id="j1" value="Vector (cosine)&lt;br&gt;18 ứng viên · ≥ 0.55" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="375" y="465" width="190" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="j2" value="BM25 (pg_search)&lt;br&gt;24 ứng viên · boost chức danh 3.0, công ty 1.4 · ascii_folding" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="575" y="465" width="190" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="jrrf" value="Weighted RRF (k = 60 · vector 1.0 · lexical 1.2)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="375" y="570" width="390" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="jrr" value="Rerank cross-encoder → giữ 6" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="375" y="635" width="390" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="jnote" value="Dự phòng: BM25 lỗi → FTS gốc của PostgreSQL → chỉ vector" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#ffffff;strokeColor=#b85450;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="375" y="685" width="300" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- Lane Historical -->
+        <mxCell id="laneHist" value="&lt;b&gt;Historical Store&lt;/b&gt; — Hybrid (tin đã đóng, xu hướng)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffaf0;strokeColor=#d79b00;verticalAlign=top;fontSize=12;arcSize=3;" vertex="1" parent="1">
+          <mxGeometry x="800" y="430" width="360" height="320" as="geometry" />
+        </mxCell>
+        <mxCell id="h1" value="Vector (cosine)&lt;br&gt;24 · ≥ 0.50" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="815" y="465" width="165" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="h2" value="BM25 (pg_search)&lt;br&gt;24 ứng viên" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="990" y="465" width="155" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="hrrf" value="Weighted RRF" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="815" y="570" width="330" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="hrr" value="Rerank cross-encoder → giữ 8" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="815" y="635" width="330" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="hnote" value="Dự phòng giống Active Job" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#ffffff;strokeColor=#b85450;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="815" y="685" width="220" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- Gop -->
+        <mxCell id="merge" value="&lt;b&gt;Gộp cân bằng&lt;/b&gt;: xen kẽ HR / Job · khử trùng (source ID hoặc văn bản chuẩn hóa) · giới hạn tối đa 10 đoạn" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="240" y="790" width="640" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- Sinh cau tra loi -->
+        <mxCell id="prompt" value="&lt;b&gt;Dựng prompt&lt;/b&gt;&lt;br&gt;system prompt (giới hạn phạm vi nghề nghiệp) + ngữ cảnh truy xuất + lịch sử hội thoại" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="390" y="920" width="340" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="llm" value="&lt;b&gt;LLM — OpenRouter&lt;/b&gt;&lt;br&gt;(ChatLanguageModel)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="390" y="1020" width="340" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="tools" value="&lt;b&gt;Công cụ LangChain4j&lt;/b&gt;&lt;br&gt;CvAgentTools: đọc CV (kiểm tra quyền sở hữu)&lt;br&gt;JobRecommendationTools.searchOpenJobs:&lt;br&gt;lấy việc đang mở từ DB" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="860" y="990" width="340" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="db" value="&lt;b&gt;PostgreSQL&lt;/b&gt;&lt;br&gt;CV, tin đang mở" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1290" y="990" width="130" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="stream" value="Tách câu trả lời theo dòng → SSE event &lt;b&gt;token&lt;/b&gt;&lt;br&gt;(trễ 25 ms mỗi dòng)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="390" y="1130" width="340" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="fe_end" value="Frontend hiển thị Markdown dần" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="390" y="1230" width="340" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Ghi chu -->
+        <mxCell id="legend" value="&lt;b&gt;Chọn kho:&lt;/b&gt; không có tín hiệu hoặc điểm HR = Job → HR + Active Job. Có tín hiệu lịch sử → kho lịch sử, cộng Active Job (hoặc HR nếu chỉ có tín hiệu HR).&lt;br&gt;&lt;b&gt;Reranker tắt, lỗi hoặc timeout:&lt;/b&gt; HR trả top-N theo vector, kho Job trả top-N theo RRF." style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#ffffff;strokeColor=#b85450;fontSize=10;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="920" width="320" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="snote" value="&lt;b&gt;Lưu ý:&lt;/b&gt; hiện chưa phải streaming token thật. Backend chờ LLM sinh xong toàn bộ câu trả lời rồi mới phát từng dòng." style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="800" y="1135" width="330" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- Canh noi -->
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="start" target="ctrl"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" value="bị từ chối" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="ctrl" target="err"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="ctrl" target="svc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="svc" target="clean"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="clean" target="router"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e6" value="HR" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.2;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="router" target="laneHR"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="780" y="398" /><mxPoint x="200" y="398" /></Array></mxGeometry></mxCell>
+        <mxCell id="e7" value="Job" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="router" target="laneJob"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="870" y="412" /><mxPoint x="570" y="412" /></Array></mxGeometry></mxCell>
+        <mxCell id="e8" value="tín hiệu lịch sử&lt;br&gt;(kèm Job hoặc HR)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.8;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="router" target="laneHist"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="960" y="405" /><mxPoint x="980" y="405" /></Array></mxGeometry></mxCell>
+
+        <mxCell id="ea1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="hr1" target="hr2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ea2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="j1" target="jrrf"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ea3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="j2" target="jrrf"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ea4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="jrrf" target="jrr"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ea5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="h1" target="hrrf"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ea6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="h2" target="hrrf"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ea7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="hrrf" target="hrr"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="em1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.1;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="hr2" target="merge"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="200" y="770" /><mxPoint x="304" y="770" /></Array></mxGeometry></mxCell>
+        <mxCell id="em2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;exitX=0.85;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="jrr" target="merge"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="706" y="770" /><mxPoint x="560" y="770" /></Array></mxGeometry></mxCell>
+        <mxCell id="em3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;exitX=0.85;exitY=1;exitDx=0;exitDy=0;entryX=0.9;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="hrr" target="merge"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1095" y="770" /><mxPoint x="816" y="770" /></Array></mxGeometry></mxCell>
+
+        <mxCell id="eg1" value="ngữ cảnh ≤ 10 đoạn" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="merge" target="prompt"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="eg2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="prompt" target="llm"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="eg3" value="gọi công cụ&lt;br&gt;/ kết quả" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;startArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="llm" target="tools"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="eg4" value="đọc dữ liệu" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="tools" target="db"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="eg5" value="câu trả lời đầy đủ" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="llm" target="stream"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="eg6" value="SSE" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="stream" target="fe_end"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
