@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import SavedJobsPage from "../../features/jobs/SavedJobsPage";
 
-export const metadata: Metadata = {
-  title: "Việc làm đã lưu | JobPilot",
-  description: "Quản lý và xem lại những cơ hội việc làm bạn đã lưu trên JobPilot.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return { title: t("savedTitle"), description: t("savedDescription") };
+}
 
 export default function Page() {
   return <SavedJobsPage />;

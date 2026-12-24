@@ -18,6 +18,8 @@ import {
   X,
 } from "lucide-react";
 import { type MouseEvent as ReactMouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import LanguageToggle from "../../components/LanguageToggle";
 import logoImg from "../../assets/logo/Screenshot_2026-05-07_133557-removebg-preview.png";
 import {
   logoutByUser,
@@ -29,35 +31,35 @@ import { isCvEditorRoute } from "../../utils/routes";
 import { useCvContext } from "./CvContext";
 
 type NavItem = {
-  label: string;
+  key: "overview" | "jobs" | "companies" | "editor" | "myCvs" | "templates" | "saved" | "tools" | "handbook";
   href: string;
   icon: typeof Home;
   editorRoute?: boolean;
 };
 
-const navGroups: Array<{ label: string; items: NavItem[] }> = [
+const navGroups: Array<{ key: "explore" | "career" | "resources"; items: NavItem[] }> = [
   {
-    label: "Khám phá",
+    key: "explore",
     items: [
-      { label: "Tổng quan", href: "/", icon: Home },
-      { label: "Tìm việc", href: "/tim-viec", icon: Search },
-      { label: "Công ty", href: "/cong-ty", icon: Building2 },
+      { key: "overview", href: "/", icon: Home },
+      { key: "jobs", href: "/tim-viec", icon: Search },
+      { key: "companies", href: "/cong-ty", icon: Building2 },
     ],
   },
   {
-    label: "Hồ sơ nghề nghiệp",
+    key: "career",
     items: [
-      { label: "Chỉnh sửa CV", href: "/cv-editor", icon: Pencil, editorRoute: true },
-      { label: "CV của tôi", href: "/cv-cua-toi", icon: Folder },
-      { label: "CV mẫu", href: "/cv-mau", icon: FileText },
-      { label: "Việc làm đã lưu", href: "/viec-lam-da-luu", icon: Bookmark },
+      { key: "editor", href: "/cv-editor", icon: Pencil, editorRoute: true },
+      { key: "myCvs", href: "/cv-cua-toi", icon: Folder },
+      { key: "templates", href: "/cv-mau", icon: FileText },
+      { key: "saved", href: "/viec-lam-da-luu", icon: Bookmark },
     ],
   },
   {
-    label: "Tài nguyên",
+    key: "resources",
     items: [
-      { label: "Tiện ích", href: "/tien-ich", icon: Sparkles },
-      { label: "Cẩm nang", href: "/cam-nang", icon: BookOpen },
+      { key: "tools", href: "/tien-ich", icon: Sparkles },
+      { key: "handbook", href: "/cam-nang", icon: BookOpen },
     ],
   },
 ];
@@ -66,6 +68,7 @@ export default function CvEditorShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { isDirty, dirtyRef } = useCvContext();
+  const t = useTranslations("cvEditor.shell");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -145,7 +148,7 @@ export default function CvEditorShell({ children }: { children: ReactNode }) {
   };
 
   const confirmLeaveEditor = () =>
-    !dirtyRef.current || window.confirm("Bạn có thay đổi CV chưa lưu. Bạn có chắc muốn rời trang?");
+    !dirtyRef.current || window.confirm(t("leaveConfirm"));
 
   const handleNavigation = (event: ReactMouseEvent<HTMLAnchorElement>, href: string) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -174,7 +177,7 @@ export default function CvEditorShell({ children }: { children: ReactNode }) {
   const renderSidebarContent = (mobile = false) => (
     <>
       <div className={`flex h-[72px] items-center border-b border-slate-100 ${mobile ? "justify-between px-4" : "justify-center"}`}>
-        <Link href="/" onClick={(event) => handleNavigation(event, "/")} className="flex min-w-0 items-center gap-2.5" aria-label="JobPilot - Trang chủ">
+        <Link href="/" onClick={(event) => handleNavigation(event, "/")} className="flex min-w-0 items-center gap-2.5" aria-label={t("homeLabel")}>
           <img src={logoSrc} alt="" className="h-10 w-10 shrink-0 object-contain" />
           <div className={`${mobile ? "block" : "hidden"} min-w-0`}>
             <p className="truncate text-[15px] font-black tracking-tight text-slate-950">JobPilot</p>
@@ -188,7 +191,7 @@ export default function CvEditorShell({ children }: { children: ReactNode }) {
               setMobileOpen(false);
               window.requestAnimationFrame(() => menuButtonRef.current?.focus());
             }}
-            aria-label="Đóng điều hướng"
+            aria-label={t("closeNav")}
             className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50"
           >
             <X className="h-5 w-5" />
@@ -196,11 +199,11 @@ export default function CvEditorShell({ children }: { children: ReactNode }) {
         )}
       </div>
 
-      <nav aria-label="Điều hướng JobPilot" className="cv-editor-sidebar-scrollbar min-h-0 flex-1 overflow-y-auto px-3 py-4">
+      <nav aria-label={t("navLabel")} className="cv-editor-sidebar-scrollbar min-h-0 flex-1 overflow-y-auto px-3 py-4">
         {navGroups.map((group, groupIndex) => (
-          <div key={group.label} className={groupIndex ? (mobile ? "mt-5" : "mt-3 border-t border-slate-100 pt-3") : ""}>
+          <div key={group.key} className={groupIndex ? (mobile ? "mt-5" : "mt-3 border-t border-slate-100 pt-3") : ""}>
             <p className={`${mobile ? "block" : "hidden"} mb-2 px-3 text-[11px] font-black uppercase tracking-[0.18em] text-slate-500`}>
-              {group.label}
+              {t(`groups.${group.key}`)}
             </p>
             <div className="space-y-1">
               {group.items.map((item) => {
@@ -210,9 +213,9 @@ export default function CvEditorShell({ children }: { children: ReactNode }) {
                   <Link
                     key={item.href}
                     href={item.href}
-                    aria-label={item.label}
+                    aria-label={t(`nav.${item.key}`)}
                     aria-current={active ? "page" : undefined}
-                    title={!mobile ? item.label : undefined}
+                    title={!mobile ? t(`nav.${item.key}`) : undefined}
                     onClick={(event) => handleNavigation(event, item.href)}
                     className={`flex min-h-11 items-center rounded-xl px-3 text-sm font-bold transition-colors ${mobile ? "gap-3" : "justify-center"} ${active
                       ? "bg-[#0f4c51] text-white"
@@ -220,7 +223,7 @@ export default function CvEditorShell({ children }: { children: ReactNode }) {
                       }`}
                   >
                     <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
-                    <span className={mobile ? "block" : "hidden"}>{item.label}</span>
+                    <span className={mobile ? "block" : "hidden"}>{t(`nav.${item.key}`)}</span>
                   </Link>
                 );
               })}
@@ -230,8 +233,11 @@ export default function CvEditorShell({ children }: { children: ReactNode }) {
       </nav>
 
       <div className="border-t border-slate-100 p-3">
+        <div className={`flex ${mobile ? "pb-3" : "justify-center pb-2"}`}>
+          <LanguageToggle className={mobile ? "" : "flex-col !rounded-2xl"} />
+        </div>
         <div className={`flex items-center ${mobile ? "gap-3 rounded-xl border border-slate-200 p-2" : "flex-col gap-2"}`}>
-          <Link href="/ho-so-nguoi-dung" onClick={(event) => handleNavigation(event, "/ho-so-nguoi-dung")} className={`flex min-w-0 items-center gap-2.5 ${mobile ? "flex-1" : ""}`} aria-label="Mở trung tâm tài khoản">
+          <Link href="/ho-so-nguoi-dung" onClick={(event) => handleNavigation(event, "/ho-so-nguoi-dung")} className={`flex min-w-0 items-center gap-2.5 ${mobile ? "flex-1" : ""}`} aria-label={t("accountLabel")}>
             {currentUser?.avatarDataUrl ? (
               <img src={currentUser.avatarDataUrl} alt="" className="h-9 w-9 shrink-0 rounded-xl object-cover" />
             ) : (
@@ -240,11 +246,11 @@ export default function CvEditorShell({ children }: { children: ReactNode }) {
               </span>
             )}
             <span className={mobile ? "min-w-0" : "hidden"}>
-              <span className="block truncate text-xs font-black text-slate-800">{currentUser?.name || "Tài khoản"}</span>
+              <span className="block truncate text-xs font-black text-slate-800">{currentUser?.name || t("account")}</span>
               <span className="mt-0.5 block truncate text-[11px] font-medium text-slate-500">{currentUser?.email}</span>
             </span>
           </Link>
-          <button type="button" onClick={handleLogout} aria-label="Đăng xuất" title="Đăng xuất" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900">
+          <button type="button" onClick={handleLogout} aria-label={t("logout")} title={t("logout")} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900">
             <LogOut className="h-4 w-4" />
           </button>
         </div>
@@ -259,14 +265,14 @@ export default function CvEditorShell({ children }: { children: ReactNode }) {
           <img src={logoSrc} alt="" className="h-9 w-9 shrink-0 object-contain" />
           <div className="min-w-0">
             <p className="truncate text-sm font-black text-slate-900">JobPilot CV Studio</p>
-            <p className="truncate text-[11px] font-semibold text-slate-500">Không gian chỉnh sửa CV</p>
+            <p className="truncate text-[11px] font-semibold text-slate-500">{t("workspace")}</p>
           </div>
         </div>
         <button
           ref={menuButtonRef}
           type="button"
           onClick={() => setMobileOpen(true)}
-          aria-label="Mở điều hướng"
+          aria-label={t("openNav")}
           aria-expanded={mobileOpen}
           aria-controls="cv-editor-mobile-navigation"
           className="grid h-11 w-11 place-items-center rounded-xl border border-slate-200 text-slate-800"
@@ -288,9 +294,9 @@ export default function CvEditorShell({ children }: { children: ReactNode }) {
               setMobileOpen(false);
               window.requestAnimationFrame(() => menuButtonRef.current?.focus());
             }}
-            aria-label="Đóng điều hướng"
+            aria-label={t("closeNav")}
           />
-          <aside id="cv-editor-mobile-navigation" ref={drawerRef} role="dialog" aria-modal="true" aria-label="Điều hướng CV Studio" className="relative flex h-full w-[min(86vw,320px)] flex-col overflow-hidden bg-white shadow-2xl">
+          <aside id="cv-editor-mobile-navigation" ref={drawerRef} role="dialog" aria-modal="true" aria-label={t("studioNav")} className="relative flex h-full w-[min(86vw,320px)] flex-col overflow-hidden bg-white shadow-2xl">
             {renderSidebarContent(true)}
           </aside>
         </div>

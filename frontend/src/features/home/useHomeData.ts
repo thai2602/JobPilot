@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
-import { companiesApi } from "../../services/companiesApi";
-import { jobsApi, type SalaryInsights } from "../../services/jobsApi";
-import { recommendationsApi } from "../../services/recommendationsApi";
+import { useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
+import { useJobText } from "../../i18n/useJobText";
+import { companiesApi, type CompanyDirectoryResponse } from "../../services/companiesApi";
+import { jobsApi, type ApiJob, type SalaryInsights } from "../../services/jobsApi";
+import { recommendationsApi, type JobRecommendation } from "../../services/recommendationsApi";
 import { readAuthUser } from "../../utils/auth";
 import { getActiveCvId } from "../../utils/cv";
 import { mapApiCompany, type CompanyItem } from "../companies/companyMapping";
@@ -54,9 +56,21 @@ const initialData: HomeData = {
 
 const valueOf = <T,>(result: PromiseSettledResult<T>): T | null => (result.status === "fulfilled" ? result.value : null);
 
+/** Dữ liệu thô từ API; phần hiển thị được dựng lại mỗi khi đổi ngôn ngữ. */
+type HomeResults = {
+   latest: ApiJob[] | null;
+   recommended: JobRecommendation[];
+   insights: SalaryInsights | null;
+   chartJobs: ApiJob[] | null;
+   directory: CompanyDirectoryResponse | null;
+};
+
 /** Tải song song tin mới (hoặc gợi ý theo CV), thống kê lương và công ty nổi bật. */
 export function useHomeData(): HomeData {
-   const [data, setData] = useState<HomeData>(initialData);
+   const [results, setResults] = useState<HomeResults | null>(null);
+   const text = useJobText();
+   const t = useTranslations("home");
+   const companyText = useTranslations("companyData");
 
    useEffect(() => {
       let cancelled = false;
@@ -73,23 +87,12 @@ export function useHomeData(): HomeData {
          ]);
          if (cancelled) return;
 
-         const latest = valueOf(jobsResult);
-         const recommended = valueOf(recommendationsResult)?.recommendations ?? [];
-         const directory = valueOf(directoryResult);
-         const chartJobs = valueOf(chartJobsResult);
-
-         setData({
-            jobsStatus: latest || recommended.length ? "ready" : "error",
-            jobs: recommended.length ? recommended.map(mapRecommendation) : (latest ?? []).map(mapHomeJob),
-            personalized: recommended.length > 0,
+         setResults({
+            latest: valueOf(jobsResult),
+            recommended: valueOf(recommendationsResult)?.recommendations ?? [],
             insights: valueOf(insightsResult),
-            chartsStatus: chartJobs ? "ready" : "error",
-            recruitmentTrend: chartJobs ? buildRecruitmentTrend(chartJobs) : [],
-            jobDistribution: chartJobs ? buildJobDistribution(chartJobs) : [],
-            salaryByPosition: chartJobs ? buildSalaryByPosition(chartJobs) : [],
-            companiesStatus: directory ? "ready" : "error",
-            companies: (directory?.items ?? []).map(mapApiCompany),
-            totalCompanies: directory?.total ?? null,
+            chartJobs: valueOf(chartJobsResult),
+            directory: valueOf(directoryResult),
          });
       };
 
@@ -99,5 +102,28 @@ export function useHomeData(): HomeData {
       };
    }, []);
 
-   return data;
+   return useMemo(() => {
+      if (!results) return initialData;
+      const { latest, recommended, insights, chartJobs, directory } = results;
+      const monthLabel = (month: Date) => t("charts.month", {
+         month: month.getMonth() + 1,
+         short: month.toLocaleDateString("en-GB", { month: "short" }),
+      });
+
+      return {
+         jobsStatus: latest || recommended.length ? "ready" : "error",
+         jobs: recommended.length
+            ? recommended.map((job) => mapRecommendation(job, text, t))
+            : (latest ?? []).map((job) => mapHomeJob(job, text, t)),
+         personalized: recommended.length > 0,
+         insights,
+         chartsStatus: chartJobs ? "ready" : "error",
+         recruitmentTrend: chartJobs ? buildRecruitmentTrend(chartJobs, monthLabel) : [],
+         jobDistribution: chartJobs ? buildJobDistribution(chartJobs, t("fallback.otherIndustry")) : [],
+         salaryByPosition: chartJobs ? buildSalaryByPosition(chartJobs, text, t("fallback.otherLevel")) : [],
+         companiesStatus: directory ? "ready" : "error",
+         companies: (directory?.items ?? []).map((company) => mapApiCompany(company, companyText, text)),
+         totalCompanies: directory?.total ?? null,
+      };
+   }, [results, text, t, companyText]);
 }

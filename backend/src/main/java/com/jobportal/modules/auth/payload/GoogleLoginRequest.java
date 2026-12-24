@@ -4,8 +4,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public class GoogleLoginRequest {
-    @NotBlank(message = "Thiếu Google idToken")
-    @Size(max = 8192, message = "Google idToken quá dài")
+    @NotBlank(message = "{auth.google.tokenRequired}")
+    @Size(max = 8192, message = "{auth.google.tokenTooLong}")
     private String idToken;
 
     public String getIdToken() {

@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { MessageSquare, X, Send, Bot, User, Loader2, Sparkles, Trash2, ArrowUpRight } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -14,22 +15,22 @@ interface Message {
   role: "user" | "assistant";
   content: string;
   isStreaming?: boolean;
+  failed?: boolean;
 }
 
 function uid() {
   return Math.random().toString(36).slice(2);
 }
 
-const SUGGESTIONS = [
-  "Làm sao viết CV chuẩn ATS?",
-  "Cần chuẩn bị gì trước khi phỏng vấn?",
-  "Cách đàm phán lương hiệu quả?",
-  "Xu hướng tuyển dụng hiện nay?",
-];
+const SUGGESTIONS = ["ats", "interview", "salary", "trends"] as const;
+/** Lỗi không kèm thông báo từ máy chủ: lưu mã, dịch lúc hiển thị. */
+const ERRORS = { "@interrupted": "interrupted", "@unreachable": "unreachable" } as const;
+const isKnownError = (value: string): value is keyof typeof ERRORS => value in ERRORS;
 
 export default function FloatingChatbot() {
   const pathname = usePathname();
   const router = useRouter();
+  const t = useTranslations("chat");
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const isLoggedIn = Boolean(authUser);
   const [isOpen, setIsOpen] = useState(false);
@@ -128,11 +129,11 @@ export default function FloatingChatbot() {
             cleanupRef.current = null;
           },
           (err) => {
-            setError(err || "Kết nối bị gián đoạn.");
+            setError(err || "@interrupted");
             setMessages(prev =>
               prev.map(m =>
                 m.id === aiMsg.id
-                  ? { ...m, content: m.content || "⚠️ Có lỗi xảy ra.", isStreaming: false }
+                  ? { ...m, failed: true, isStreaming: false }
                   : m
               )
             );
@@ -143,7 +144,7 @@ export default function FloatingChatbot() {
 
         cleanupRef.current = cleanup;
       } catch (err) {
-        setError("Không thể kết nối tới chatbot.");
+        setError("@unreachable");
         setIsLoading(false);
       }
     },
@@ -225,7 +226,7 @@ export default function FloatingChatbot() {
               setIsOpen(true);
             }}
             className="w-full h-full rounded-full text-white flex items-center justify-center cursor-pointer shadow-[0_10px_35px_rgba(15,76,81,0.28)] transition-all duration-300 hover:scale-105 group bg-[#0f4c51] relative overflow-hidden"
-            title="Trò chuyện với AI Assistant"
+            title={t("open")}
           >
             <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             <MessageSquare className="w-6 h-6 group-hover:rotate-6 transition-transform duration-300" />
@@ -249,7 +250,7 @@ export default function FloatingChatbot() {
                   <h3 className="font-extrabold text-[13px] tracking-tight text-slate-800">AI Assistant</h3>
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
                 </div>
-                <p className="text-[10px] text-slate-500 font-semibold">Trợ lý định hướng nghề nghiệp</p>
+                <p className="text-[10px] text-slate-500 font-semibold">{t("subtitle")}</p>
               </div>
             </div>
 
@@ -258,7 +259,7 @@ export default function FloatingChatbot() {
                 <button
                   onClick={clearHistory}
                   className="p-1 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer text-slate-500 hover:text-rose-500"
-                  title="Xóa cuộc trò chuyện"
+                  title={t("clear")}
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -266,7 +267,7 @@ export default function FloatingChatbot() {
               <button
                 onClick={() => setIsOpen(false)}
                 className="p-1 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer text-slate-450 hover:text-slate-700"
-                title="Đóng chat"
+                title={t("close")}
               >
                 <X className="w-4.5 h-4.5" />
               </button>
@@ -281,20 +282,20 @@ export default function FloatingChatbot() {
                   <Sparkles className="w-4 h-4 text-emerald-700" />
                 </div>
                 <div>
-                  <h4 className="text-[13px] font-black text-slate-800 tracking-tight">Xin chào! Tôi là AI Assistant</h4>
+                  <h4 className="text-[13px] font-black text-slate-800 tracking-tight">{t("greeting")}</h4>
                   <p className="text-[10.5px] text-slate-500 max-w-[290px] mx-auto mt-0.5 leading-snug font-medium">
-                    Tôi có thể tư vấn kinh nghiệm phỏng vấn, tối ưu hóa CV chuẩn ATS và định hướng nghề nghiệp của bạn.
+                    {t("intro")}
                   </p>
                 </div>
 
                 <div className="flex flex-col gap-1 w-full">
-                  {SUGGESTIONS.map((s) => (
+                  {SUGGESTIONS.map((key) => (
                     <button
-                      key={s}
-                      onClick={() => sendMessage(s)}
+                      key={key}
+                      onClick={() => sendMessage(t(`suggestions.${key}`))}
                       className="w-full text-left text-[11px] px-2.5 py-1.5 rounded-lg border border-slate-200/60 bg-white hover:border-emerald-500/40 hover:bg-emerald-500/5 text-slate-700 transition-all duration-300 shadow-sm font-bold flex items-center justify-between group cursor-pointer"
                     >
-                      <span>{s}</span>
+                      <span>{t(`suggestions.${key}`)}</span>
                       <ArrowUpRight className="w-3 h-3 text-slate-500 group-hover:text-emerald-800 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                     </button>
                   ))}
@@ -322,7 +323,7 @@ export default function FloatingChatbot() {
                     : "bg-white border border-slate-100 text-slate-700 shadow-sm rounded-tl-sm font-medium"
                     }`}
                 >
-                  {msg.content ? (
+                  {msg.content || msg.failed ? (
                     <div className="chatbot-markdown-content text-inherit">
                       <ReactMarkdown
                         remarkPlugins={[remarkGfm]}
@@ -346,13 +347,13 @@ export default function FloatingChatbot() {
                           )
                         }}
                       >
-                        {msg.content}
+                        {msg.content || t("failed")}
                       </ReactMarkdown>
                     </div>
                   ) : msg.isStreaming ? (
                     <span className="flex items-center gap-2 text-slate-500 py-0.5">
                       <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-700" />
-                      <span className="text-[11px] font-bold">Đang soạn câu trả lời...</span>
+                      <span className="text-[11px] font-bold">{t("typing")}</span>
                     </span>
                   ) : null}
 
@@ -368,8 +369,8 @@ export default function FloatingChatbot() {
           {/* Error Banner */}
           {error && (
             <div className="px-4 py-2.5 text-[11px] font-bold text-rose-600 bg-rose-50 border-t border-rose-100 flex justify-between items-center">
-              <span>{error}</span>
-              <button onClick={() => setError(null)} className="text-rose-500 hover:text-rose-700 font-extrabold cursor-pointer">Đóng</button>
+              <span>{isKnownError(error) ? t(ERRORS[error]) : error}</span>
+              <button onClick={() => setError(null)} className="text-rose-500 hover:text-rose-700 font-extrabold cursor-pointer">{t("dismiss")}</button>
             </div>
           )}
 
@@ -382,14 +383,14 @@ export default function FloatingChatbot() {
                 value={input}
                 onChange={handleInputChange}
                 onKeyDown={handleKeyDown}
-                placeholder="Hỏi AI Assistant..."
+                placeholder={t("placeholder")}
                 disabled={isLoading}
                 className="flex-1 resize-none bg-transparent text-[12px] font-medium text-slate-800 placeholder:text-slate-500 !outline-none !border-none !ring-0 !shadow-none disabled:opacity-50 max-h-auto leading-normal overflow-hidden"
                 style={{ height: "20px", outline: "none", border: "none", boxShadow: "none" }}
               />
               <button
                 onClick={() => sendMessage(input)}
-                aria-label="Gửi tin nhắn"
+                aria-label={t("send")}
                 disabled={!input.trim() || isLoading}
                 className="w-6 h-6 rounded-md bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center flex-shrink-0 transition-all shadow-[0_4px_12px_rgba(47,125,131,0.2)] cursor-pointer active:scale-95"
               >

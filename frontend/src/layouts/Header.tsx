@@ -4,6 +4,8 @@ import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useRef, useState }
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown, Menu, X } from "lucide-react";
+import { useTranslations } from "next-intl";
+import LanguageToggle from "../components/LanguageToggle";
 import {
    clearAuthUser,
    hasStoredAuthUser,
@@ -22,12 +24,12 @@ import { isAuthRoute, isCvEditorRoute } from "../utils/routes";
 import logoImg from "../assets/logo/Screenshot_2026-05-07_133557-removebg-preview.png";
 
 const navLinks = [
-   { label: "Tìm việc", href: "/tim-viec" },
-   { label: "Công ty", href: "/cong-ty" },
-   { label: "CV mẫu", href: "/cv-mau" },
-   { label: "Tiện ích", href: "/tien-ich" },
-   { label: "Cẩm nang", href: "/cam-nang" },
-];
+   { key: "findJobs", href: "/tim-viec" },
+   { key: "companies", href: "/cong-ty" },
+   { key: "cvTemplates", href: "/cv-mau" },
+   { key: "utilities", href: "/tien-ich" },
+   { key: "handbook", href: "/cam-nang" },
+] as const;
 
 const isNavLinkActive = (pathname: string, href: string) =>
    pathname === href || pathname.startsWith(`${href}/`);
@@ -37,6 +39,7 @@ const isProtectedAccountPath = (pathname: string) =>
    protectedAccountPaths.some((path) => pathname === path || pathname.startsWith(`${path}/`));
 
 export default function Header() {
+   const t = useTranslations("nav");
    const [mobileOpen, setMobileOpen] = useState(false);
    const [profileMenuOpen, setProfileMenuOpen] = useState(false);
    const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
@@ -224,7 +227,7 @@ export default function Header() {
                                     : "text-[#0f4c51] hover:bg-[#0f4c51]/10"
                                     }`}
                               >
-                                 {link.label}
+                                 {t(link.key)}
                               </Link>
                            </li>
                         );
@@ -234,12 +237,13 @@ export default function Header() {
 
                {/* Desktop Right Section */}
                <div className="hidden lg:flex items-center gap-2 flex-shrink-0">
+                  <LanguageToggle />
                   {currentUser ? (
                      <div className="relative" ref={profileMenuRef}>
                         <button
                            onClick={() => setProfileMenuOpen((prev) => !prev)}
                            type="button"
-                           aria-label="Mở menu tài khoản"
+                           aria-label={t("openAccountMenu")}
                            aria-expanded={profileMenuOpen}
                            aria-haspopup="menu"
                            aria-controls="desktop-account-menu"
@@ -257,7 +261,7 @@ export default function Header() {
                                  {userInitial}
                               </div>
                            )}
-                           <div className="leading-tight text-left">
+                           <div className="hidden leading-tight text-left xl:block">
                               <p className="max-w-[150px] truncate text-sm font-bold text-slate-900">{currentUser.name}</p>
                               <p className="max-w-[150px] truncate text-[11px] font-medium text-slate-500">{currentUser.email}</p>
                            </div>
@@ -271,28 +275,28 @@ export default function Header() {
                                  role="menuitem"
                                  className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0f4c51]"
                               >
-                                 Trung tâm tài khoản
+                                 {t("accountCenter")}
                               </Link>
                               <Link
                                  href="/cv-cua-toi"
                                  role="menuitem"
                                  className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0f4c51]"
                               >
-                                 CV của tôi
+                                 {t("myCvs")}
                               </Link>
                               <Link
                                  href="/viec-lam-da-luu"
                                  role="menuitem"
                                  className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0f4c51]"
                               >
-                                 Việc làm đã lưu
+                                 {t("savedJobs")}
                               </Link>
                               <Link
                                  href="/cv-editor"
                                  role="menuitem"
                                  className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0f4c51]"
                               >
-                                 Chỉnh sửa CV
+                                 {t("editCv")}
                               </Link>
                               <button
                                  type="button"
@@ -300,25 +304,26 @@ export default function Header() {
                                  onClick={handleLogout}
                                  className="block w-full rounded-xl px-3 py-2 text-left text-sm font-semibold text-rose-600 transition-colors hover:bg-rose-50"
                               >
-                                 Đăng xuất
+                                 {t("logout")}
                               </button>
                            </div>
                         )}
                      </div>
                   ) : (
                      <div className="flex items-center gap-1">
+                        {/* Bề rộng tối thiểu bằng bản tiếng Việt, để đổi ngôn ngữ thì nút VI | EN bên trái không xê dịch */}
                         <Link
                            href="/dang-nhap"
-                           className={`px-4 py-2 text-sm font-semibold rounded-full whitespace-nowrap transition-colors duration-200 bg-slate-900 text-white hover:bg-slate-700 ${isLoginPage ? "ring-2 ring-slate-900/20 ring-offset-2" : ""}`}
+                           className={`min-w-[6.75rem] text-center px-4 py-2 text-sm font-semibold rounded-full whitespace-nowrap transition-colors duration-200 bg-slate-900 text-white hover:bg-slate-700 ${isLoginPage ? "ring-2 ring-slate-900/20 ring-offset-2" : ""}`}
                         >
-                           Đăng nhập
+                           {t("login")}
                         </Link>
 
                         <Link
                            href="/dang-ky"
-                           className={`px-4 py-2 text-sm font-semibold rounded-full whitespace-nowrap transition-colors duration-200 ${isRegisterPage ? "bg-slate-100 text-slate-900" : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"}`}
+                           className={`min-w-[5.625rem] text-center px-4 py-2 text-sm font-semibold rounded-full whitespace-nowrap transition-colors duration-200 ${isRegisterPage ? "bg-slate-100 text-slate-900" : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"}`}
                         >
-                           Đăng ký
+                           {t("register")}
                         </Link>
                      </div>
                   )}
@@ -329,7 +334,7 @@ export default function Header() {
                   className="lg:hidden grid h-10 w-10 place-items-center rounded-full border border-white/50 bg-white/55 text-slate-800 backdrop-blur-md"
                   onClick={() => setMobileOpen(!mobileOpen)}
                   type="button"
-                  aria-label={mobileOpen ? "Đóng menu điều hướng" : "Mở menu điều hướng"}
+                  aria-label={mobileOpen ? t("closeMenu") : t("openMenu")}
                   aria-expanded={mobileOpen}
                   aria-controls="mobile-navigation"
                >
@@ -355,18 +360,19 @@ export default function Header() {
                                  : "text-slate-700 hover:text-[#0f4c51] hover:bg-slate-100"
                                  }`}
                            >
-                              {link.label}
+                              {t(link.key)}
                            </Link>
                         );
                      })}
                   </nav>
                   <div className="flex flex-col gap-2 mt-4 pt-4 border-t border-white/50">
+                     <LanguageToggle className="self-center" />
                      {currentUser ? (
                         <>
                            <button
                               onClick={() => setProfileMenuOpen((prev) => !prev)}
                               type="button"
-                              aria-label="Mở menu tài khoản"
+                              aria-label={t("openAccountMenu")}
                               aria-expanded={profileMenuOpen}
                               aria-haspopup="menu"
                               aria-controls="mobile-account-menu"
@@ -399,7 +405,7 @@ export default function Header() {
                                     onClick={() => setMobileOpen(false)}
                                     className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0f4c51]"
                                  >
-                                    Trung tâm tài khoản
+                                    {t("accountCenter")}
                                  </Link>
                                  <Link
                                     href="/cv-cua-toi"
@@ -407,7 +413,7 @@ export default function Header() {
                                     onClick={() => setMobileOpen(false)}
                                     className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0f4c51]"
                                  >
-                                    CV của tôi
+                                    {t("myCvs")}
                                  </Link>
                                  <Link
                                     href="/viec-lam-da-luu"
@@ -415,7 +421,7 @@ export default function Header() {
                                     onClick={() => setMobileOpen(false)}
                                     className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0f4c51]"
                                  >
-                                    Việc làm đã lưu
+                                    {t("savedJobs")}
                                  </Link>
                                  <Link
                                     href="/cv-editor"
@@ -423,7 +429,7 @@ export default function Header() {
                                     onClick={() => setMobileOpen(false)}
                                     className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0f4c51]"
                                  >
-                                    Chỉnh sửa CV
+                                    {t("editCv")}
                                  </Link>
                                  <button
                                     type="button"
@@ -431,7 +437,7 @@ export default function Header() {
                                     onClick={handleLogout}
                                     className="block w-full rounded-xl px-3 py-2 text-left text-sm font-semibold text-rose-600 transition-colors hover:bg-rose-50"
                                  >
-                                    Đăng xuất
+                                    {t("logout")}
                                  </button>
                               </div>
                            )}
@@ -443,14 +449,14 @@ export default function Header() {
                               onClick={() => setMobileOpen(false)}
                               className="px-4 py-2.5 text-sm font-semibold text-center text-slate-700 border border-white/60 bg-white/50 rounded-full hover:bg-white/80 hover:text-slate-900 transition-colors backdrop-blur-md"
                            >
-                              Đăng nhập
+                              {t("login")}
                            </Link>
                            <Link
                               href="/dang-ky"
                               onClick={() => setMobileOpen(false)}
                               className="px-4 py-2.5 text-sm font-semibold text-center text-white bg-slate-900 rounded-full hover:bg-slate-800 transition-colors"
                            >
-                              Đăng ký
+                              {t("register")}
                            </Link>
                         </>
                      )}

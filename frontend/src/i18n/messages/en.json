@@ -1,0 +1,1167 @@
+{
+  "meta": {
+    "title": "JobPilot - Career advice and job matching",
+    "description": "A career advice and job matching platform that helps candidates plan their careers and improve their CVs.",
+    "loginTitle": "Sign in | JobPilot",
+    "loginDescription": "Sign in to JobPilot to manage your CVs and saved jobs, and to ask the AI assistant.",
+    "registerTitle": "Sign up | JobPilot",
+    "registerDescription": "Create a JobPilot account to manage your job search.",
+    "jobsTitle": "Find jobs | JobPilot",
+    "jobsDescription": "Search jobs by keyword, location, level and job type.",
+    "savedTitle": "Saved jobs | JobPilot",
+    "savedDescription": "Manage and revisit the jobs you saved on JobPilot.",
+    "companiesTitle": "Company directory | JobPilot",
+    "companiesDescription": "Explore hiring companies and open positions on JobPilot.",
+    "toolsTitle": "Tools | JobPilot",
+    "toolsDescription": "Gross – Net salary calculator and pay comparison by industry and level.",
+    "cvTemplatesTitle": "Free CV templates | JobPilot",
+    "cvTemplatesDescription": "Pick a professional CV template and build your CV online for free.",
+    "myCvsTitle": "My CVs | JobPilot",
+    "myCvsDescription": "Manage, edit and download the CVs you have created.",
+    "editorTitle": "Edit CV | JobPilot",
+    "editorDescription": "Create, edit, preview and improve your CV in JobPilot's CV Studio.",
+    "updateCvTitle": "Update CV | JobPilot",
+    "updateCvDescription": "Update the content and design of a CV saved on JobPilot.",
+    "profileTitle": "Account | JobPilot",
+    "profileDescription": "Manage your profile, sign-in session and JobPilot account data.",
+    "chatbotTitle": "AI assistant | JobPilot",
+    "chatbotDescription": "Ask the AI assistant about jobs, CVs and career planning.",
+    "handbookTitle": "Job search guides | JobPilot",
+    "handbookDescription": "Guides on writing a CV, preparing for interviews, gross and net pay, and choosing where to work.",
+    "articleTitle": "{title} | JobPilot Guides",
+    "articleNotFoundTitle": "Article not found | JobPilot"
+  },
+  "nav": {
+    "findJobs": "Jobs",
+    "companies": "Companies",
+    "cvTemplates": "CV templates",
+    "utilities": "Tools",
+    "handbook": "Guides",
+    "accountCenter": "Account",
+    "myCvs": "My CVs",
+    "savedJobs": "Saved jobs",
+    "editCv": "Edit CV",
+    "login": "Sign in",
+    "register": "Sign up",
+    "logout": "Sign out",
+    "openAccountMenu": "Open account menu",
+    "openMenu": "Open navigation menu",
+    "closeMenu": "Close navigation menu"
+  },
+  "footer": {
+    "tagline": "A career advice and job matching platform that helps candidates plan their careers and improve their CVs.",
+    "tools": "Explore",
+    "salaryTools": "Salary tools",
+    "account": "Account",
+    "support": "Support",
+    "careerAdvice": "Career advice",
+    "cvGuide": "CV writing guide",
+    "interviewTips": "Interview tips"
+  },
+  "auth": {
+    "or": "or",
+    "homeLink": "JobPilot - go to the home page",
+    "checkingSession": "Checking your session",
+    "email": "Email",
+    "emailPlaceholder": "you@example.com",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "openingGoogle": "Opening Google...",
+    "login": {
+      "welcome": "Welcome back! 👋",
+      "welcomeText": "Sign in to continue your career journey with JobPilot.",
+      "benefitsTitle": "Once you sign in, you can:",
+      "benefitCv": "Build CVs from templates and have AI score them",
+      "benefitSave": "Save jobs to review and compare",
+      "benefitSuggest": "Get job suggestions that match your CV",
+      "alreadyTitle": "You're signed in",
+      "alreadyText": "Your JobPilot profile is active.",
+      "goHome": "Go to home page",
+      "title": "Sign in",
+      "submitting": "Signing in...",
+      "forgot": "Forgot password?",
+      "forgotUnsupported": "Password reset isn't supported yet. Please contact the system administrator.",
+      "google": "Continue with Google",
+      "noAccount": "No account yet?",
+      "signUpFree": "Sign up for free",
+      "missingFields": "Enter your email and password to sign in.",
+      "failed": "Sign-in failed. Please check your email or password.",
+      "googleFailed": "Google sign-in failed."
+    },
+    "register": {
+      "asideTitle": "Unlock every feature",
+      "asideText": "Create a free account and start your career journey today.",
+      "perkCv": "Save and manage multiple CVs",
+      "perkSuggest": "Get matching job suggestions",
+      "perkSave": "Save jobs to review and compare",
+      "perkAssistant": "Ask the AI assistant about the job market and salaries",
+      "asideNote": "Free, no payment card needed. You can delete the data on this device at any time from your profile page.",
+      "title": "Create account",
+      "fullName": "Full name",
+      "fullNamePlaceholder": "Nguyen Van A",
+      "passwordPlaceholder": "At least 8 characters",
+      "strength": "Strength:",
+      "weak": "Weak",
+      "medium": "Medium",
+      "strong": "Strong",
+      "confirmPassword": "Confirm password",
+      "confirmPlaceholder": "Re-enter your password",
+      "showConfirm": "Show confirmation password",
+      "hideConfirm": "Hide confirmation password",
+      "agree": "I agree to the",
+      "terms": "Terms of Service",
+      "and": "and",
+      "privacy": "Privacy Policy",
+      "termsMissing": "The Terms of Service haven't been written for this project yet and are needed before a production release.",
+      "privacyMissing": "The Privacy Policy hasn't been written for this project yet and is needed before a production release.",
+      "submit": "Create my account",
+      "submitting": "Creating your account...",
+      "google": "Sign up with Google",
+      "hasAccount": "Already have an account?",
+      "nameLength": "Your name must be 2 to 80 characters.",
+      "emailRequired": "Please enter your email.",
+      "passwordShort": "The password must have at least 8 characters.",
+      "passwordMismatch": "The passwords don't match.",
+      "termsRequired": "Please accept the terms to continue.",
+      "termsRequiredGoogle": "Please accept the terms to continue with Google.",
+      "success": "Account created. Taking you to the sign-in page.",
+      "failed": "Sign-up failed. Please try again.",
+      "googleFailed": "Google sign-up failed."
+    },
+    "google": {
+      "missingClientId": "NEXT_PUBLIC_GOOGLE_CLIENT_ID isn't set for the frontend.",
+      "sdkNotReady": "The Google SDK isn't ready yet. Please reload the page.",
+      "noResponse": "Google hasn't responded. Check the popup/FedCM settings, the Google Client ID and the Authorized JavaScript origins.",
+      "noIdToken": "Couldn't get a Google ID token.",
+      "noEmail": "Couldn't read the email from your Google account.",
+      "notDisplayed": "Google Sign-In couldn't be shown: {reason}.",
+      "skipped": "Google Sign-In was skipped: {reason}.",
+      "dismissed": "Google Sign-In was closed: {reason}.",
+      "reasonOther": "the Google prompt was skipped ({reason})",
+      "reasons": {
+        "invalid_client": "the Google Client ID is invalid",
+        "missing_client_id": "the Google Client ID is missing",
+        "unregistered_origin": "this domain isn't registered in Google Console",
+        "secure_http_required": "Google Sign-In requires HTTPS (localhost is an exception)",
+        "browser_not_supported": "this browser doesn't support Google Sign-In",
+        "opt_out_or_no_session": "this browser has no usable Google session",
+        "suppressed_by_user": "you turned the Google prompt off earlier",
+        "unknown_reason": "the Google prompt couldn't be shown"
+      }
+    }
+  },
+  "jobData": {
+    "salary": {
+      "single": "{value}M VND",
+      "range": "{min}–{max}M VND",
+      "from": "From {value}M VND",
+      "upTo": "Up to {value}M VND",
+      "negotiable": "Negotiable"
+    },
+    "vnd": "{value} VND",
+    "millions": "{value}M VND",
+    "shortMillions": "{value}M",
+    "jobType": {
+      "FULL_TIME": "Full-time",
+      "PART_TIME": "Part-time",
+      "INTERNSHIP": "Internship",
+      "CONTRACT": "Contract",
+      "HYBRID": "Hybrid",
+      "REMOTE": "Remote",
+      "unknown": "Not specified"
+    },
+    "jobLevel": {
+      "NHAN_VIEN": "Staff",
+      "THUC_TAP_SINH": "Intern",
+      "TRUONG_NHOM": "Team lead",
+      "QUAN_LY_GIAM_SAT": "Manager / Supervisor",
+      "TRUONG_PHO_PHONG": "Head / Deputy head of department",
+      "GIAM_DOC": "Director",
+      "PHO_GIAM_DOC": "Deputy director",
+      "TRUONG_CHI_NHANH": "Branch manager"
+    },
+    "city": {
+      "hanoi": "Hanoi",
+      "hcm": "Ho Chi Minh City",
+      "danang": "Da Nang",
+      "nationwide": "Nationwide",
+      "vietnam": "Vietnam"
+    },
+    "experience": {
+      "none": "No experience required",
+      "years": "{value} years of experience",
+      "yearCount": "{count, plural, one {# year} other {# years}}",
+      "yearRange": "{value} years",
+      "monthCount": "{count, plural, one {# month} other {# months}}",
+      "monthRange": "{value} months"
+    }
+  },
+  "companyData": {
+    "notProvided": "Not provided",
+    "updating": "Updating",
+    "noBenefits": "The company has not shared its benefits",
+    "summaryOpen": "{count, plural, one {# open position} other {# open positions}} in {location}.",
+    "summaryLocationFallback": "the locations listed in the job posts",
+    "summaryNone": "This company has no open positions right now.",
+    "jobCount": {
+      "open": "{count, plural, one {# open position} other {# open positions}}",
+      "expired": "{count, plural, one {# expired post} other {# expired posts}}",
+      "none": "No job posts yet"
+    }
+  },
+  "home": {
+    "fallback": {
+      "company": "Company not specified",
+      "place": "Flexible location",
+      "industry": "Other industries",
+      "otherIndustry": "Other",
+      "otherLevel": "Other"
+    },
+    "hero": {
+      "findJobs": "Find jobs now",
+      "createCv": "Create a free CV",
+      "titleLine1": "Find the right job,",
+      "titleLine2": "get paid what you are worth.",
+      "lead": "Job posts gathered from many sources, with real salary data and a free CV builder, all in one place.",
+      "jobPosts": "Job posts",
+      "typicalSalary": "Typical salary"
+    },
+    "search": {
+      "eyebrow": "Search on JobPilot",
+      "title": "What job are you looking for?",
+      "leadCount": "Search <strong>{count}</strong> job posts by role, company and location.",
+      "lead": "Search by role, company or industry, then filter by location.",
+      "keyword": "Keyword",
+      "placeholder": "Role, company or industry",
+      "location": "Location",
+      "anywhere": "All locations",
+      "submit": "Search",
+      "popular": "Top industries:"
+    },
+    "why": {
+      "title": "Why start your job search on JobPilot",
+      "lead": "From finding openings and checking salaries to sending your CV, you have the data and tools to decide faster and with more confidence.",
+      "statJobs": "Job posts collected",
+      "statCompanies": "Companies with full profiles",
+      "statSalary": "Typical salary",
+      "sources": {
+        "title": "Collected posts with clear deadlines",
+        "desc": "Posts from many job sites in one place, open ones listed first so you do not apply to closed jobs."
+      },
+      "salary": {
+        "title": "Transparent salary data",
+        "desc": "See typical pay by level and industry, and calculate net salary under the 2026 rules before you negotiate."
+      },
+      "ai": {
+        "title": "Free CV builder and AI assistant",
+        "desc": "Build a CV from a template or import an old PDF, then let the AI assistant score it and suggest improvements."
+      }
+    },
+    "charts": {
+      "title": "The job market right now",
+      "growth": "Growth",
+      "growthDesc": "New jobs and hiring companies per month",
+      "jobs": "Jobs",
+      "companies": "Hiring companies",
+      "byIndustry": "Jobs by industry",
+      "averageSalary": "Average salary",
+      "salaryMillions": "Salary (M VND)",
+      "month": "{short}"
+    },
+    "jobs": {
+      "personalizedTitle": "Suggested from your CV",
+      "latestTitle": "Latest jobs",
+      "personalizedDesc": "Ranked by how well they match the skills in your current CV.",
+      "latestDesc": "Posts still accepting applications come first.",
+      "viewAll": "View all jobs",
+      "expired": "Expired",
+      "moreInfo": "More information",
+      "details": "View details"
+    },
+    "companies": {
+      "title": "Featured companies",
+      "lead": "Read about each company, its size and past openings to choose where you want to work.",
+      "viewCount": "View {count} companies",
+      "viewDirectory": "View the company directory",
+      "previous": "Previous companies",
+      "next": "Next companies"
+    },
+    "tools": {
+      "title": "Tools for job seekers",
+      "lead": "Free and nothing to install: Gross ⇄ Net salary under the 2026 rules, market pay levels and jobs matching your target salary.",
+      "open": "Open the tools",
+      "cv": {
+        "title": "Create a free CV",
+        "desc": "Four CV templates, PDF import and an AI score before you send it."
+      },
+      "handbook": {
+        "title": "Job search guides",
+        "desc": "Short guides for every step: CV writing, interviews, salary talks."
+      }
+    },
+    "steps": {
+      "title": "Get started in 3 steps",
+      "cv": {
+        "title": "Create a CV",
+        "desc": "Pick a template or import your PDF CV and edit it in minutes."
+      },
+      "search": {
+        "title": "Find matching jobs",
+        "desc": "Filter by location, level and salary, and get suggestions from your CV."
+      },
+      "ask": {
+        "title": "Ask the AI assistant",
+        "desc": "Get CV feedback, salary comparisons and career advice based on real job post data."
+      }
+    },
+    "signup": {
+      "title": "Save jobs and manage CVs in one place",
+      "desc": "A free account lets you save job posts, keep several CV versions and ask the AI assistant about your career.",
+      "button": "Create an account"
+    },
+    "placeholder": {
+      "loading": "Loading data...",
+      "error": "Could not load the data. Please reload the page later.",
+      "ready": "Nothing to show yet."
+    }
+  },
+  "careerArticles": {
+    "title": "Job search guides",
+    "viewAll": "View all articles",
+    "minutes": "{count} min read"
+  },
+  "jobs": {
+    "mapping": {
+      "otherField": "Other industries",
+      "unknownExperience": "Experience not specified",
+      "expiredOn": "Expired {date}",
+      "justUpdated": "Just updated"
+    },
+    "hero": {
+      "title": "Find the job that fits you",
+      "lead": "Search by role, company or skill, then narrow down with filters.",
+      "searchLabel": "Search jobs",
+      "placeholder": "Role, company or skill...",
+      "clear": "Clear keyword",
+      "submit": "Search"
+    },
+    "filters": {
+      "title": "Filters",
+      "clearAll": "Clear all",
+      "location": "Work location",
+      "jobType": "Job type",
+      "level": "Job level"
+    },
+    "list": {
+      "loading": "Loading jobs...",
+      "showing": "Showing <num>{count}</num> jobs",
+      "filtering": "Filtered",
+      "noneOpen": "There are no open posts right now.",
+      "expiredNote": "The posts below have expired and are kept so you can check salaries and requirements.",
+      "loadFailed": "Could not load the job list",
+      "loadFailedDetail": "Could not load the job list.",
+      "loadMoreFailed": "Could not load more jobs.",
+      "retry": "Try again",
+      "emptyTitle": "No matching jobs",
+      "emptyHint": "Try another keyword or remove some filters.",
+      "clearFilters": "Clear filters",
+      "loadMore": "Show more jobs",
+      "loadingMore": "Loading jobs...",
+      "end": "You have reached the end"
+    },
+    "card": {
+      "hot": "Hot",
+      "expired": "Expired",
+      "unsaveLabel": "Unsave {title}",
+      "saveLabel": "Save {title}",
+      "unsave": "Unsave job",
+      "save": "Save job",
+      "details": "View details"
+    },
+    "actions": {
+      "removed": "Removed from saved jobs: {title}.",
+      "saved": "Saved: {title} at {company}.",
+      "updateFailed": "Could not update saved jobs: {message}",
+      "updateFailedServer": "Could not update saved jobs on the server."
+    },
+    "detail": {
+      "notFound": "This job could not be found.",
+      "loadFailed": "Could not load this job.",
+      "removeFailed": "Could not remove the saved job: {message}",
+      "removeFailedServer": "Could not remove the saved job on the server.",
+      "removed": "Removed from your saved jobs.",
+      "saveFailed": "Could not save the job: {message}",
+      "saveFailedServer": "Could not save the job on the server.",
+      "savedOk": "Job saved!",
+      "retry": "Try again",
+      "loading": "Loading job details...",
+      "back": "Back to the job list",
+      "home": "Home",
+      "findJobs": "Jobs",
+      "viewCompany": "View company",
+      "unsave": "Unsave",
+      "save": "Save job",
+      "expiredNotice": "This post has expired and is for reference only",
+      "salary": "Salary",
+      "location": "Location",
+      "type": "Job type",
+      "deadline": "Apply by",
+      "noDeadline": "No deadline",
+      "expiredSuffix": " (expired)",
+      "tabs": {
+        "description": "Job description",
+        "requirements": "Requirements",
+        "benefits": "Benefits"
+      },
+      "noDescription": "No detailed description yet.",
+      "defaultRequirements": "See the job description for requirements.",
+      "defaultBenefits": "Full insurance coverage and attractive benefits.",
+      "about": "About the company",
+      "noAbout": "The company has not provided an introduction.",
+      "related": "Related jobs"
+    }
+  },
+  "saved": {
+    "title": "Saved jobs",
+    "subtitle": "The posts you bookmarked.",
+    "count": "{count, plural, one {# saved job} other {# saved jobs}}.",
+    "findMore": "Find more jobs",
+    "guestNotice": "This list is stored on this device. <login>Sign in</login> to sync it with your account.",
+    "loading": "Loading saved jobs",
+    "syncing": "Syncing with your account…",
+    "syncFailedDetail": "Could not sync with the server: {message}",
+    "syncFailed": "Could not sync your saved jobs. The data on this device is unchanged.",
+    "showingLocal": "{error} Showing the latest data on this device.",
+    "retry": "Try again",
+    "loadFailed": "Could not load your saved jobs",
+    "reload": "Reload",
+    "emptyTitle": "You have not saved any jobs yet",
+    "emptyHint": "Tap the save icon on a job post to find it here later.",
+    "explore": "Browse jobs",
+    "savedOn": "Saved {date}",
+    "details": "View details",
+    "removeLabel": "Unsave {title}",
+    "remove": "Unsave",
+    "removed": "Removed “{title}”.",
+    "removeFailedDetail": "Could not unsave: {message}",
+    "removeFailed": "Could not unsave the job. Please try again.",
+    "unknownCompany": "Company not specified",
+    "remoteType": "Remote",
+    "hybridType": "Hybrid"
+  },
+  "tray": {
+    "open": "Profile and saved items",
+    "title": "Saved jobs",
+    "subtitle": "Posts you kept for later",
+    "count": "Saved jobs ({count})",
+    "empty": "No saved jobs yet.",
+    "untitled": "Saved job",
+    "noCompany": "No company",
+    "noTime": "Time unknown",
+    "remove": "Remove saved item",
+    "invalidId": "Invalid saved job ID.",
+    "removeFailed": "Could not remove the saved job."
+  },
+  "companies": {
+    "sort": {
+      "featured": "Featured",
+      "recent": "Recently updated",
+      "name": "Name A–Z"
+    },
+    "region": {
+      "HA_NOI": "Hanoi",
+      "HO_CHI_MINH": "Ho Chi Minh City",
+      "DA_NANG": "Da Nang",
+      "OTHER": "Other provinces"
+    },
+    "size": {
+      "SMALL": "Under 100 employees",
+      "MEDIUM": "100 – 1,000 employees",
+      "LARGE": "Over 1,000 employees"
+    },
+    "page": {
+      "hiringChip": "Hiring",
+      "eyebrow": "Company directory",
+      "title": "Find the right company",
+      "loading": "Loading companies...",
+      "notLoaded": "The list could not be loaded.",
+      "found": "Companies found: {count}.",
+      "foundFiltered": "Companies matching your filters: {count}.",
+      "sortBy": "Sort",
+      "activeFilters": "Active filters",
+      "removeFilter": "Remove filter {label}",
+      "loadFailed": "Could not load the company list",
+      "loadFailedDetail": "Could not load the company list.",
+      "loadMoreFailed": "Could not load more companies.",
+      "retry": "Try again",
+      "emptyTitle": "No matching companies",
+      "emptyHint": "Remove some filters or try another keyword.",
+      "clearFilters": "Clear filters",
+      "loadingMore": "Loading companies...",
+      "loadMore": "Show more companies ({shown}/{total})",
+      "seenAll": "You have seen all {total} matching companies"
+    },
+    "hero": {
+      "eyebrow": "JobPilot employer network",
+      "title": "Find a place where you can <accent>grow for the long run.</accent>",
+      "lead": "Explore culture, workplace and open positions at companies that match your direction.",
+      "placeholder": "Company, field or location...",
+      "searchLabel": "Search companies",
+      "clear": "Clear search",
+      "submit": "Search",
+      "stats": "Directory statistics",
+      "statCompanies": "companies",
+      "statHiring": "companies hiring",
+      "statFields": "fields"
+    },
+    "card": {
+      "imageAlt": "Illustration of the workplace at {name}",
+      "logoAlt": "{name} logo",
+      "benefits": "Key benefits",
+      "openings": "{count, plural, one {# opening for you} other {# openings for you}}",
+      "profile": "View company profile",
+      "explore": "Explore"
+    },
+    "filters": {
+      "title": "Filters",
+      "clearAll": "Clear all",
+      "hiringOnly": "Hiring companies only",
+      "hiringCount": "{count, plural, one {# company has open posts} other {# companies have open posts}}",
+      "hiringNone": "No company has open posts right now",
+      "region": "Office in",
+      "size": "Company size",
+      "industry": "Field",
+      "collapse": "Show less",
+      "more": "{count, plural, one {Show # more field} other {Show # more fields}}"
+    },
+    "spotlight": {
+      "label": "Featured company",
+      "badge": "Featured employer",
+      "loadingName": "Loading company",
+      "loadingText": "Loading company data...",
+      "choose": "Choose a featured company",
+      "view": "Show featured company {number}",
+      "resume": "Resume slideshow",
+      "pause": "Pause slideshow"
+    }
+  },
+  "companyDetail": {
+    "unknownExperience": "Experience not specified",
+    "unknownType": "Job type not specified",
+    "noJobDescription": "The job description is being updated.",
+    "noBenefits": "The company has not shared its benefits.",
+    "and": " and ",
+    "summaryOpen": "{count, plural, one {{name} has # open position.} other {{name} has # open positions.}}",
+    "summaryOpenTitles": "{count, plural, one {{name} has # open position: {titles}.} other {{name} has # open positions, including {titles}.}}",
+    "summaryNone": "{name} has no open positions right now.",
+    "noOverview": "The company has not provided an official introduction. {summary}",
+    "noSkills": "The company has not listed skill requirements",
+    "loadFailedDetail": "Could not load this company.",
+    "loading": "Loading company details...",
+    "loadFailed": "Could not load this company",
+    "retry": "Try again",
+    "notFoundTitle": "Company not found",
+    "notFound": "The company you are looking for does not exist or has been removed.",
+    "back": "Back to the company list",
+    "size": "Company size",
+    "location": "Location",
+    "industry": "Industry",
+    "overview": "Overview",
+    "collapse": "Show less",
+    "expand": "Show more",
+    "openPositions": "Open positions ({count})",
+    "noPositions": "There are no open positions right now.",
+    "details": "View details",
+    "benefits": "Benefits",
+    "skills": "Skills and training"
+  },
+  "tools": {
+    "page": {
+      "eyebrow": "Tools",
+      "title": "Understand your pay before you accept",
+      "lead": "Convert between gross and net under the latest rules, compare with advertised salaries, and find jobs at the level you want.",
+      "nav": "Tools"
+    },
+    "sections": {
+      "calculator": {
+        "label": "Gross ⇄ Net calculator",
+        "short": "Calculator",
+        "title": "Gross ⇄ Net calculator",
+        "description": "Uses a personal deduction of {personal} ({dependent} per dependent), the 5-bracket tax table and insurance rates effective from {date}.",
+        "footnote": "For reference only: resident employees on contracts of 3 months or more, excluding tax-free allowances and union fees."
+      },
+      "market": {
+        "label": "Market pay",
+        "short": "Market pay",
+        "title": "Market pay on JobPilot",
+        "description": "Advertised salaries by level and industry. The red line is the gross salary you entered above."
+      },
+      "bySalary": {
+        "label": "Jobs by salary",
+        "short": "By salary",
+        "title": "Jobs by salary",
+        "description": "Posts paying close to what you want, open ones first."
+      },
+      "checklist": {
+        "label": "Before accepting an offer",
+        "short": "Offer",
+        "title": "Before accepting an offer",
+        "description": "Questions to ask employers so you can compare offers properly."
+      }
+    },
+    "calculator": {
+      "direction": "Conversion direction",
+      "grossLabel": "Gross salary in the contract",
+      "netLabel": "Desired net salary",
+      "placeholder": "e.g. 25,000,000",
+      "perMonthUnit": "VND/month",
+      "presets": "Salary presets",
+      "dependents": "Dependents",
+      "removeDependent": "Remove a dependent",
+      "addDependent": "Add a dependent",
+      "people": "{count}",
+      "regionLabel": "Work region",
+      "regionOption": "Region {numeral} · minimum {amount}",
+      "insuranceBasis": "Insured salary",
+      "basisFull": "Full salary",
+      "basisFullHint": "Per regulation, most common",
+      "basisMinimum": "Regional minimum",
+      "basisMinimumHint": "Used by some companies",
+      "takeHome": "Take-home",
+      "insurance": "Insurance",
+      "incomeTax": "Income tax",
+      "netResult": "Net take-home salary",
+      "grossResult": "Gross salary to negotiate",
+      "fromGross": "from {amount} gross",
+      "toNet": "to take home {amount} net",
+      "monthly": "per month",
+      "gross": "Gross salary",
+      "social": "Social insurance ({rate})",
+      "health": "Health insurance ({rate})",
+      "unemployment": "Unemployment insurance ({rate})",
+      "personalTax": "Personal income tax",
+      "noTax": "None due",
+      "net": "Net salary",
+      "howTax": "How is the tax calculated?",
+      "selfDeduction": "Personal deduction",
+      "dependentDeduction": "{count, plural, one {Deduction for # dependent} other {Deduction for # dependents}}",
+      "taxable": "Taxable income",
+      "bracket": "{rate} bracket: {amount}",
+      "employerCost": "The company pays another <strong>{insurance}</strong> in insurance, so this position costs about <strong>{total}</strong> per month.",
+      "enter": "Enter a salary to see the breakdown."
+    },
+    "bySalary": {
+      "target": "Target salary",
+      "unit": "M VND",
+      "presets": "Salary presets",
+      "useCalculated": "Use the calculated gross ({amount})",
+      "failed": "Could not load jobs. Please try again later.",
+      "none": "No posts pay around {amount}. Try another amount.",
+      "unknownCompany": "Company not specified",
+      "unknownPlace": "Not specified",
+      "expired": "Expired",
+      "viewAll": "View all jobs"
+    },
+    "market": {
+      "failed": "Could not load salary statistics. Please try again later.",
+      "loading": "Loading salary statistics",
+      "median": "Typical salary (median)",
+      "middleHalf": "Half of all posts fall within",
+      "disclosed": "Posts that show salary",
+      "viewBy": "View by",
+      "byLevel": "By level",
+      "byIndustry": "By industry",
+      "note": "Based on the midpoint of salary ranges in JobPilot posts (expired ones included), ignoring outliers. This reflects advertised pay, not a survey of actual income.",
+      "legendHalf": "Middle 50% of posts",
+      "legendMedian": "Median",
+      "legendYours": "Your gross salary",
+      "rowSummary": "{median} · {count, plural, one {# post} other {# posts}}",
+      "rowLabel": "{label}: median {median}, half of posts between {low} and {high}"
+    },
+    "checklist": {
+      "progress": "Asked <strong>{done}/{total}</strong> questions. Ticks are saved in this browser.",
+      "reset": "Reset",
+      "groups": {
+        "pay": "Salary and bonus",
+        "benefits": "Insurance and allowances",
+        "hours": "Working time",
+        "growth": "Role and growth"
+      },
+      "items": {
+        "gross-net": "Is the salary in the contract gross or net?",
+        "probation": "What percentage of the full salary is paid on probation, and how long is it?",
+        "bonus": "Is there a 13th-month salary or performance bonus, and how is it calculated?",
+        "review": "How often are salaries reviewed, and on what criteria?",
+        "insurance-basis": "Is social insurance paid on the full salary or the minimum?",
+        "health": "Is there extra health insurance for you or your family?",
+        "allowance": "Do lunch, travel and phone allowances count toward the insured salary?",
+        "hours": "What are the hours, is there Saturday work, and how is overtime paid?",
+        "remote": "Is remote work or flexible time allowed?",
+        "leave": "How many days of annual leave, and does unused leave carry over?",
+        "scope": "What is expected in the first three months, and who reviews it?",
+        "team": "Who do you report to, and how big is the team?",
+        "training": "Is there a training or certificate budget and a clear promotion path?"
+      }
+    }
+  },
+  "cvPreview": {
+    "emptyTitle": "CV preview",
+    "emptyHint": "Fill in the form to see your CV here."
+  },
+  "cvOptions": {
+    "template": {
+      "chuan": {
+        "name": "Classic CV",
+        "desc": "A traditional single column, easy to read, fits any field"
+      },
+      "cong-nghe": {
+        "name": "Tech Pro CV",
+        "desc": "Two columns: contact and skills on the left, experience on the right"
+      },
+      "sang-tao": {
+        "name": "Creative CV",
+        "desc": "Headings in the left margin, quick to scan"
+      },
+      "quan-ly": {
+        "name": "Executive CV",
+        "desc": "Centered serif layout, formal, for managers"
+      }
+    },
+    "color": {
+      "black": "Black",
+      "gray": "Gray",
+      "brand": "JobPilot teal",
+      "navy": "Navy",
+      "wine": "Wine red",
+      "brown": "Brown"
+    }
+  },
+  "cvEditor": {
+    "appearance": {
+      "template": "CV template",
+      "chooseTemplate": "Choose a CV template",
+      "accent": "CV accent color",
+      "chooseAccent": "Choose the CV accent color",
+      "colorLabel": "{name} color",
+      "currentColor": "Current color",
+      "language": "Heading language on the CV",
+      "languageHint": "Changes section headings such as “Education” and “Skills”. What you typed stays as it is."
+    },
+    "page": {
+      "title": "CV editor",
+      "viewGroup": "Switch between editing and preview",
+      "edit": "Edit",
+      "preview": "Preview",
+      "editTabs": "Editing",
+      "content": "Content",
+      "design": "Design",
+      "result": "Result",
+      "aiReview": "AI review",
+      "saveFailedBeforeScore": "Your CV could not be saved automatically. Check the details and try again."
+    },
+    "toolbar": {
+      "announce": {
+        "saving": "Saving CV",
+        "success": "CV saved",
+        "error": "Saving failed"
+      },
+      "pdfDone": "PDF imported",
+      "pdfReading": "Reading PDF",
+      "aiDone": "AI review ready",
+      "aiRunning": "AI is reviewing",
+      "saving": "Saving...",
+      "saveFailed": "Saving failed",
+      "unsaved": "Unsaved",
+      "saved": "Saved",
+      "select": "Choose a CV",
+      "unsavedCv": "Unsaved CV",
+      "untitled": "Untitled CV",
+      "newCv": "+ New CV",
+      "importLabel": "Import from a PDF CV",
+      "import": "Import PDF",
+      "scoreLabel": "AI review of this CV",
+      "score": "AI review",
+      "saveLabel": "Save CV",
+      "save": "Save"
+    },
+    "ai": {
+      "intro": "AI reads your CV and points out strengths, weaknesses and fixes. Your CV is saved first.",
+      "score": "Review with AI",
+      "stop": "Stop",
+      "rescore": "Review again",
+      "done": "Review finished",
+      "analyzing": "AI is analyzing",
+      "reading": "AI is reading your CV...",
+      "prompt": "Please review and score my CV based on this data (JSON): {data}\n\nAnalyze its strengths and weaknesses and suggest detailed improvements by ATS and recruiter standards.",
+      "promptEmpty": "Please review my CV and suggest how to make it look more professional to recruiters.",
+      "error": "Sorry, the AI review failed. Please try again later."
+    },
+    "document": {
+      "unsavedOpen": "You have unsaved changes. Open another CV anyway?",
+      "unsavedNew": "You have unsaved changes. Start a new CV anyway?",
+      "sessionExpired": "Your session has expired. Sign in again to save your CV.",
+      "extractFailed": "Could not read data from the CV",
+      "loginAgain": "Please sign in again.",
+      "uploadError": "Connection error while uploading the CV.",
+      "defaultName": "My CV"
+    },
+    "list": {
+      "removeItem": "Delete {item} {index}",
+      "remove": "Delete"
+    },
+    "form": {
+      "progressLabel": "CV content progress",
+      "sectionCount": "{count}/{total} sections",
+      "info": {
+        "title": "Personal details",
+        "fullName": "Full name",
+        "fullNamePlaceholder": "Nguyen Van A",
+        "jobTitle": "Position / Profession",
+        "email": "Email",
+        "phone": "Phone",
+        "location": "Address",
+        "locationPlaceholder": "Hanoi, Vietnam",
+        "summary": "Summary",
+        "summaryPlaceholder": "A short introduction and your career goals..."
+      },
+      "skills": {
+        "title": "Skills",
+        "item": "Skill",
+        "add": "Add skill",
+        "empty": "No skills yet.",
+        "nameLabel": "Name of skill {index}",
+        "namePlaceholder": "e.g. React, Java...",
+        "levelLabel": "Level of skill {index}",
+        "level": {
+          "Beginner": "Beginner",
+          "Intermediate": "Intermediate",
+          "Advanced": "Advanced",
+          "Expert": "Expert"
+        }
+      },
+      "experience": {
+        "title": "Work experience",
+        "item": "Experience",
+        "add": "Add experience",
+        "empty": "No work experience yet.",
+        "company": "Company",
+        "companyPlaceholder": "e.g. FPT Software",
+        "position": "Position",
+        "positionPlaceholder": "e.g. Software Engineer",
+        "start": "Start",
+        "startPlaceholder": "e.g. 06/2022",
+        "end": "End",
+        "endPlaceholder": "e.g. Present",
+        "description": "Job description",
+        "descriptionPlaceholder": "What you did and what came of it..."
+      },
+      "education": {
+        "title": "Education",
+        "item": "Education",
+        "add": "Add education",
+        "empty": "No education yet.",
+        "school": "School",
+        "schoolPlaceholder": "e.g. University of Information Technology",
+        "major": "Major",
+        "majorPlaceholder": "e.g. Computer Science",
+        "start": "Start",
+        "startPlaceholder": "Start year",
+        "end": "End",
+        "endPlaceholder": "Graduation year"
+      },
+      "projects": {
+        "title": "Personal projects",
+        "item": "Project",
+        "add": "Add project",
+        "empty": "No projects yet.",
+        "name": "Project name",
+        "link": "Project link",
+        "tech": "Technologies",
+        "techPlaceholder": "e.g. React, Spring Boot, MySQL",
+        "description": "Project description",
+        "descriptionPlaceholder": "What the project does and your role..."
+      },
+      "attachments": {
+        "title": "Certificates & awards",
+        "item": "Certificate",
+        "add": "Add certificate",
+        "empty": "No certificates or awards yet.",
+        "type": "Type",
+        "types": {
+          "CERTIFICATE": "Certificate",
+          "AWARD": "Award",
+          "SCHOLARSHIP": "Scholarship",
+          "OTHER": "Other"
+        },
+        "name": "Certificate / award name",
+        "namePlaceholder": "e.g. JLPT N3, IELTS 7.5...",
+        "organization": "Issued by",
+        "organizationPlaceholder": "e.g. Japan Foundation, IDP...",
+        "year": "Year / Level",
+        "yearPlaceholder": "e.g. 2024, N3, 7.5...",
+        "description": "Short description",
+        "descriptionPlaceholder": "Details about the award or certificate (optional)..."
+      },
+      "socials": {
+        "title": "Social links",
+        "item": "Link",
+        "add": "Add link",
+        "empty": "No links yet.",
+        "platformLabel": "Platform of link {index}",
+        "urlLabel": "URL of link {index}",
+        "other": "Other"
+      }
+    },
+    "shell": {
+      "groups": {
+        "explore": "Explore",
+        "career": "Career",
+        "resources": "Resources"
+      },
+      "nav": {
+        "overview": "Overview",
+        "jobs": "Jobs",
+        "companies": "Companies",
+        "editor": "Edit CV",
+        "myCvs": "My CVs",
+        "templates": "CV templates",
+        "saved": "Saved jobs",
+        "tools": "Tools",
+        "handbook": "Guides"
+      },
+      "leaveConfirm": "You have unsaved changes. Leave this page anyway?",
+      "homeLabel": "JobPilot - Home",
+      "closeNav": "Close navigation",
+      "navLabel": "JobPilot navigation",
+      "accountLabel": "Open account",
+      "account": "Account",
+      "logout": "Sign out",
+      "workspace": "CV editing workspace",
+      "openNav": "Open navigation",
+      "studioNav": "CV Studio navigation"
+    }
+  },
+  "cvTemplates": {
+    "eyebrow": "CV templates",
+    "title": "Pick a template, fill it in, finish your CV",
+    "lead": "Four free CV templates for different fields. Each one below is a real preview from the CV editor, filled with sample content.",
+    "createBlank": "Start a blank CV",
+    "myCvs": "My CVs",
+    "gridTitle": "All templates",
+    "previewTemplate": "Preview the {name} template",
+    "preview": "Preview",
+    "use": "Use this template",
+    "sampleNote": "The people and companies in these samples are fictional. You can change the template and accent color inside the editor.",
+    "featuresTitle": "What the CV editor does for you",
+    "features": {
+      "import": {
+        "title": "Import an existing CV",
+        "desc": "Upload a PDF CV and its details are pulled into the form for you to edit."
+      },
+      "switch": {
+        "title": "Change template or color any time",
+        "desc": "Your content stays put as you switch templates, with a live preview beside it."
+      },
+      "ai": {
+        "title": "AI feedback on your CV",
+        "desc": "Get a score and pointers on what to rewrite so it is clearer and backed by numbers."
+      },
+      "versions": {
+        "title": "Keep several versions",
+        "desc": "Save several CVs and pick the right one for each role you target."
+      }
+    },
+    "tipsTitle": "Write so recruiters keep reading",
+    "tipsLead": "Three places that often weaken a CV, and how to fix them.",
+    "tipsGuide": "Read the full CV guide (in Vietnamese)",
+    "bad": "Weak",
+    "good": "Better",
+    "tips": {
+      "experience": {
+        "title": "Experience",
+        "bad": "Responsible for customer care.",
+        "good": "Handled about 40 requests a day and kept satisfaction at 95%."
+      },
+      "goal": {
+        "title": "Objective",
+        "bad": "Hoping to learn in a professional environment.",
+        "good": "Aiming to grow as a tax accountant and become chief accountant within 3 years."
+      },
+      "skills": {
+        "title": "Skills",
+        "bad": "Listing 20 programs, including ones you only tried once.",
+        "good": "Pick 5–8 skills that match the job description and state your level."
+      }
+    },
+    "previousTemplate": "Previous template",
+    "nextTemplate": "Next template",
+    "closePreview": "Close preview"
+  },
+  "myCvs": {
+    "title": "My CVs",
+    "createdList": "The CVs you have created.",
+    "savedCount": "{count, plural, one {# saved CV.} other {# saved CVs.}}",
+    "createNew": "New CV",
+    "loading": "Loading your CVs",
+    "loadError": "Something went wrong while loading your CVs.",
+    "emptyTitle": "You don't have any CVs yet",
+    "emptyText": "Pick a template to start your first one.",
+    "browse": "Browse templates",
+    "updated": "Updated {date}",
+    "created": "Created {date}",
+    "edit": "Edit",
+    "preview": "Preview",
+    "previewCv": "Preview {name}",
+    "delete": "Delete",
+    "deleteCv": "Delete {name}",
+    "confirmDelete": "Delete \"{name}\"? This can't be undone.",
+    "deleteFailed": "Could not delete.",
+    "closePreview": "Close preview"
+  },
+  "authGuard": {
+    "label": "Checking your account",
+    "redirecting": "Taking you to the sign-in page",
+    "checking": "Checking your session"
+  },
+  "profile": {
+    "unknown": "Unknown",
+    "loading": "Loading your account",
+    "guestTitle": "Your JobPilot account",
+    "guestText": "Sign in to manage your profile, CVs and saved jobs.",
+    "signIn": "Sign in",
+    "register": "Create account",
+    "stats": {
+      "cvs": "My CVs",
+      "savedJobs": "Saved jobs",
+      "completion": "Profile complete",
+      "joined": "Member since"
+    },
+    "avatarAlt": "Photo of {name}",
+    "editProfile": "Edit profile",
+    "dismiss": "Dismiss",
+    "personal": "Personal details",
+    "cancel": "Cancel",
+    "saveChanges": "Save changes",
+    "localOnly": "Your name, photo and the details below are stored in this browser only and are not synced to the server.",
+    "avatarHint": "JPG, PNG or WebP, up to 5 MB. The photo is resized to 512 px.",
+    "processing": "Processing",
+    "changePhoto": "Change photo",
+    "removePhoto": "Remove photo",
+    "fields": {
+      "name": "Full name",
+      "email": "Sign-in email",
+      "phone": "Phone number",
+      "hometown": "Province / city",
+      "gender": "Gender",
+      "age": "Age"
+    },
+    "emailLocked": "· can't be changed yet",
+    "phonePlaceholder": "e.g. 0912345678",
+    "notSet": "Not set",
+    "genders": {
+      "male": "Male",
+      "female": "Female",
+      "other": "Other"
+    },
+    "accountTitle": "Account & sign-in",
+    "account": {
+      "status": "Status",
+      "active": "Active",
+      "provider": "Signed in with",
+      "emailPassword": "Email & password",
+      "lastLogin": "This sign-in",
+      "expiresAt": "Signs out at",
+      "password": "Password",
+      "passwordSoon": "Changing it is coming soon"
+    },
+    "deviceData": "Data on this device",
+    "exportData": "Download my data",
+    "exportName": "jobpilot-data",
+    "clearData": "Clear temporary data on this device",
+    "logoutHere": "Sign out on this device",
+    "confirmClear": "Clear cached CVs and saved jobs on this device? Data on the server is not deleted.",
+    "confirmLogout": "You have unsaved changes. Sign out anyway?",
+    "feedback": {
+      "readImage": "The image file could not be read.",
+      "badImage": "That is not a valid image.",
+      "noCanvas": "Your browser can't process images.",
+      "processImage": "The image could not be processed.",
+      "imageType": "Only JPG, PNG or WebP images are supported.",
+      "imageSize": "The photo must be 5 MB or smaller.",
+      "imageReady": "Photo resized. Press “Save changes” to finish.",
+      "nameLength": "Your name must be 2 to 80 characters.",
+      "phoneFormat": "Enter a Vietnamese phone number.",
+      "ageRange": "Age must be between 16 and 80.",
+      "saved": "Profile saved on this device.",
+      "sessionExpired": "Your session has expired. Please sign in again.",
+      "saveFailed": "Your profile could not be saved. Browser storage may be full; try a smaller photo or clear some cache.",
+      "exported": "Account data downloaded (without sign-in tokens).",
+      "cleared": "Temporary data cleared from this device. Server data is unchanged."
+    }
+  },
+  "chat": {
+    "open": "Chat with the AI assistant",
+    "subtitle": "Career guidance assistant",
+    "clear": "Clear conversation",
+    "close": "Close chat",
+    "greeting": "Hi! I'm your AI assistant",
+    "intro": "I can help with interview prep, ATS-friendly CVs and planning your career.",
+    "suggestions": {
+      "ats": "How do I write an ATS-friendly CV?",
+      "interview": "How should I prepare for an interview?",
+      "salary": "How do I negotiate salary well?",
+      "trends": "What are the current hiring trends?"
+    },
+    "typing": "Writing a reply...",
+    "failed": "⚠️ Something went wrong.",
+    "interrupted": "The connection was interrupted.",
+    "unreachable": "Could not reach the chatbot.",
+    "dismiss": "Dismiss",
+    "placeholder": "Ask the AI assistant...",
+    "send": "Send message"
+  },
+  "chatPage": {
+    "subtitle": "AI-powered CV analysis and advice",
+    "clearTitle": "Clear history",
+    "clear": "Clear chat",
+    "greeting": "Hi! I'm your CV assistant",
+    "intro": "I can analyze your CV, suggest improvements and advise on ATS standards.",
+    "suggestions": {
+      "ats": "Analyze my CV against ATS standards",
+      "skills": "Which skills am I missing for this job description?",
+      "summary": "Rewrite my summary to sound more professional",
+      "java": "I want a Java Developer job. Is my CV ready?",
+      "strengths": "Strengths and weaknesses of my current CV"
+    },
+    "working": "Working on it...",
+    "placeholder": "Type a question... (Enter to send, Shift+Enter for a new line)",
+    "disclaimer": "AI can make mistakes. Please check important information."
+  },
+  "handbook": {
+    "title": "Guides",
+    "subtitle": "Short, practical guides from CV to offer. Articles are in Vietnamese.",
+    "search": "Search articles",
+    "searchPlaceholder": "Search articles…",
+    "clearSearch": "Clear search",
+    "filter": "Filter by topic",
+    "all": "All",
+    "readFirst": "Start here",
+    "results": "{count, plural, one {# matching article} other {# matching articles}}",
+    "others": "More articles",
+    "empty": "No matching articles",
+    "showAll": "Show all articles",
+    "readingTime": "{minutes} min read",
+    "breadcrumb": "Breadcrumb",
+    "toc": "Contents",
+    "inThisArticle": "In this article",
+    "readNext": "Read next",
+    "categories": {
+      "cv": "CV & profile",
+      "phong-van": "Interviews",
+      "luong": "Pay & benefits",
+      "chon-cong-ty": "Choosing a company",
+      "ky-nang": "Work skills"
+    }
+  }
+}

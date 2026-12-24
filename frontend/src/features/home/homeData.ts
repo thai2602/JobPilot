@@ -1,12 +1,9 @@
+import type { useTranslations } from "next-intl";
+import type { JobText } from "../../i18n/useJobText";
 import type { ApiJob } from "../../services/jobsApi";
 import type { JobRecommendation } from "../../services/recommendationsApi";
 import { cleanApiText, splitApiText } from "../../utils/content";
-import { toVietnameseJobTitle } from "../../utils/jobTitle";
-import { formatSalaryRange } from "../../utils/salary";
-import { jobLevelLabels, jobTypeLabels } from "../jobs/jobMapping";
-
-const levelLabel = (value?: string | null): string => (value && jobLevelLabels[value]) || cleanApiText(value);
-const typeLabel = (value?: string | null): string => (value && jobTypeLabels[value]) || cleanApiText(value);
+export type HomeText = ReturnType<typeof useTranslations<"home">>;
 
 export type HomeJob = {
    id?: number;
@@ -23,35 +20,35 @@ export type HomeJob = {
 
 export const RECOMMENDATION_GROUP = "Gợi ý phù hợp với CV";
 
-export const mapHomeJob = (job: ApiJob): HomeJob => ({
+export const mapHomeJob = (job: ApiJob, text: JobText, t: HomeText): HomeJob => ({
    id: job.id,
    slug: job.slug,
-   title: toVietnameseJobTitle(job.title),
-   company: cleanApiText(job.company?.name) || "Doanh nghiệp đang cập nhật",
+   title: text.title(job.title),
+   company: cleanApiText(job.company?.name) || t("fallback.company"),
    companySlug: job.company?.slug,
-   place: cleanApiText(job.locationCity) || cleanApiText(job.locationAddress) || "Địa điểm linh hoạt",
-   salary: formatSalaryRange(job.salaryMin, job.salaryMax),
-   industry: cleanApiText(job.industry) || "Ngành nghề khác",
+   place: text.city(cleanApiText(job.locationCity)) || cleanApiText(job.locationAddress) || t("fallback.place"),
+   salary: text.salary(job.salaryMin, job.salaryMax),
+   industry: cleanApiText(job.industry) || t("fallback.industry"),
    expired: Boolean(job.expired),
    tags: Array.from(new Set([
-      levelLabel(job.jobLevel),
-      typeLabel(job.jobType),
-      cleanApiText(job.experienceYears),
+      text.jobLevel(job.jobLevel),
+      text.optionalJobType(job.jobType),
+      text.rawExperience(job.experienceYears),
       ...splitApiText(job.requirements, 2),
    ].filter(Boolean))).slice(0, 3),
 });
 
-export const mapRecommendation = (job: JobRecommendation): HomeJob => ({
+export const mapRecommendation = (job: JobRecommendation, text: JobText, t: HomeText): HomeJob => ({
    id: job.jobId,
    slug: job.slug,
-   title: toVietnameseJobTitle(job.title),
-   company: cleanApiText(job.company?.name) || "Doanh nghiệp đang cập nhật",
+   title: text.title(job.title),
+   company: cleanApiText(job.company?.name) || t("fallback.company"),
    companySlug: job.company?.slug,
-   place: cleanApiText(job.locationCity) || cleanApiText(job.locationAddress) || "Địa điểm linh hoạt",
-   salary: formatSalaryRange(job.salaryMin, job.salaryMax),
+   place: text.city(cleanApiText(job.locationCity)) || cleanApiText(job.locationAddress) || t("fallback.place"),
+   salary: text.salary(job.salaryMin, job.salaryMax),
    industry: RECOMMENDATION_GROUP,
    expired: false,
-   tags: (job.matchedSkills.length ? job.matchedSkills : [levelLabel(job.jobLevel), typeLabel(job.jobType)])
+   tags: (job.matchedSkills.length ? job.matchedSkills : [text.jobLevel(job.jobLevel), text.optionalJobType(job.jobType)])
       .filter((tag): tag is string => Boolean(tag))
       .slice(0, 3),
 });
@@ -92,7 +89,7 @@ const parseDate = (value?: string): Date | null => {
 };
 
 /** Số tin, số công ty và lương trung bình theo tháng tạo tin, sáu tháng gần nhất. */
-export const buildRecruitmentTrend = (jobs: ApiJob[]): RecruitmentTrendPoint[] => {
+export const buildRecruitmentTrend = (jobs: ApiJob[], monthLabel: (month: Date) => string): RecruitmentTrendPoint[] => {
    const now = new Date();
    const months = Array.from({ length: 6 }, (_, index) => new Date(now.getFullYear(), now.getMonth() - 5 + index, 1));
 
@@ -111,7 +108,7 @@ export const buildRecruitmentTrend = (jobs: ApiJob[]): RecruitmentTrendPoint[] =
          .filter((value) => value > 0);
 
       return {
-         month: `T${month.getMonth() + 1}`,
+         month: monthLabel(month),
          jobs: monthlyJobs.length,
          companies: new Set(monthlyJobs.map((job) => job.company?.id ?? job.company?.name).filter(Boolean)).size,
          salary: salaries.length ? Math.round(average(salaries)) : 0,
@@ -119,10 +116,10 @@ export const buildRecruitmentTrend = (jobs: ApiJob[]): RecruitmentTrendPoint[] =
    });
 };
 
-export const buildJobDistribution = (jobs: ApiJob[]): DistributionPoint[] => {
+export const buildJobDistribution = (jobs: ApiJob[], otherLabel: string): DistributionPoint[] => {
    const counts = new Map<string, number>();
    jobs.forEach((job) => {
-      const industry = cleanApiText(job.industry) || "Ngành khác";
+      const industry = cleanApiText(job.industry) || otherLabel;
       counts.set(industry, (counts.get(industry) ?? 0) + 1);
    });
    return Array.from(counts.entries())
@@ -131,12 +128,12 @@ export const buildJobDistribution = (jobs: ApiJob[]): DistributionPoint[] => {
       .map(([name, value], index) => ({ name, value, color: chartColors[index % chartColors.length] }));
 };
 
-export const buildSalaryByPosition = (jobs: ApiJob[]): SalaryPoint[] => {
+export const buildSalaryByPosition = (jobs: ApiJob[], text: JobText, otherLabel: string): SalaryPoint[] => {
    const groups = new Map<string, number[]>();
    jobs.forEach((job) => {
       const values = salaryInMillions(job);
       if (!values.length) return;
-      const level = levelLabel(job.jobLevel) || "Khác";
+      const level = text.jobLevel(job.jobLevel) || otherLabel;
       groups.set(level, [...(groups.get(level) ?? []), average(values)]);
    });
 

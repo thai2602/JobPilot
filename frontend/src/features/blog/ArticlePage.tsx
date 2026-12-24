@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { ArrowLeft, ArrowRight, CheckCircle2, Lightbulb, XCircle } from "lucide-react";
 import {
    relatedArticles,
@@ -9,12 +10,13 @@ import { CategoryLabel, ReadingTime, handbookPanelClass } from "./HandbookLabels
 
 export default function ArticlePage({ article }: { article: HandbookArticle }) {
    const related = relatedArticles(article);
+   const t = useTranslations("handbook");
 
    return (
       <article className={handbookPanelClass}>
-         <nav aria-label="Đường dẫn" className="text-sm">
+         <nav aria-label={t("breadcrumb")} className="text-sm">
             <Link href="/cam-nang" className="inline-flex items-center gap-1.5 font-semibold text-slate-600 hover:text-emerald-800">
-               <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Cẩm nang
+               <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {t("title")}
             </Link>
          </nav>
 
@@ -23,12 +25,12 @@ export default function ArticlePage({ article }: { article: HandbookArticle }) {
                <CategoryLabel category={article.category} className="!self-center" />
                <ReadingTime article={article} />
             </div>
-            <h1 className="mt-4 max-w-3xl text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl">{article.title}</h1>
-            <p className="mt-4 max-w-[70ch] text-[17px] leading-relaxed text-slate-600">{article.summary}</p>
+            <h1 lang="vi" className="mt-4 max-w-3xl text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl">{article.title}</h1>
+            <p lang="vi" className="mt-4 max-w-[70ch] text-[17px] leading-relaxed text-slate-600">{article.summary}</p>
          </header>
 
          <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_260px]">
-            <div className="min-w-0 max-w-[70ch] space-y-10">
+            <div lang="vi" className="min-w-0 max-w-[70ch] space-y-10">
                {article.sections.map((section) => (
                   <section key={section.id} id={section.id} className="scroll-mt-28">
                      <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">{section.heading}</h2>
@@ -52,9 +54,9 @@ export default function ArticlePage({ article }: { article: HandbookArticle }) {
             </div>
 
             <aside className="order-first lg:order-none">
-               <nav aria-label="Mục lục" className="rounded-2xl bg-slate-50 p-5 lg:sticky lg:top-28">
-                  <p className="text-sm font-bold text-slate-900">Trong bài này</p>
-                  <ol className="mt-2 divide-y divide-slate-200/70">
+               <nav aria-label={t("toc")} className="rounded-2xl bg-slate-50 p-5 lg:sticky lg:top-28">
+                  <p className="text-sm font-bold text-slate-900">{t("inThisArticle")}</p>
+                  <ol lang="vi" className="mt-2 divide-y divide-slate-200/70">
                      {article.sections.map((section) => (
                         <li key={section.id}>
                            <a href={`#${section.id}`} className="block py-2.5 text-sm text-slate-600 hover:text-emerald-800">
@@ -69,13 +71,13 @@ export default function ArticlePage({ article }: { article: HandbookArticle }) {
 
          {related.length > 0 && (
             <section aria-labelledby="related-title" className="mt-14 border-t border-slate-200 pt-10">
-               <h2 id="related-title" className="text-lg font-bold text-slate-900">Đọc tiếp</h2>
+               <h2 id="related-title" className="text-lg font-bold text-slate-900">{t("readNext")}</h2>
                <ul className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
                   {related.map((item) => (
                      <li key={item.slug}>
                         <Link href={`/cam-nang/${item.slug}`} className="group flex h-full flex-col rounded-2xl bg-slate-50 p-5 transition-colors hover:bg-emerald-50/60">
                            <CategoryLabel category={item.category} />
-                           <span className="mt-3 text-base font-semibold leading-snug text-slate-900 group-hover:text-emerald-800">{item.title}</span>
+                           <span className="mt-3 text-base font-semibold leading-snug text-slate-900 group-hover:text-emerald-800" lang="vi">{item.title}</span>
                            <ReadingTime article={item} className="mt-auto pt-4" />
                         </Link>
                      </li>

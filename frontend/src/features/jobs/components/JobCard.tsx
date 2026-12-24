@@ -1,4 +1,5 @@
 import type React from "react";
+import { useTranslations } from "next-intl";
 import { Bookmark, Clock3, Flame, MapPin, Wallet } from "lucide-react";
 import { API_URL } from "../../../config/env";
 import { imageSrc } from "../../companies/companyAssets";
@@ -49,6 +50,7 @@ export default function JobCard({ job, saved, saving, onOpen, onToggleSaved }: P
       action();
    };
    const { expired } = job;
+   const t = useTranslations("jobs.card");
 
    return (
       <article
@@ -63,21 +65,21 @@ export default function JobCard({ job, saved, saving, onOpen, onToggleSaved }: P
             <CompanyLogo job={job} />
          </div>
 
-         <div className="flex-1 min-w-0 space-y-2">
+         <div className="w-full flex-1 min-w-0 space-y-2">
             <div className="flex items-center gap-2 flex-wrap">
                <span className="text-[13px] font-semibold text-slate-600">{job.company}</span>
                {job.hot && !expired && (
                   <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded bg-rose-50 border border-rose-100 text-rose-700 text-[11px] font-bold">
-                     <Flame className="w-3 h-3 text-amber-500" aria-hidden="true" /> Hot
+                     <Flame className="w-3 h-3 text-amber-500" aria-hidden="true" /> {t("hot")}
                   </span>
                )}
                {expired && (
                   <span className="whitespace-nowrap inline-flex items-center px-2 py-0.5 rounded-md bg-slate-200/70 text-slate-700 text-[11px] font-bold">
-                     Đã hết hạn
+                     {t("expired")}
                   </span>
                )}
             </div>
-            <h3 className={`text-lg font-black leading-snug transition-colors truncate ${expired ? "text-slate-600" : "text-slate-900 group-hover:text-emerald-800"}`}>
+            <h3 className={`text-lg font-black leading-snug transition-colors sm:truncate ${expired ? "text-slate-600" : "text-slate-900 group-hover:text-emerald-800"}`}>
                {job.title}
             </h3>
 
@@ -101,12 +103,12 @@ export default function JobCard({ job, saved, saving, onOpen, onToggleSaved }: P
                   onClick={stop(onToggleSaved)}
                   disabled={saving}
                   aria-pressed={saved}
-                  aria-label={saved ? `Bỏ lưu ${job.title}` : `Lưu ${job.title}`}
+                  aria-label={saved ? t("unsaveLabel", { title: job.title }) : t("saveLabel", { title: job.title })}
                   className={`p-3 rounded-xl border transition-all active:scale-95 cursor-pointer disabled:cursor-wait disabled:opacity-60 ${saved
                      ? "bg-rose-50 border-rose-100 text-rose-500 shadow-sm"
                      : "bg-white border-slate-200 text-slate-500 hover:text-slate-700 hover:border-slate-300"
                      }`}
-                  title={saved ? "Bỏ lưu tin" : "Lưu tin tuyển dụng"}
+                  title={saved ? t("unsave") : t("save")}
                >
                   <Bookmark className={`w-4 h-4 ${saved ? "fill-current" : ""}`} />
                </button>
@@ -117,7 +119,7 @@ export default function JobCard({ job, saved, saving, onOpen, onToggleSaved }: P
                      ? "px-5 py-3 bg-white text-slate-700 font-extrabold text-[13.5px] rounded-xl border border-slate-300 hover:bg-slate-100 transition-colors cursor-pointer"
                      : "px-5 py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-[13.5px] rounded-xl transition-all shadow-md active:scale-95 cursor-pointer"}
                >
-                  Xem chi tiết
+                  {t("details")}
                </button>
             </div>
          </div>

@@ -1,5 +1,7 @@
 package com.jobportal.modules.chatbot.config;
 
+import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.context.MessageSource;
 import com.jobportal.security.CurrentUserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -31,23 +33,27 @@ public class ChatbotRateLimitInterceptor implements HandlerInterceptor {
     private final ChatbotRateLimitProperties properties;
     private final CurrentUserService currentUserService;
     private final Clock clock;
-    /** Thông báo cố định khi vượt giới hạn; null thì dùng thông báo cho các tính năng AI. */
-    private final String fixedMessage;
+    private final MessageSource messages;
+    /** Khoá thông báo cố định khi vượt giới hạn; null thì dùng thông báo cho các tính năng AI. */
+    private final String fixedMessageCode;
     private final ConcurrentMap<String, Usage> usages = new ConcurrentHashMap<>();
     private final AtomicLong requestCount = new AtomicLong();
 
     public ChatbotRateLimitInterceptor(ChatbotRateLimitProperties properties,
                                        CurrentUserService currentUserService,
-                                       Clock clock) {
-        this(properties, currentUserService, clock, null);
+                                       Clock clock,
+                                       MessageSource messages) {
+        this(properties, currentUserService, clock, messages, null);
     }
 
     /** @param currentUserService null để luôn đếm theo IP, kể cả khi request có JWT. */
     public ChatbotRateLimitInterceptor(ChatbotRateLimitProperties properties,
                                        CurrentUserService currentUserService,
                                        Clock clock,
-                                       String fixedMessage) {
-        this.fixedMessage = fixedMessage;
+                                       MessageSource messages,
+                                       String fixedMessageCode) {
+        this.messages = messages;
+        this.fixedMessageCode = fixedMessageCode;
         this.properties = properties;
         this.currentUserService = currentUserService;
         this.clock = clock;
@@ -76,10 +82,9 @@ public class ChatbotRateLimitInterceptor implements HandlerInterceptor {
 
         log.warn("Rate limit exceeded for {} on {}", key, request.getRequestURI());
         long retryAfterSeconds = Math.max(1, (retryAfterMs + 999) / 1000);
-        String message = fixedMessage != null ? fixedMessage
-                : userId != null
-                ? "Bạn đã gửi quá nhiều yêu cầu tới AI. Vui lòng thử lại sau."
-                : "Bạn đã gửi quá nhiều yêu cầu tới AI. Vui lòng thử lại sau hoặc đăng nhập để có hạn mức cao hơn.";
+        String code = fixedMessageCode != null ? fixedMessageCode
+                : userId != null ? "chat.rateLimit.user" : "chat.rateLimit.anonymous";
+        String message = messages.getMessage(code, null, code, LocaleContextHolder.getLocale());
         response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
         response.setHeader("Retry-After", Long.toString(retryAfterSeconds));
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { type ChangeEvent, type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
    Download, LogOut, Mail, MapPin, Pencil, Save, Trash2, Upload, UserRound, X,
@@ -22,7 +23,19 @@ const hometownOptions = [
    "Tây Ninh", "Thái Nguyên", "Thanh Hóa", "TP Hồ Chí Minh", "Tuyên Quang", "Vĩnh Long",
 ];
 
-type Feedback = { kind: "success" | "error" | "info"; message: string } | null;
+const FEEDBACK_KEYS = [
+   "readImage", "badImage", "noCanvas", "processImage", "imageType", "imageSize", "imageReady",
+   "nameLength", "phoneFormat", "ageRange", "saved", "sessionExpired", "saveFailed", "exported", "cleared",
+] as const;
+type FeedbackKey = (typeof FEEDBACK_KEYS)[number];
+const toFeedbackKey = (error: unknown): FeedbackKey =>
+   error instanceof Error && (FEEDBACK_KEYS as readonly string[]).includes(error.message) ? (error.message as FeedbackKey) : "processImage";
+
+// Lưu khoá thay vì câu chữ, để đổi ngôn ngữ thì thông báo đang hiện cũng đổi theo
+type Feedback = { kind: "success" | "error" | "info"; key: FeedbackKey } | null;
+const GENDERS = ["Nam", "Nữ", "Khác"] as const;
+/** Giới tính lưu bằng tiếng Việt; đây là khoá bản dịch để hiển thị. */
+const GENDER_KEYS = { "Nam": "male", "Nữ": "female", "Khác": "other" } as const;
 type ProfileForm = {
    name: string;
    avatarDataUrl: string;
@@ -58,27 +71,20 @@ const readAccountCounts = () => ({
    savedJobs: readStoredList("jobpilot_saved_jobs").length,
 });
 
-const formatDateTime = (date?: Date | string) => {
-   if (!date) return "Không xác định";
+/** null khi không có hoặc không đọc được ngày. */
+const toDate = (date?: Date | string) => {
+   if (!date) return null;
    const parsed = date instanceof Date ? date : new Date(date);
-   if (Number.isNaN(parsed.getTime())) return "Không xác định";
-   return parsed.toLocaleString("vi-VN", {
-      day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit",
-   });
-};
-
-const formatDate = (date: string) => {
-   const parsed = new Date(date);
-   return Number.isNaN(parsed.getTime()) ? "Không xác định" : parsed.toLocaleDateString("vi-VN");
+   return Number.isNaN(parsed.getTime()) ? null : parsed;
 };
 
 const resizeAvatar =(file: File): Promise<string> =>
    new Promise((resolve, reject) => {
       const reader = new FileReader();
-      reader.onerror = () => reject(new Error("Không thể đọc file ảnh."));
+      reader.onerror = () => reject(new Error("readImage"));
       reader.onload = () => {
          const image = new Image();
-         image.onerror = () => reject(new Error("File ảnh không hợp lệ."));
+         image.onerror = () => reject(new Error("badImage"));
          image.onload = () => {
             const maxSize = 512;
             const scale = Math.min(1, maxSize / Math.max(image.width, image.height));
@@ -87,7 +93,7 @@ const resizeAvatar =(file: File): Promise<string> =>
             canvas.height = Math.max(1, Math.round(image.height * scale));
             const context = canvas.getContext("2d");
             if (!context) {
-               reject(new Error("Trình duyệt không hỗ trợ xử lý ảnh."));
+               reject(new Error("noCanvas"));
                return;
             }
             context.drawImage(image, 0, 0, canvas.width, canvas.height);
@@ -100,6 +106,11 @@ const resizeAvatar =(file: File): Promise<string> =>
 
 export default function UserProfilePage() {
    const router = useRouter();
+   const t = useTranslations("profile");
+   const dateLocale = useLocale() === "en" ? "en-GB" : "vi-VN";
+   const formatDateTime = (date?: Date | string) =>
+      toDate(date)?.toLocaleString(dateLocale, { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) ?? t("unknown");
+   const formatDate = (date: string) => toDate(date)?.toLocaleDateString(dateLocale) ?? t("unknown");
    const avatarInputRef = useRef<HTMLInputElement>(null);
    const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
    const [form, setForm] = useState<ProfileForm>(emptyForm);
@@ -190,19 +201,19 @@ export default function UserProfilePage() {
       event.target.value = "";
       if (!file) return;
       if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-         setFeedback({ kind: "error", message: "Chỉ hỗ trợ ảnh JPG, PNG hoặc WebP." });
+         setFeedback({ kind: "error", key: "imageType" });
          return;
       }
       if (file.size > 5 * 1024 * 1024) {
-         setFeedback({ kind: "error", message: "Ảnh đại diện không được vượt quá 5 MB." });
+         setFeedback({ kind: "error", key: "imageSize" });
          return;
       }
       setIsProcessingAvatar(true);
       try {
          updateField("avatarDataUrl", await resizeAvatar(file));
-         setFeedback({ kind: "info", message: "Ảnh đã được tối ưu. Nhấn “Lưu thay đổi” để hoàn tất." });
+         setFeedback({ kind: "info", key: "imageReady" });
       } catch (error) {
-         setFeedback({ kind: "error", message: error instanceof Error ? error.message : "Không thể xử lý ảnh." });
+         setFeedback({ kind: "error", key: toFeedbackKey(error) });
       } finally {
          setIsProcessingAvatar(false);
       }
@@ -213,17 +224,17 @@ export default function UserProfilePage() {
       if (!currentUser) return;
       const normalizedName = form.name.trim().replace(/\s+/g, " ");
       if (normalizedName.length < 2 || normalizedName.length > 80) {
-         setFeedback({ kind: "error", message: "Họ tên cần có từ 2 đến 80 ký tự." });
+         setFeedback({ kind: "error", key: "nameLength" });
          return;
       }
       const normalizedPhone = form.phone.replace(/[\s.-]/g, "");
       if (normalizedPhone && !/^(?:\+84|0)\d{9,10}$/.test(normalizedPhone)) {
-         setFeedback({ kind: "error", message: "Số điện thoại chưa đúng định dạng Việt Nam." });
+         setFeedback({ kind: "error", key: "phoneFormat" });
          return;
       }
       const parsedAge = form.age ? Number(form.age) : undefined;
       if (parsedAge !== undefined && (!Number.isInteger(parsedAge) || parsedAge < 16 || parsedAge > 80)) {
-         setFeedback({ kind: "error", message: "Độ tuổi hợp lệ từ 16 đến 80." });
+         setFeedback({ kind: "error", key: "ageRange" });
          return;
       }
       const nextForm: ProfileForm = {
@@ -239,17 +250,15 @@ export default function UserProfilePage() {
             age: parsedAge,
             profileUpdatedAt: new Date().toISOString(),
          });
-         if (!wasUpdated) throw new Error("Phiên đăng nhập không còn hợp lệ.");
+         if (!wasUpdated) throw new Error("sessionExpired");
          setForm(nextForm);
          setInitialForm(nextForm);
          setIsEditing(false);
-         setFeedback({ kind: "success", message: "Đã lưu hồ sơ trên thiết bị này." });
+         setFeedback({ kind: "success", key: "saved" });
       } catch (error) {
          setFeedback({
             kind: "error",
-            message: error instanceof Error && error.message.includes("Phiên đăng nhập")
-               ? "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
-               : "Không thể lưu hồ sơ. Bộ nhớ trình duyệt có thể đã đầy; hãy thử ảnh nhỏ hơn hoặc xóa bớt cache.",
+            key: error instanceof Error && error.message === "sessionExpired" ? "sessionExpired" : "saveFailed",
          });
       }
    };
@@ -272,24 +281,24 @@ export default function UserProfilePage() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `jobpilot-du-lieu-${new Date().toISOString().slice(0, 10)}.json`;
+      link.download = `${t("exportName")}-${new Date().toISOString().slice(0, 10)}.json`;
       link.click();
       URL.revokeObjectURL(url);
-      setFeedback({ kind: "success", message: "Đã tải xuống dữ liệu tài khoản (không kèm mã đăng nhập)." });
+      setFeedback({ kind: "success", key: "exported" });
    };
 
    const handleClearDeviceData = () => {
-      const confirmed = window.confirm("Xóa cache CV và việc làm đã lưu trên thiết bị này? Dữ liệu trên máy chủ không bị xóa.");
+      const confirmed = window.confirm(t("confirmClear"));
       if (!confirmed) return;
       localStorage.removeItem("jobpilot.my-cvs");
       localStorage.removeItem("jobpilot_saved_jobs");
       window.dispatchEvent(new Event("jobpilot-data-updated"));
       setCounts({ cvs: 0, savedJobs: 0 });
-      setFeedback({ kind: "success", message: "Đã xóa dữ liệu tạm trên thiết bị. Dữ liệu máy chủ vẫn được giữ nguyên." });
+      setFeedback({ kind: "success", key: "cleared" });
    };
 
    const handleLogout = () => {
-      if (isDirty && !window.confirm("Bạn có thay đổi chưa lưu. Vẫn đăng xuất?")) return;
+      if (isDirty && !window.confirm(t("confirmLogout"))) return;
       logoutByUser();
       router.replace("/dang-nhap");
    };
@@ -299,7 +308,7 @@ export default function UserProfilePage() {
 
    if (!isHydrated) {
       return (
-         <section aria-label="Đang tải tài khoản" className="mx-auto max-w-6xl animate-pulse space-y-5">
+         <section aria-label={t("loading")} className="mx-auto max-w-6xl animate-pulse space-y-5">
             <div className="h-72 rounded-2xl bg-slate-100" />
             <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(300px,1fr)]">
                <div className="h-80 rounded-2xl bg-slate-100" />
@@ -313,11 +322,11 @@ export default function UserProfilePage() {
       return (
          <section className={`mx-auto max-w-xl p-8 text-center ${cardClass}`}>
             <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-slate-100 text-slate-600"><UserRound className="h-6 w-6" /></div>
-            <h1 className="mt-4 text-xl font-bold text-slate-900">Tài khoản JobPilot</h1>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">Đăng nhập để quản lý hồ sơ, CV và các việc làm đã lưu của bạn.</p>
+            <h1 className="mt-4 text-xl font-bold text-slate-900">{t("guestTitle")}</h1>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">{t("guestText")}</p>
             <div className="mt-6 flex flex-wrap justify-center gap-2">
-               <Link href="/dang-nhap?next=/ho-so-nguoi-dung" className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">Đăng nhập</Link>
-               <Link href="/dang-ky" className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Tạo tài khoản</Link>
+               <Link href="/dang-nhap?next=/ho-so-nguoi-dung" className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">{t("signIn")}</Link>
+               <Link href="/dang-ky" className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">{t("register")}</Link>
             </div>
          </section>
       );
@@ -328,14 +337,14 @@ export default function UserProfilePage() {
       : "border-slate-200 bg-slate-50 text-slate-700";
 
    const stats = [
-      { label: "CV của tôi", value: String(counts.cvs), href: "/cv-cua-toi" },
-      { label: "Việc làm đã lưu", value: String(counts.savedJobs), href: "/viec-lam-da-luu" },
-      { label: "Hoàn thiện hồ sơ", value: `${profileCompletion}%` },
-      { label: "Ngày tham gia", value: joinedAt === undefined ? "…" : joinedAt ? formatDate(joinedAt) : "—" },
+      { label: t("stats.cvs"), value: String(counts.cvs), href: "/cv-cua-toi" },
+      { label: t("stats.savedJobs"), value: String(counts.savedJobs), href: "/viec-lam-da-luu" },
+      { label: t("stats.completion"), value: `${profileCompletion}%` },
+      { label: t("stats.joined"), value: joinedAt === undefined ? "…" : joinedAt ? formatDate(joinedAt) : "—" },
    ];
 
    const avatar = (size: string, text: string) => form.avatarDataUrl
-      ? <img src={form.avatarDataUrl} alt={`Ảnh đại diện của ${form.name}`} className={`${size} rounded-full object-cover`} />
+      ? <img src={form.avatarDataUrl} alt={t("avatarAlt", { name: form.name })} className={`${size} rounded-full object-cover`} />
       : <div className={`${size} grid place-items-center rounded-full bg-slate-100 font-bold text-slate-600 ${text}`}>{userInitial}</div>;
 
    return (
@@ -359,7 +368,7 @@ export default function UserProfilePage() {
                   </div>
                   {!isEditing && (
                      <button type="button" onClick={() => setIsEditing(true)} className="inline-flex w-fit items-center gap-2 rounded-lg border border-slate-200 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-                        <Pencil className="h-4 w-4" />Chỉnh sửa hồ sơ
+                        <Pencil className="h-4 w-4" />{t("editProfile")}
                      </button>
                   )}
                </div>
@@ -383,44 +392,44 @@ export default function UserProfilePage() {
 
          {feedback && (
             <div role={feedback.kind === "error" ? "alert" : "status"} aria-live="polite" className={`flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${feedbackClass}`}>
-               <span>{feedback.message}</span>
-               <button type="button" onClick={() => setFeedback(null)} aria-label="Đóng thông báo"><X className="h-4 w-4" /></button>
+               <span>{t(`feedback.${feedback.key}`)}</span>
+               <button type="button" onClick={() => setFeedback(null)} aria-label={t("dismiss")}><X className="h-4 w-4" /></button>
             </div>
          )}
 
          <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(300px,1fr)]">
             <form onSubmit={handleSaveProfile} className={`self-start p-5 md:p-6 ${cardClass}`}>
                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="text-base font-semibold text-slate-900">Thông tin cá nhân</h2>
+                  <h2 className="text-base font-semibold text-slate-900">{t("personal")}</h2>
                   {isEditing && (
                      <div className="flex gap-2">
-                        <button type="button" onClick={handleCancelEdit} className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50">Hủy</button>
-                        <button type="submit" disabled={!isDirty || isProcessingAvatar} className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"><Save className="h-4 w-4" />Lưu thay đổi</button>
+                        <button type="button" onClick={handleCancelEdit} className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50">{t("cancel")}</button>
+                        <button type="submit" disabled={!isDirty || isProcessingAvatar} className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"><Save className="h-4 w-4" />{t("saveChanges")}</button>
                      </div>
                   )}
                </div>
-               <p className="mt-1 text-[13px] text-slate-500">Họ tên, ảnh và các thông tin dưới đây chỉ lưu trên trình duyệt này, chưa đồng bộ lên máy chủ.</p>
+               <p className="mt-1 text-[13px] text-slate-500">{t("localOnly")}</p>
 
                {isEditing && (
                   <div className="mt-5 flex flex-wrap items-center gap-4 rounded-xl border border-slate-100 p-3">
                      {avatar("h-12 w-12", "text-lg")}
-                     <p className="min-w-0 flex-1 text-xs leading-5 text-slate-500">JPG, PNG hoặc WebP, tối đa 5 MB. Ảnh được thu nhỏ về 512 px.</p>
+                     <p className="min-w-0 flex-1 text-xs leading-5 text-slate-500">{t("avatarHint")}</p>
                      <input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={handleAvatarChange} />
                      <div className="flex gap-2">
-                        <button type="button" disabled={isProcessingAvatar} onClick={() => avatarInputRef.current?.click()} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"><Upload className="h-3.5 w-3.5" />{isProcessingAvatar ? "Đang xử lý" : "Thay ảnh"}</button>
-                        {form.avatarDataUrl && <button type="button" onClick={() => updateField("avatarDataUrl", "")} className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-50 hover:text-rose-600" aria-label="Xóa ảnh đại diện"><Trash2 className="h-3.5 w-3.5" /></button>}
+                        <button type="button" disabled={isProcessingAvatar} onClick={() => avatarInputRef.current?.click()} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"><Upload className="h-3.5 w-3.5" />{isProcessingAvatar ? t("processing") : t("changePhoto")}</button>
+                        {form.avatarDataUrl && <button type="button" onClick={() => updateField("avatarDataUrl", "")} className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-50 hover:text-rose-600" aria-label={t("removePhoto")}><Trash2 className="h-3.5 w-3.5" /></button>}
                      </div>
                   </div>
                )}
 
                <fieldset disabled={!isEditing} className="mt-4 divide-y divide-slate-100">
                   {([
-                     ["Họ và tên", <input key="name" name="name" autoComplete="name" required value={form.name} onChange={(event) => updateField("name", event.target.value)} maxLength={80} className={inputClass} />],
-                     ["Email đăng nhập", <span key="email" className="block py-2 text-sm text-slate-500">{currentUser.email} <span className="text-xs text-slate-400">· chưa hỗ trợ đổi</span></span>],
-                     ["Số điện thoại", <input key="phone" name="phone" autoComplete="tel" type="tel" value={form.phone} onChange={(event) => updateField("phone", event.target.value)} placeholder={isEditing ? "Ví dụ: 0912345678" : "Chưa cập nhật"} className={inputClass} />],
-                     ["Tỉnh/thành", <select key="hometown" name="hometown" value={form.hometown} onChange={(event) => updateField("hometown", event.target.value)} className={`${inputClass} disabled:appearance-none`}><option value="">Chưa cập nhật</option>{hometownOptions.map((item) => <option key={item} value={item}>{item}</option>)}</select>],
-                     ["Giới tính", <select key="gender" name="gender" value={form.gender} onChange={(event) => updateField("gender", event.target.value as ProfileForm["gender"])} className={`${inputClass} disabled:appearance-none`}><option value="">Chưa cập nhật</option><option value="Nam">Nam</option><option value="Nữ">Nữ</option><option value="Khác">Khác</option></select>],
-                     ["Độ tuổi", <input key="age" name="age" autoComplete="off" type="number" min={16} max={80} value={form.age} onChange={(event) => updateField("age", event.target.value)} placeholder="Chưa cập nhật" className={inputClass} />],
+                     [t("fields.name"), <input key="name" name="name" autoComplete="name" required value={form.name} onChange={(event) => updateField("name", event.target.value)} maxLength={80} className={inputClass} />],
+                     [t("fields.email"), <span key="email" className="block py-2 text-sm text-slate-500">{currentUser.email} <span className="text-xs text-slate-400">{t("emailLocked")}</span></span>],
+                     [t("fields.phone"), <input key="phone" name="phone" autoComplete="tel" type="tel" value={form.phone} onChange={(event) => updateField("phone", event.target.value)} placeholder={isEditing ? t("phonePlaceholder") : t("notSet")} className={inputClass} />],
+                     [t("fields.hometown"), <select key="hometown" name="hometown" value={form.hometown} onChange={(event) => updateField("hometown", event.target.value)} className={`${inputClass} disabled:appearance-none`}><option value="">{t("notSet")}</option>{hometownOptions.map((item) => <option key={item} value={item}>{item}</option>)}</select>],
+                     [t("fields.gender"), <select key="gender" name="gender" value={form.gender} onChange={(event) => updateField("gender", event.target.value as ProfileForm["gender"])} className={`${inputClass} disabled:appearance-none`}><option value="">{t("notSet")}</option>{GENDERS.map((value) => <option key={value} value={value}>{t(`genders.${GENDER_KEYS[value]}`)}</option>)}</select>],
+                     [t("fields.age"), <input key="age" name="age" autoComplete="off" type="number" min={16} max={80} value={form.age} onChange={(event) => updateField("age", event.target.value)} placeholder={t("notSet")} className={inputClass} />],
                   ] as const).map(([label, control]) => (
                      <label key={label} className="grid items-center gap-1 py-1.5 sm:grid-cols-[160px_1fr] sm:gap-4">
                         <span className="text-[13px] text-slate-500">{label}</span>
@@ -432,14 +441,14 @@ export default function UserProfilePage() {
 
             <div className="space-y-5">
                <div className={`p-5 ${cardClass}`}>
-                  <h2 className="text-base font-semibold text-slate-900">Tài khoản & đăng nhập</h2>
+                  <h2 className="text-base font-semibold text-slate-900">{t("accountTitle")}</h2>
                   <dl className="mt-4 divide-y divide-slate-100 text-[13px]">
                      {[
-                        ["Trạng thái", <span key="s" className="inline-flex items-center gap-1.5 text-slate-800"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />Đang hoạt động</span>],
-                        ["Đăng nhập bằng", currentUser.authProvider === "GOOGLE" ? "Google" : "Email & mật khẩu"],
-                        ["Lần đăng nhập này", formatDateTime(currentUser.lastLoginAt)],
-                        ...(sessionInfo.expiresAt ? [["Tự đăng xuất lúc", formatDateTime(sessionInfo.expiresAt)]] : []),
-                        ["Mật khẩu", <span key="p" className="text-slate-400">Sắp hỗ trợ đổi</span>],
+                        [t("account.status"), <span key="s" className="inline-flex items-center gap-1.5 text-slate-800"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />{t("account.active")}</span>],
+                        [t("account.provider"), currentUser.authProvider === "GOOGLE" ? "Google" : t("account.emailPassword")],
+                        [t("account.lastLogin"), formatDateTime(currentUser.lastLoginAt)],
+                        ...(sessionInfo.expiresAt ? [[t("account.expiresAt"), formatDateTime(sessionInfo.expiresAt)]] : []),
+                        [t("account.password"), <span key="p" className="text-slate-400">{t("account.passwordSoon")}</span>],
                      ].map(([label, value]) => (
                         <div key={String(label)} className="flex justify-between gap-4 py-2.5">
                            <dt className="shrink-0 text-slate-500">{label}</dt>
@@ -450,17 +459,17 @@ export default function UserProfilePage() {
                </div>
 
                <div className={`p-5 ${cardClass}`}>
-                  <h2 className="text-base font-semibold text-slate-900">Dữ liệu trên thiết bị</h2>
+                  <h2 className="text-base font-semibold text-slate-900">{t("deviceData")}</h2>
                   <div className="mt-3 divide-y divide-slate-100 text-[13px]">
                      <button type="button" onClick={handleExportData} className="flex w-full items-center justify-between py-2.5 text-left text-slate-700 hover:text-slate-900">
-                        <span className="inline-flex items-center gap-2"><Download className="h-4 w-4 text-slate-400" />Tải dữ liệu của tôi</span>
+                        <span className="inline-flex items-center gap-2"><Download className="h-4 w-4 text-slate-400" />{t("exportData")}</span>
                         <span className="text-xs text-slate-400">.json</span>
                      </button>
                      <button type="button" onClick={handleClearDeviceData} className="flex w-full items-center gap-2 py-2.5 text-left text-slate-700 hover:text-slate-900">
-                        <Trash2 className="h-4 w-4 text-slate-400" />Xóa dữ liệu tạm trên thiết bị
+                        <Trash2 className="h-4 w-4 text-slate-400" />{t("clearData")}
                      </button>
                      <button type="button" onClick={handleLogout} className="flex w-full items-center gap-2 py-2.5 text-left text-rose-600 hover:text-rose-700">
-                        <LogOut className="h-4 w-4" />Đăng xuất trên thiết bị này
+                        <LogOut className="h-4 w-4" />{t("logoutHere")}
                      </button>
                   </div>
                </div>

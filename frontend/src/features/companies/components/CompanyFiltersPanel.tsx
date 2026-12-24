@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Check, ChevronDown, SlidersHorizontal } from "lucide-react";
-import type { CompanyDirectoryResponse, CompanyFacetOption } from "../../../services/companiesApi";
+import { useTranslations } from "next-intl";
+import type { CompanyDirectoryResponse, CompanyFacetOption, CompanyRegion, CompanySizeGroup } from "../../../services/companiesApi";
 import type { CompanyFilters } from "../useCompanyDirectory";
 
 type Facets = CompanyDirectoryResponse["facets"];
@@ -71,6 +72,12 @@ export default function CompanyFiltersPanel({ filters, facets, onChange, onClear
    // Chỉ dùng trên mobile; từ lg trở lên bộ lọc luôn mở
    const [open, setOpen] = useState(false);
    const [showAllIndustries, setShowAllIndustries] = useState(false);
+   const t = useTranslations("companies.filters");
+   const regionText = useTranslations("companies.region");
+   const sizeText = useTranslations("companies.size");
+   // API trả nhãn tiếng Việt cho khu vực và quy mô: thay bằng bản dịch theo mã
+   const regionOptions = (facets?.regions ?? []).map((option) => ({ ...option, label: regionText(option.value as CompanyRegion) }));
+   const sizeOptions = (facets?.sizes ?? []).map((option) => ({ ...option, label: sizeText(option.value as CompanySizeGroup) }));
 
    const industries = facets?.industries ?? [];
    // Ngành đang chọn có thể không còn trong danh sách đếm (0 kết quả với bộ lọc khác): vẫn giữ để bỏ chọn được
@@ -93,7 +100,7 @@ export default function CompanyFiltersPanel({ filters, facets, onChange, onClear
                className="flex items-center gap-2 text-[15px] font-black text-slate-900 cursor-pointer lg:cursor-default"
             >
                <SlidersHorizontal className="w-4.5 h-4.5 text-slate-500" aria-hidden="true" />
-               Bộ lọc
+               {t("title")}
                {activeCount > 0 && (
                   <span className="min-w-5 h-5 px-1.5 rounded-full bg-emerald-700 text-white text-[11px] font-bold inline-flex items-center justify-center">
                      {activeCount}
@@ -107,7 +114,7 @@ export default function CompanyFiltersPanel({ filters, facets, onChange, onClear
                   onClick={onClear}
                   className="text-[12px] font-extrabold text-rose-700 hover:text-rose-800 bg-rose-50 hover:bg-rose-100/70 px-3 py-2 rounded-lg transition-colors cursor-pointer"
                >
-                  Xóa tất cả
+                  {t("clearAll")}
                </button>
             )}
          </div>
@@ -127,29 +134,29 @@ export default function CompanyFiltersPanel({ filters, facets, onChange, onClear
                   className="mt-0.5 h-4 w-4 accent-emerald-700"
                />
                <span className="min-w-0">
-                  <span className="block text-[13px] font-bold text-slate-800">Chỉ công ty đang tuyển</span>
+                  <span className="block text-[13px] font-bold text-slate-800">{t("hiringOnly")}</span>
                   <span className="block text-[12px] text-slate-500 mt-0.5">
-                     {facets?.hiring ? `${facets.hiring} công ty có tin còn hạn` : "Hiện chưa có công ty nào có tin còn hạn"}
+                     {facets?.hiring ? t("hiringCount", { count: facets.hiring }) : t("hiringNone")}
                   </span>
                </span>
             </label>
 
             <FilterGroup
-               title="Có văn phòng tại"
-               options={facets?.regions ?? []}
+               title={t("region")}
+               options={regionOptions}
                selected={filters.region}
                onSelect={(region) => onChange({ region: region as CompanyFilters["region"] })}
             />
 
             <FilterGroup
-               title="Quy mô"
-               options={facets?.sizes ?? []}
+               title={t("size")}
+               options={sizeOptions}
                selected={filters.size}
                onSelect={(size) => onChange({ size: size as CompanyFilters["size"] })}
             />
 
             <FilterGroup
-               title="Lĩnh vực"
+               title={t("industry")}
                options={visibleIndustries}
                selected={filters.industry}
                onSelect={(industry) => onChange({ industry })}
@@ -161,7 +168,7 @@ export default function CompanyFiltersPanel({ filters, facets, onChange, onClear
                      aria-expanded={showAllIndustries}
                      className="mt-2.5 text-[13px] font-bold text-emerald-700 hover:text-emerald-800 cursor-pointer"
                   >
-                     {showAllIndustries ? "Thu gọn" : `Xem thêm ${hiddenIndustryCount} lĩnh vực`}
+                     {showAllIndustries ? t("collapse") : t("more", { count: hiddenIndustryCount })}
                   </button>
                )}
             </FilterGroup>

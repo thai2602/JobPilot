@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Eye, EyeOff, ArrowRight } from "lucide-react";
 import { type FormEvent, useState, useEffect } from "react";
 import { clearAuthUser, readAuthUser, setAuthSession, type AuthUser } from "../../utils/auth";
@@ -16,6 +17,7 @@ import AuthShell, {
    authSecondaryButtonClass,
    authToggleClass,
 } from "./AuthShell";
+import { useGooglePromptReason } from "./useGooglePromptReason";
 import { GOOGLE_CLIENT_ID } from "../../config/env";
 
 interface GoogleCredentialResponse {
@@ -45,21 +47,6 @@ declare global {
          };
       };
    }
-}
-
-function mapGooglePromptReason(reason: string): string {
-   const mapping: Record<string, string> = {
-      invalid_client: "Google Client ID không hợp lệ",
-      missing_client_id: "Thiếu Google Client ID",
-      unregistered_origin: "Domain hiện tại chưa được khai báo trong Google Console",
-      secure_http_required: "Google Sign-In yêu cầu HTTPS (localhost là ngoại lệ)",
-      browser_not_supported: "Trình duyệt hiện tại không hỗ trợ Google Sign-In",
-      opt_out_or_no_session: "Trình duyệt không có phiên đăng nhập Google hợp lệ",
-      suppressed_by_user: "Google prompt đã bị người dùng tắt trước đó",
-      unknown_reason: "Google prompt không thể hiển thị",
-   };
-
-   return mapping[reason] ?? `Google prompt bị bỏ qua (${reason})`;
 }
 
 function buildNameFromEmail(email: string) {
@@ -112,6 +99,11 @@ function getSafeNextPath() {
 }
 
 export default function LoginPage() {
+   const t = useTranslations("auth");
+   const tPage = useTranslations("auth.login");
+   const tGoogle = useTranslations("auth.google");
+   const googleReason = useGooglePromptReason();
+   const tNav = useTranslations("nav");
    const router = useRouter();
    const [showPassword, setShowPassword] = useState(false);
    const [email, setEmail] = useState("");
@@ -134,7 +126,7 @@ export default function LoginPage() {
 
       const trimmedEmail = email.trim().toLowerCase();
       if (!trimmedEmail || !password) {
-         setErrorMessage("Vui lòng nhập email và mật khẩu để đăng nhập.");
+         setErrorMessage(tPage("missingFields"));
          return;
       }
 
@@ -161,7 +153,7 @@ export default function LoginPage() {
          if (error instanceof Error && error.message.trim()) {
             setErrorMessage(error.message);
          } else {
-            setErrorMessage("Đăng nhập thất bại. Vui lòng kiểm tra lại email hoặc mật khẩu.");
+            setErrorMessage(tPage("failed"));
          }
       } finally {
          setIsSubmitting(false);
@@ -172,12 +164,12 @@ export default function LoginPage() {
       setErrorMessage("");
 
       if (!GOOGLE_CLIENT_ID) {
-         setErrorMessage("Thiếu cấu hình NEXT_PUBLIC_GOOGLE_CLIENT_ID ở frontend.");
+         setErrorMessage(tGoogle("missingClientId"));
          return;
       }
 
       if (!window.google?.accounts?.id) {
-         setErrorMessage("Google SDK chưa sẵn sàng. Vui lòng tải lại trang.");
+         setErrorMessage(tGoogle("sdkNotReady"));
          return;
       }
 
@@ -186,7 +178,7 @@ export default function LoginPage() {
       const timeoutId = window.setTimeout(() => {
          if (!callbackTriggered) {
             setIsGoogleSubmitting(false);
-            setErrorMessage("Google chưa phản hồi. Hãy kiểm tra popup/FedCM, cấu hình Google Client ID và Authorized JavaScript origins.");
+            setErrorMessage(tGoogle("noResponse"));
          }
       }, 15000);
 
@@ -198,14 +190,14 @@ export default function LoginPage() {
 
                try {
                   if (!response.credential) {
-                     throw new Error("Không lấy được Google ID token.");
+                     throw new Error(tGoogle("noIdToken"));
                   }
 
                   const loginRes = await loginWithGoogle({ idToken: response.credential });
 
                   const googleProfile = decodeGoogleProfile(response.credential);
                   if (!googleProfile) {
-                     throw new Error("Không lấy được email từ tài khoản Google.");
+                     throw new Error(tGoogle("noEmail"));
                   }
 
                   const now = new Date().toISOString();
@@ -223,7 +215,7 @@ export default function LoginPage() {
                   if (error instanceof Error && error.message.trim()) {
                      setErrorMessage(error.message);
                   } else {
-                     setErrorMessage("Đăng nhập Google thất bại.");
+                     setErrorMessage(tPage("googleFailed"));
                   }
                } finally {
                   setIsGoogleSubmitting(false);
@@ -240,7 +232,7 @@ export default function LoginPage() {
             window.clearTimeout(timeoutId);
             setIsGoogleSubmitting(false);
             const reason = notification.getNotDisplayedReason?.() ?? "unknown_reason";
-            setErrorMessage(`Google Sign-In chưa thể hiển thị: ${mapGooglePromptReason(reason)}.`);
+            setErrorMessage(tGoogle("notDisplayed", { reason: googleReason(reason) }));
             return;
          }
 
@@ -248,7 +240,7 @@ export default function LoginPage() {
             window.clearTimeout(timeoutId);
             setIsGoogleSubmitting(false);
             const reason = notification.getSkippedReason?.() ?? "unknown_reason";
-            setErrorMessage(`Google Sign-In bị bỏ qua: ${mapGooglePromptReason(reason)}.`);
+            setErrorMessage(tGoogle("skipped", { reason: googleReason(reason) }));
             return;
          }
 
@@ -257,7 +249,7 @@ export default function LoginPage() {
             if (dismissedReason !== "credential_returned") {
                window.clearTimeout(timeoutId);
                setIsGoogleSubmitting(false);
-               setErrorMessage(`Google Sign-In đã đóng: ${mapGooglePromptReason(dismissedReason)}.`);
+               setErrorMessage(tGoogle("dismissed", { reason: googleReason(dismissedReason) }));
             }
          }
       });
@@ -269,22 +261,18 @@ export default function LoginPage() {
       <>
          <div>
             <h2 className="mb-4 text-[28px] font-extrabold leading-tight tracking-tight text-slate-900">
-               Chào mừng trở lại! 👋
+               {tPage("welcome")}
             </h2>
             <p className="text-sm leading-relaxed text-slate-700">
-               Đăng nhập để tiếp tục hành trình nghề nghiệp của bạn cùng JobPilot.
+               {tPage("welcomeText")}
             </p>
          </div>
 
          <div className="rounded-2xl border border-slate-400/20 bg-white/90 p-5 backdrop-blur">
-            <p className="mb-2.5 text-[13px] font-bold text-slate-900">Sau khi đăng nhập, bạn có thể:</p>
+            <p className="mb-2.5 text-[13px] font-bold text-slate-900">{tPage("benefitsTitle")}</p>
             {/* Tính năng thật của tài khoản, thay cho lời chứng thực giả trước đây */}
             <ul className="grid gap-2 text-[13px] leading-normal text-slate-700">
-               {[
-                  "Tạo và chỉnh sửa CV theo mẫu, nhờ AI chấm điểm",
-                  "Lưu việc làm để xem lại và so sánh",
-                  "Nhận gợi ý việc làm phù hợp với CV",
-               ].map((item) => (
+               {[tPage("benefitCv"), tPage("benefitSave"), tPage("benefitSuggest")].map((item) => (
                   <li key={item} className="flex items-start gap-2">
                      <span aria-hidden="true" className="font-extrabold text-emerald-700">✓</span>
                      {item}
@@ -298,7 +286,7 @@ export default function LoginPage() {
    if (isCheckingSession) {
       return (
          <AuthShell aside={aside}>
-            <div role="status" className="h-80 animate-pulse rounded-3xl bg-slate-100" aria-label="Đang kiểm tra phiên đăng nhập" />
+            <div role="status" className="h-80 animate-pulse rounded-3xl bg-slate-100" aria-label={t("checkingSession")} />
          </AuthShell>
       );
    }
@@ -307,8 +295,8 @@ export default function LoginPage() {
       <AuthShell aside={aside}>
          {currentUser ? (
             <div className="text-center">
-               <h1 className="mb-2 text-[26px] font-bold tracking-tight text-slate-900">Bạn đã đăng nhập</h1>
-               <p className="mb-6 text-sm text-slate-500">Profile người dùng đang hoạt động trên JobPilot.</p>
+               <h1 className="mb-2 text-[26px] font-bold tracking-tight text-slate-900">{tPage("alreadyTitle")}</h1>
+               <p className="mb-6 text-sm text-slate-500">{tPage("alreadyText")}</p>
 
                <div className="mb-5 flex items-center gap-3.5 rounded-2xl border border-emerald-100 bg-emerald-50 p-5 text-left">
                   <div className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-emerald-700 font-extrabold text-white">
@@ -322,7 +310,7 @@ export default function LoginPage() {
 
                <div className="flex flex-col gap-3">
                   <button type="button" className={authPrimaryButtonClass} onClick={() => router.push("/")}>
-                     Về trang chủ
+                     {tPage("goHome")}
                   </button>
                   <button
                      type="button"
@@ -332,17 +320,17 @@ export default function LoginPage() {
                         setCurrentUser(null);
                      }}
                   >
-                     Đăng xuất
+                     {tNav("logout")}
                   </button>
                </div>
             </div>
          ) : (
             <>
-               <h1 className="mb-8 text-center text-[26px] font-bold tracking-tight text-slate-900">Đăng nhập</h1>
+               <h1 className="mb-8 text-center text-[26px] font-bold tracking-tight text-slate-900">{tPage("title")}</h1>
 
                <form onSubmit={handleSubmit} className="flex flex-col gap-5">
                   <div>
-                     <label htmlFor="login-email" className={authLabelClass}>Email</label>
+                     <label htmlFor="login-email" className={authLabelClass}>{t("email")}</label>
                      <input
                         id="login-email"
                         name="email"
@@ -351,7 +339,7 @@ export default function LoginPage() {
                         required
                         aria-invalid={Boolean(errorMessage)}
                         aria-describedby={errorMessage ? "login-error" : undefined}
-                        placeholder="ban@example.com"
+                        placeholder={t("emailPlaceholder")}
                         value={email}
                         onChange={(event) => setEmail(event.target.value)}
                         className={authInputClass}
@@ -359,7 +347,7 @@ export default function LoginPage() {
                   </div>
 
                   <div>
-                     <label htmlFor="login-password" className={authLabelClass}>Mật khẩu</label>
+                     <label htmlFor="login-password" className={authLabelClass}>{t("password")}</label>
                      <div className="relative">
                         <input
                            id="login-password"
@@ -377,7 +365,7 @@ export default function LoginPage() {
                         <button
                            type="button"
                            onClick={() => setShowPassword(!showPassword)}
-                           aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                           aria-label={showPassword ? t("hidePassword") : t("showPassword")}
                            aria-pressed={showPassword}
                            className={authToggleClass}
                         >
@@ -387,10 +375,10 @@ export default function LoginPage() {
                      <div className="mt-3 flex justify-end">
                         <button
                            type="button"
-                           onClick={() => setErrorMessage("Tính năng đặt lại mật khẩu chưa được hỗ trợ. Vui lòng liên hệ quản trị viên hệ thống.")}
+                           onClick={() => setErrorMessage(tPage("forgotUnsupported"))}
                            className="text-xs font-semibold text-emerald-700 underline underline-offset-2 hover:text-emerald-800"
                         >
-                           Quên mật khẩu?
+                           {tPage("forgot")}
                         </button>
                      </div>
                   </div>
@@ -400,7 +388,7 @@ export default function LoginPage() {
                   )}
 
                   <button type="submit" disabled={isSubmitting || isGoogleSubmitting} className={authPrimaryButtonClass}>
-                     {isSubmitting ? "Đang đăng nhập..." : "Đăng nhập"} <ArrowRight className="h-4 w-4" />
+                     {isSubmitting ? tPage("submitting") : tPage("title")} <ArrowRight className="h-4 w-4" />
                   </button>
 
                   <AuthDivider />
@@ -412,13 +400,13 @@ export default function LoginPage() {
                      className={authSecondaryButtonClass}
                   >
                      <GoogleIcon />
-                     {isGoogleSubmitting ? "Đang mở Google..." : "Tiếp tục với Google"}
+                     {isGoogleSubmitting ? t("openingGoogle") : tPage("google")}
                   </button>
                </form>
 
                <p className="mt-8 text-center text-[13px] text-slate-500">
-                  Chưa có tài khoản?{" "}
-                  <Link href="/dang-ky" className={authLinkClass}>Đăng ký miễn phí</Link>
+                  {tPage("noAccount")}{" "}
+                  <Link href="/dang-ky" className={authLinkClass}>{tPage("signUpFree")}</Link>
                </p>
             </>
          )}

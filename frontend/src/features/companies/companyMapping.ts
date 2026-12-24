@@ -1,3 +1,5 @@
+import type { useTranslations } from "next-intl";
+import type { JobText } from "../../i18n/useJobText";
 import type { ApiCompany } from "../../services/companiesApi";
 import { cleanApiText, splitApiText } from "../../utils/content";
 import { fallbackCompanyImage, fallbackCompanyLogo } from "./companyAssets";
@@ -81,7 +83,9 @@ export const fieldLabels: Record<string, string> = {
    Agriculture: "Nông nghiệp",
 };
 
-export const mapApiCompany = (apiCompany: ApiCompany): CompanyItem => {
+export type CompanyDataText = ReturnType<typeof useTranslations<"companyData">>;
+
+export const mapApiCompany = (apiCompany: ApiCompany, t: CompanyDataText, text: JobText): CompanyItem => {
    const openPositions = (apiCompany.positions ?? []).filter(isOpenPosition);
    const jobLocation = openPositions
       .map((position) => position.locationCity)
@@ -89,7 +93,7 @@ export const mapApiCompany = (apiCompany: ApiCompany): CompanyItem => {
    const location = cleanApiText(apiCompany.headquarters) || jobLocation || "";
    const industry = cleanApiText(apiCompany.industry)
       || cleanApiText(openPositions.find((position) => position.industry)?.industry)
-      || "Chưa được cung cấp";
+      || t("notProvided");
 
    const companyBenefits = splitApiText(apiCompany.benefits, 4);
    const positionBenefits = Array.from(new Set(openPositions.flatMap((position) => splitApiText(position.benefits, 2))));
@@ -97,18 +101,18 @@ export const mapApiCompany = (apiCompany: ApiCompany): CompanyItem => {
       ? companyBenefits
       : positionBenefits.length
          ? positionBenefits.slice(0, 4)
-         : ["Doanh nghiệp chưa cung cấp thông tin phúc lợi"];
+         : [t("noBenefits")];
 
    const recruitmentSummary = openPositions.length
-      ? `${openPositions.length} vị trí đang tuyển tại ${location || "địa điểm được nêu trong tin tuyển dụng"}.`
-      : "Doanh nghiệp hiện chưa có vị trí tuyển dụng đang mở.";
+      ? t("summaryOpen", { count: openPositions.length, location: text.city(location) || t("summaryLocationFallback") })
+      : t("summaryNone");
 
    return {
       name: apiCompany.name,
       slug: apiCompany.slug || normalizeName(apiCompany.name),
       field: industry,
-      employees: apiCompany.size || "Đang cập nhật",
-      location: location || "Đang cập nhật",
+      employees: apiCompany.size ? text.companySize(apiCompany.size) : t("updating"),
+      location: text.city(location) || t("updating"),
       openJobs: openPositions.length,
       totalJobs: apiCompany.jobCount ?? apiCompany.positions?.length ?? 0,
       color: apiCompany.color || "#0f4c51",
@@ -120,8 +124,8 @@ export const mapApiCompany = (apiCompany: ApiCompany): CompanyItem => {
 };
 
 /** Nhãn số tin: ưu tiên tin còn hạn, nếu không có thì nói rõ tin đã hết hạn. */
-export const jobCountLabel = ({ openJobs, totalJobs }: Pick<CompanyItem, "openJobs" | "totalJobs">): string => {
-   if (openJobs > 0) return `${openJobs} vị trí đang tuyển`;
-   if (totalJobs > 0) return `${totalJobs} tin đã hết hạn`;
-   return "Chưa có tin tuyển dụng";
+export const jobCountLabel = ({ openJobs, totalJobs }: Pick<CompanyItem, "openJobs" | "totalJobs">, t: CompanyDataText): string => {
+   if (openJobs > 0) return t("jobCount.open", { count: openJobs });
+   if (totalJobs > 0) return t("jobCount.expired", { count: totalJobs });
+   return t("jobCount.none");
 };

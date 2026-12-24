@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Eye, EyeOff, User, Mail, Lock, CheckCircle2 } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 import AuthShell, {
@@ -15,6 +16,7 @@ import AuthShell, {
    authSecondaryButtonClass,
    authToggleClass,
 } from "./AuthShell";
+import { useGooglePromptReason } from "./useGooglePromptReason";
 import { loginWithGoogle, registerUser } from "../../services/authApi";
 import { readAuthUser, saveAccountProfile, setAuthSession } from "../../utils/auth";
 import { GOOGLE_CLIENT_ID } from "../../config/env";
@@ -33,7 +35,7 @@ interface GooglePromptMomentNotification {
 }
 
 interface PasswordStrength {
-   label: "Yếu" | "Trung bình" | "Mạnh";
+   label: "weak" | "medium" | "strong";
    bars: number;
    color: string;
 }
@@ -52,21 +54,6 @@ declare global {
          };
       };
    }
-}
-
-function mapGooglePromptReason(reason: string): string {
-   const mapping: Record<string, string> = {
-      invalid_client: "Google Client ID không hợp lệ",
-      missing_client_id: "Thiếu Google Client ID",
-      unregistered_origin: "Domain hiện tại chưa được khai báo trong Google Console",
-      secure_http_required: "Google Sign-In yêu cầu HTTPS (localhost là ngoại lệ)",
-      browser_not_supported: "Trình duyệt hiện tại không hỗ trợ Google Sign-In",
-      opt_out_or_no_session: "Trình duyệt không có phiên đăng nhập Google hợp lệ",
-      suppressed_by_user: "Google prompt đã bị người dùng tắt trước đó",
-      unknown_reason: "Google prompt không thể hiển thị",
-   };
-
-   return mapping[reason] ?? `Google prompt bị bỏ qua (${reason})`;
 }
 
 function buildNameFromEmail(email: string) {
@@ -106,7 +93,7 @@ function decodeGoogleProfile(idToken: string): { email: string; name?: string; p
 
 function getPasswordStrength(password: string): PasswordStrength {
    if (!password) {
-      return { label: "Yếu", bars: 1, color: "#ef4444" };
+      return { label: "weak", bars: 1, color: "#ef4444" };
    }
 
    const score = [
@@ -117,24 +104,24 @@ function getPasswordStrength(password: string): PasswordStrength {
    ].filter(Boolean).length;
 
    if (password.length < 8 || score <= 1) {
-      return { label: "Yếu", bars: 1, color: "#ef4444" };
+      return { label: "weak", bars: 1, color: "#ef4444" };
    }
 
    if (score <= 3) {
-      return { label: "Trung bình", bars: 2, color: "#f59e0b" };
+      return { label: "medium", bars: 2, color: "#f59e0b" };
    }
 
-   return { label: "Mạnh", bars: 4, color: "#0f4c51" };
+   return { label: "strong", bars: 4, color: "#0f4c51" };
 }
 
-const perks = [
-   "Lưu và quản lý nhiều mẫu CV",
-   "Nhận gợi ý việc làm phù hợp",
-   "Lưu việc làm để xem lại và so sánh",
-   "Hỏi trợ lý AI về thị trường và mức lương",
-];
+const perks = ["perkCv", "perkSuggest", "perkSave", "perkAssistant"] as const;
 
 export default function RegisterPage() {
+   const t = useTranslations("auth");
+   const tPage = useTranslations("auth.register");
+   const tGoogle = useTranslations("auth.google");
+   const googleReason = useGooglePromptReason();
+   const tNav = useTranslations("nav");
    const router = useRouter();
    const [showPassword, setShowPassword] = useState(false);
    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -165,27 +152,27 @@ export default function RegisterPage() {
       const normalizedName = fullName.trim().replace(/\s+/g, " ");
 
       if (normalizedName.length < 2 || normalizedName.length > 80) {
-         setErrorMessage("Họ và tên cần có từ 2 đến 80 ký tự.");
+         setErrorMessage(tPage("nameLength"));
          return;
       }
 
       if (!trimmedEmail) {
-         setErrorMessage("Vui lòng nhập email.");
+         setErrorMessage(tPage("emailRequired"));
          return;
       }
 
       if (password.length < 8) {
-         setErrorMessage("Mật khẩu phải có ít nhất 8 ký tự.");
+         setErrorMessage(tPage("passwordShort"));
          return;
       }
 
       if (password !== confirmPassword) {
-         setErrorMessage("Mật khẩu xác nhận chưa khớp.");
+         setErrorMessage(tPage("passwordMismatch"));
          return;
       }
 
       if (!acceptedTerms) {
-         setErrorMessage("Vui lòng đồng ý điều khoản để tiếp tục.");
+         setErrorMessage(tPage("termsRequired"));
          return;
       }
 
@@ -202,7 +189,7 @@ export default function RegisterPage() {
          const createdAt = new Date().toISOString();
          saveAccountProfile(trimmedEmail, { name: normalizedName, createdAt });
 
-         setSuccessMessage("Đăng ký thành công. Bạn sẽ được chuyển sang trang đăng nhập.");
+         setSuccessMessage(tPage("success"));
          setTimeout(() => {
             router.replace(`/dang-nhap?email=${encodeURIComponent(trimmedEmail)}`);
          }, 1200);
@@ -210,7 +197,7 @@ export default function RegisterPage() {
          if (error instanceof Error && error.message.trim()) {
             setErrorMessage(error.message);
          } else {
-            setErrorMessage("Đăng ký thất bại. Vui lòng thử lại.");
+            setErrorMessage(tPage("failed"));
          }
       } finally {
          setIsSubmitting(false);
@@ -222,17 +209,17 @@ export default function RegisterPage() {
       setSuccessMessage("");
 
       if (!acceptedTerms) {
-         setErrorMessage("Vui lòng đồng ý điều khoản để tiếp tục với Google.");
+         setErrorMessage(tPage("termsRequiredGoogle"));
          return;
       }
 
       if (!GOOGLE_CLIENT_ID) {
-         setErrorMessage("Thiếu cấu hình NEXT_PUBLIC_GOOGLE_CLIENT_ID ở frontend.");
+         setErrorMessage(tGoogle("missingClientId"));
          return;
       }
 
       if (!window.google?.accounts?.id) {
-         setErrorMessage("Google SDK chưa sẵn sàng. Vui lòng tải lại trang.");
+         setErrorMessage(tGoogle("sdkNotReady"));
          return;
       }
 
@@ -241,7 +228,7 @@ export default function RegisterPage() {
       const timeoutId = window.setTimeout(() => {
          if (!callbackTriggered) {
             setIsGoogleSubmitting(false);
-            setErrorMessage("Google chưa phản hồi. Hãy kiểm tra popup/FedCM, cấu hình Google Client ID và Authorized JavaScript origins.");
+            setErrorMessage(tGoogle("noResponse"));
          }
       }, 15000);
 
@@ -253,13 +240,13 @@ export default function RegisterPage() {
 
                try {
                   if (!response.credential) {
-                     throw new Error("Không lấy được Google ID token.");
+                     throw new Error(tGoogle("noIdToken"));
                   }
 
                   const loginResult = await loginWithGoogle({ idToken: response.credential });
                   const googleProfile = decodeGoogleProfile(response.credential);
                   if (!googleProfile) {
-                     throw new Error("Không lấy được email từ tài khoản Google.");
+                     throw new Error(tGoogle("noEmail"));
                   }
 
                   const now = new Date().toISOString();
@@ -277,7 +264,7 @@ export default function RegisterPage() {
                   if (error instanceof Error && error.message.trim()) {
                      setErrorMessage(error.message);
                   } else {
-                     setErrorMessage("Đăng ký bằng Google thất bại.");
+                     setErrorMessage(tPage("googleFailed"));
                   }
                } finally {
                   setIsGoogleSubmitting(false);
@@ -294,7 +281,7 @@ export default function RegisterPage() {
             window.clearTimeout(timeoutId);
             setIsGoogleSubmitting(false);
             const reason = notification.getNotDisplayedReason?.() ?? "unknown_reason";
-            setErrorMessage(`Google Sign-In chưa thể hiển thị: ${mapGooglePromptReason(reason)}.`);
+            setErrorMessage(tGoogle("notDisplayed", { reason: googleReason(reason) }));
             return;
          }
 
@@ -302,7 +289,7 @@ export default function RegisterPage() {
             window.clearTimeout(timeoutId);
             setIsGoogleSubmitting(false);
             const reason = notification.getSkippedReason?.() ?? "unknown_reason";
-            setErrorMessage(`Google Sign-In bị bỏ qua: ${mapGooglePromptReason(reason)}.`);
+            setErrorMessage(tGoogle("skipped", { reason: googleReason(reason) }));
             return;
          }
 
@@ -311,7 +298,7 @@ export default function RegisterPage() {
             if (dismissedReason !== "credential_returned") {
                window.clearTimeout(timeoutId);
                setIsGoogleSubmitting(false);
-               setErrorMessage(`Google Sign-In đã đóng: ${mapGooglePromptReason(dismissedReason)}.`);
+               setErrorMessage(tGoogle("dismissed", { reason: googleReason(dismissedReason) }));
             }
          }
       });
@@ -320,9 +307,9 @@ export default function RegisterPage() {
    const aside = (
       <>
          <div>
-            <h2 className="mb-2 text-2xl font-extrabold tracking-tight text-slate-900">Mở khóa toàn bộ tính năng</h2>
+            <h2 className="mb-2 text-2xl font-extrabold tracking-tight text-slate-900">{tPage("asideTitle")}</h2>
             <p className="mb-8 text-sm leading-relaxed text-slate-700">
-               Tạo tài khoản miễn phí và bắt đầu hành trình sự nghiệp ngay hôm nay.
+               {tPage("asideText")}
             </p>
 
             <div className="flex flex-col gap-4">
@@ -331,14 +318,14 @@ export default function RegisterPage() {
                      <div className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border border-emerald-500/20 bg-white/90">
                         <CheckCircle2 className="h-[13px] w-[13px] text-emerald-700" />
                      </div>
-                     <span className="text-sm leading-normal text-slate-900">{perk}</span>
+                     <span className="text-sm leading-normal text-slate-900">{tPage(perk)}</span>
                   </div>
                ))}
             </div>
          </div>
 
          <p className="border-t border-slate-400/20 pt-7 text-xs leading-relaxed text-slate-600">
-            Miễn phí, không cần thẻ thanh toán. Bạn có thể xoá dữ liệu trên thiết bị bất cứ lúc nào trong trang hồ sơ.
+            {tPage("asideNote")}
          </p>
       </>
    );
@@ -346,7 +333,7 @@ export default function RegisterPage() {
    if (isCheckingSession) {
       return (
          <AuthShell aside={aside}>
-            <div role="status" className="h-80 animate-pulse rounded-3xl bg-slate-100" aria-label="Đang kiểm tra phiên đăng nhập" />
+            <div role="status" className="h-80 animate-pulse rounded-3xl bg-slate-100" aria-label={t("checkingSession")} />
          </AuthShell>
       );
    }
@@ -362,11 +349,11 @@ export default function RegisterPage() {
             ))}
          </div>
 
-         <h1 className="mb-8 text-center text-[26px] font-bold tracking-tight text-slate-900">Tạo tài khoản</h1>
+         <h1 className="mb-8 text-center text-[26px] font-bold tracking-tight text-slate-900">{tPage("title")}</h1>
 
          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <div>
-               <label htmlFor="register-name" className={authLabelClass}>Họ và tên</label>
+               <label htmlFor="register-name" className={authLabelClass}>{tPage("fullName")}</label>
                <div className="relative">
                   <User className={authIconClass} />
                   <input
@@ -376,7 +363,7 @@ export default function RegisterPage() {
                      autoComplete="name"
                      required
                      maxLength={80}
-                     placeholder="Nguyễn Văn A"
+                     placeholder={tPage("fullNamePlaceholder")}
                      value={fullName}
                      onChange={(event) => setFullName(event.target.value)}
                      className={`${authInputClass} pl-11`}
@@ -385,7 +372,7 @@ export default function RegisterPage() {
             </div>
 
             <div>
-               <label htmlFor="register-email" className={authLabelClass}>Email</label>
+               <label htmlFor="register-email" className={authLabelClass}>{t("email")}</label>
                <div className="relative">
                   <Mail className={authIconClass} />
                   <input
@@ -394,7 +381,7 @@ export default function RegisterPage() {
                      type="email"
                      autoComplete="email"
                      required
-                     placeholder="ban@example.com"
+                     placeholder={t("emailPlaceholder")}
                      value={email}
                      onChange={(event) => setEmail(event.target.value)}
                      className={`${authInputClass} pl-11`}
@@ -403,7 +390,7 @@ export default function RegisterPage() {
             </div>
 
             <div>
-               <label htmlFor="register-password" className={authLabelClass}>Mật khẩu</label>
+               <label htmlFor="register-password" className={authLabelClass}>{t("password")}</label>
                <div className="relative">
                   <Lock className={authIconClass} />
                   <input
@@ -414,7 +401,7 @@ export default function RegisterPage() {
                      required
                      minLength={8}
                      aria-describedby="password-strength"
-                     placeholder="Tối thiểu 8 ký tự"
+                     placeholder={tPage("passwordPlaceholder")}
                      value={password}
                      onChange={(event) => setPassword(event.target.value)}
                      className={`${authInputClass} pl-11 pr-12`}
@@ -422,7 +409,7 @@ export default function RegisterPage() {
                   <button
                      type="button"
                      onClick={() => setShowPassword(!showPassword)}
-                     aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                     aria-label={showPassword ? t("hidePassword") : t("showPassword")}
                      aria-pressed={showPassword}
                      className={authToggleClass}
                   >
@@ -439,12 +426,12 @@ export default function RegisterPage() {
                   ))}
                </div>
                <p id="password-strength" aria-live="polite" className="mt-1 px-4 text-[11px] text-slate-500">
-                  Độ mạnh: <span className="font-bold" style={{ color: passwordStrength.color }}>{passwordStrength.label}</span>
+                  {tPage("strength")} <span className="font-bold" style={{ color: passwordStrength.color }}>{tPage(passwordStrength.label)}</span>
                </p>
             </div>
 
             <div>
-               <label htmlFor="register-confirm-password" className={authLabelClass}>Xác nhận mật khẩu</label>
+               <label htmlFor="register-confirm-password" className={authLabelClass}>{tPage("confirmPassword")}</label>
                <div className="relative">
                   <Lock className={authIconClass} />
                   <input
@@ -453,7 +440,7 @@ export default function RegisterPage() {
                      type={showConfirmPassword ? "text" : "password"}
                      autoComplete="new-password"
                      required
-                     placeholder="Nhập lại mật khẩu"
+                     placeholder={tPage("confirmPlaceholder")}
                      value={confirmPassword}
                      onChange={(event) => setConfirmPassword(event.target.value)}
                      className={`${authInputClass} pl-11 pr-12`}
@@ -461,7 +448,7 @@ export default function RegisterPage() {
                   <button
                      type="button"
                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                     aria-label={showConfirmPassword ? "Ẩn mật khẩu xác nhận" : "Hiện mật khẩu xác nhận"}
+                     aria-label={showConfirmPassword ? tPage("hideConfirm") : tPage("showConfirm")}
                      aria-pressed={showConfirmPassword}
                      className={authToggleClass}
                   >
@@ -482,21 +469,21 @@ export default function RegisterPage() {
                   className="mt-0.5 accent-emerald-500"
                />
                <span id="register-terms-description" className="text-xs leading-relaxed text-slate-500">
-                  <label htmlFor="register-terms" className="cursor-pointer">Tôi đồng ý với</label>{" "}
+                  <label htmlFor="register-terms" className="cursor-pointer">{tPage("agree")}</label>{" "}
                   <button
                      type="button"
-                     onClick={() => setErrorMessage("Tài liệu Điều khoản dịch vụ chưa được cung cấp trong dự án và cần hoàn thiện trước khi phát hành production.")}
+                     onClick={() => setErrorMessage(tPage("termsMissing"))}
                      className="font-semibold text-emerald-700 underline underline-offset-2"
                   >
-                     Điều khoản dịch vụ
+                     {tPage("terms")}
                   </button>
-                  {" "}và{" "}
+                  {" "}{tPage("and")}{" "}
                   <button
                      type="button"
-                     onClick={() => setErrorMessage("Tài liệu Chính sách bảo mật chưa được cung cấp trong dự án và cần hoàn thiện trước khi phát hành production.")}
+                     onClick={() => setErrorMessage(tPage("privacyMissing"))}
                      className="font-semibold text-emerald-700 underline underline-offset-2"
                   >
-                     Chính sách bảo mật
+                     {tPage("privacy")}
                   </button>
                </span>
             </div>
@@ -510,7 +497,7 @@ export default function RegisterPage() {
             )}
 
             <button type="submit" disabled={isSubmitting || isGoogleSubmitting} className={authPrimaryButtonClass}>
-               {isSubmitting ? "Đang tạo tài khoản..." : "Tạo tài khoản ngay"}
+               {isSubmitting ? tPage("submitting") : tPage("submit")}
             </button>
 
             <AuthDivider />
@@ -522,13 +509,13 @@ export default function RegisterPage() {
                className={authSecondaryButtonClass}
             >
                <GoogleIcon />
-               {isGoogleSubmitting ? "Đang mở Google..." : "Đăng ký bằng Google"}
+               {isGoogleSubmitting ? t("openingGoogle") : tPage("google")}
             </button>
          </form>
 
          <p className="mt-8 text-center text-[13px] text-slate-500">
-            Đã có tài khoản?{" "}
-            <Link href="/dang-nhap" className={authLinkClass}>Đăng nhập</Link>
+            {tPage("hasAccount")}{" "}
+            <Link href="/dang-nhap" className={authLinkClass}>{tNav("login")}</Link>
          </p>
       </AuthShell>
    );

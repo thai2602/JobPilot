@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { RefreshCw, Sparkles, Square } from "lucide-react";
@@ -32,17 +33,18 @@ type Props = {
 };
 
 export default function AiReviewPanel({ feedback, isLoading, isStreaming, progress, onScore, onRescore, onStop }: Props) {
+  const t = useTranslations("cvEditor.ai");
   const busy = isLoading || isStreaming;
 
   if (!busy && !feedback) {
     return (
       <div className="flex flex-col items-center gap-4 px-6 py-24 text-center">
         <p className="max-w-xs text-[14px] leading-relaxed text-slate-600">
-          AI đọc CV của bạn, chỉ ra điểm mạnh, điểm yếu và cách sửa. CV được lưu trước khi chấm.
+          {t("intro")}
         </p>
         <button type="button" onClick={onScore} className={actionBtn}>
           <Sparkles className="h-4 w-4" aria-hidden="true" />
-          AI chấm điểm
+          {t("score")}
         </button>
       </div>
     );
@@ -54,22 +56,22 @@ export default function AiReviewPanel({ feedback, isLoading, isStreaming, progre
         {busy ? (
           <button type="button" onClick={onStop} className={actionBtn}>
             <Square className="h-3.5 w-3.5" aria-hidden="true" />
-            Dừng
+            {t("stop")}
           </button>
         ) : (
           <button type="button" onClick={onRescore} className={actionBtn}>
             <RefreshCw className="h-4 w-4" aria-hidden="true" />
-            Chấm lại
+            {t("rescore")}
           </button>
         )}
       </div>
       {progress.progress > 0 && (
         <div className="mb-5">
-          <TaskProgress value={progress.progress} label={progress.progress === 100 ? "Đã chấm xong" : "AI đang phân tích"} />
+          <TaskProgress value={progress.progress} label={progress.progress === 100 ? t("done") : t("analyzing")} />
         </div>
       )}
       {isLoading ? (
-        <p className="py-10 text-center text-[14px] text-slate-500">AI đang đọc CV của bạn...</p>
+        <p className="py-10 text-center text-[14px] text-slate-500">{t("reading")}</p>
       ) : (
         <div className="ai-markdown-body">
           <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>

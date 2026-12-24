@@ -1,0 +1,1167 @@
+{
+  "meta": {
+    "title": "JobPilot - Tư vấn & Kết nối việc làm",
+    "description": "Nền tảng tư vấn và kết nối việc làm, hỗ trợ ứng viên định hướng nghề nghiệp và tối ưu CV.",
+    "loginTitle": "Đăng nhập | JobPilot",
+    "loginDescription": "Đăng nhập JobPilot để quản lý CV, việc làm đã lưu và hỏi trợ lý AI.",
+    "registerTitle": "Đăng ký | JobPilot",
+    "registerDescription": "Tạo tài khoản JobPilot để quản lý hành trình tìm việc của bạn.",
+    "jobsTitle": "Tìm việc làm | JobPilot",
+    "jobsDescription": "Tìm kiếm việc làm theo từ khóa, địa điểm, cấp bậc và hình thức làm việc.",
+    "savedTitle": "Việc làm đã lưu | JobPilot",
+    "savedDescription": "Quản lý và xem lại những cơ hội việc làm bạn đã lưu trên JobPilot.",
+    "companiesTitle": "Danh bạ công ty | JobPilot",
+    "companiesDescription": "Khám phá các công ty đang tuyển dụng và vị trí mở trên JobPilot.",
+    "toolsTitle": "Công cụ tiện ích | JobPilot",
+    "toolsDescription": "Tính lương Gross – Net, so sánh mức lương theo ngành và cấp bậc.",
+    "cvTemplatesTitle": "Mẫu CV miễn phí | JobPilot",
+    "cvTemplatesDescription": "Chọn mẫu CV chuyên nghiệp và tạo CV trực tuyến miễn phí.",
+    "myCvsTitle": "CV của tôi | JobPilot",
+    "myCvsDescription": "Quản lý, chỉnh sửa và tải xuống các CV bạn đã tạo.",
+    "editorTitle": "Chỉnh sửa CV | JobPilot",
+    "editorDescription": "Tạo, chỉnh sửa, xem trước và tối ưu CV trong không gian CV Studio của JobPilot.",
+    "updateCvTitle": "Cập nhật CV | JobPilot",
+    "updateCvDescription": "Cập nhật nội dung và giao diện CV đã lưu trên JobPilot.",
+    "profileTitle": "Trung tâm tài khoản | JobPilot",
+    "profileDescription": "Quản lý hồ sơ cá nhân, phiên đăng nhập và dữ liệu tài khoản JobPilot.",
+    "chatbotTitle": "Trợ lý AI | JobPilot",
+    "chatbotDescription": "Hỏi đáp với trợ lý AI về việc làm, CV và định hướng nghề nghiệp.",
+    "handbookTitle": "Cẩm nang tìm việc | JobPilot",
+    "handbookDescription": "Hướng dẫn viết CV, chuẩn bị phỏng vấn, hiểu lương gross/net và chọn nơi làm việc phù hợp.",
+    "articleTitle": "{title} | Cẩm nang JobPilot",
+    "articleNotFoundTitle": "Không tìm thấy bài viết | JobPilot"
+  },
+  "nav": {
+    "findJobs": "Tìm việc",
+    "companies": "Công ty",
+    "cvTemplates": "CV mẫu",
+    "utilities": "Tiện ích",
+    "handbook": "Cẩm nang",
+    "accountCenter": "Trung tâm tài khoản",
+    "myCvs": "CV của tôi",
+    "savedJobs": "Việc làm đã lưu",
+    "editCv": "Chỉnh sửa CV",
+    "login": "Đăng nhập",
+    "register": "Đăng ký",
+    "logout": "Đăng xuất",
+    "openAccountMenu": "Mở menu tài khoản",
+    "openMenu": "Mở menu điều hướng",
+    "closeMenu": "Đóng menu điều hướng"
+  },
+  "footer": {
+    "tagline": "Nền tảng tư vấn và kết nối việc làm, hỗ trợ ứng viên định hướng nghề nghiệp và tối ưu CV.",
+    "tools": "Công cụ",
+    "salaryTools": "Tiện ích lương",
+    "account": "Tài khoản",
+    "support": "Hỗ trợ",
+    "careerAdvice": "Tư vấn nghề nghiệp",
+    "cvGuide": "Hướng dẫn viết CV",
+    "interviewTips": "Kinh nghiệm phỏng vấn"
+  },
+  "auth": {
+    "or": "hoặc",
+    "homeLink": "JobPilot - về trang chủ",
+    "checkingSession": "Đang kiểm tra phiên đăng nhập",
+    "email": "Email",
+    "emailPlaceholder": "ban@example.com",
+    "password": "Mật khẩu",
+    "showPassword": "Hiện mật khẩu",
+    "hidePassword": "Ẩn mật khẩu",
+    "openingGoogle": "Đang mở Google...",
+    "login": {
+      "welcome": "Chào mừng trở lại! 👋",
+      "welcomeText": "Đăng nhập để tiếp tục hành trình nghề nghiệp của bạn cùng JobPilot.",
+      "benefitsTitle": "Sau khi đăng nhập, bạn có thể:",
+      "benefitCv": "Tạo và chỉnh sửa CV theo mẫu, nhờ AI chấm điểm",
+      "benefitSave": "Lưu việc làm để xem lại và so sánh",
+      "benefitSuggest": "Nhận gợi ý việc làm phù hợp với CV",
+      "alreadyTitle": "Bạn đã đăng nhập",
+      "alreadyText": "Profile người dùng đang hoạt động trên JobPilot.",
+      "goHome": "Về trang chủ",
+      "title": "Đăng nhập",
+      "submitting": "Đang đăng nhập...",
+      "forgot": "Quên mật khẩu?",
+      "forgotUnsupported": "Tính năng đặt lại mật khẩu chưa được hỗ trợ. Vui lòng liên hệ quản trị viên hệ thống.",
+      "google": "Tiếp tục với Google",
+      "noAccount": "Chưa có tài khoản?",
+      "signUpFree": "Đăng ký miễn phí",
+      "missingFields": "Vui lòng nhập email và mật khẩu để đăng nhập.",
+      "failed": "Đăng nhập thất bại. Vui lòng kiểm tra lại email hoặc mật khẩu.",
+      "googleFailed": "Đăng nhập Google thất bại."
+    },
+    "register": {
+      "asideTitle": "Mở khóa toàn bộ tính năng",
+      "asideText": "Tạo tài khoản miễn phí và bắt đầu hành trình sự nghiệp ngay hôm nay.",
+      "perkCv": "Lưu và quản lý nhiều mẫu CV",
+      "perkSuggest": "Nhận gợi ý việc làm phù hợp",
+      "perkSave": "Lưu việc làm để xem lại và so sánh",
+      "perkAssistant": "Hỏi trợ lý AI về thị trường và mức lương",
+      "asideNote": "Miễn phí, không cần thẻ thanh toán. Bạn có thể xoá dữ liệu trên thiết bị bất cứ lúc nào trong trang hồ sơ.",
+      "title": "Tạo tài khoản",
+      "fullName": "Họ và tên",
+      "fullNamePlaceholder": "Nguyễn Văn A",
+      "passwordPlaceholder": "Tối thiểu 8 ký tự",
+      "strength": "Độ mạnh:",
+      "weak": "Yếu",
+      "medium": "Trung bình",
+      "strong": "Mạnh",
+      "confirmPassword": "Xác nhận mật khẩu",
+      "confirmPlaceholder": "Nhập lại mật khẩu",
+      "showConfirm": "Hiện mật khẩu xác nhận",
+      "hideConfirm": "Ẩn mật khẩu xác nhận",
+      "agree": "Tôi đồng ý với",
+      "terms": "Điều khoản dịch vụ",
+      "and": "và",
+      "privacy": "Chính sách bảo mật",
+      "termsMissing": "Tài liệu Điều khoản dịch vụ chưa được cung cấp trong dự án và cần hoàn thiện trước khi phát hành production.",
+      "privacyMissing": "Tài liệu Chính sách bảo mật chưa được cung cấp trong dự án và cần hoàn thiện trước khi phát hành production.",
+      "submit": "Tạo tài khoản ngay",
+      "submitting": "Đang tạo tài khoản...",
+      "google": "Đăng ký bằng Google",
+      "hasAccount": "Đã có tài khoản?",
+      "nameLength": "Họ và tên cần có từ 2 đến 80 ký tự.",
+      "emailRequired": "Vui lòng nhập email.",
+      "passwordShort": "Mật khẩu phải có ít nhất 8 ký tự.",
+      "passwordMismatch": "Mật khẩu xác nhận chưa khớp.",
+      "termsRequired": "Vui lòng đồng ý điều khoản để tiếp tục.",
+      "termsRequiredGoogle": "Vui lòng đồng ý điều khoản để tiếp tục với Google.",
+      "success": "Đăng ký thành công. Bạn sẽ được chuyển sang trang đăng nhập.",
+      "failed": "Đăng ký thất bại. Vui lòng thử lại.",
+      "googleFailed": "Đăng ký bằng Google thất bại."
+    },
+    "google": {
+      "missingClientId": "Thiếu cấu hình NEXT_PUBLIC_GOOGLE_CLIENT_ID ở frontend.",
+      "sdkNotReady": "Google SDK chưa sẵn sàng. Vui lòng tải lại trang.",
+      "noResponse": "Google chưa phản hồi. Hãy kiểm tra popup/FedCM, cấu hình Google Client ID và Authorized JavaScript origins.",
+      "noIdToken": "Không lấy được Google ID token.",
+      "noEmail": "Không lấy được email từ tài khoản Google.",
+      "notDisplayed": "Google Sign-In chưa thể hiển thị: {reason}.",
+      "skipped": "Google Sign-In bị bỏ qua: {reason}.",
+      "dismissed": "Google Sign-In đã đóng: {reason}.",
+      "reasonOther": "Google prompt bị bỏ qua ({reason})",
+      "reasons": {
+        "invalid_client": "Google Client ID không hợp lệ",
+        "missing_client_id": "Thiếu Google Client ID",
+        "unregistered_origin": "Domain hiện tại chưa được khai báo trong Google Console",
+        "secure_http_required": "Google Sign-In yêu cầu HTTPS (localhost là ngoại lệ)",
+        "browser_not_supported": "Trình duyệt hiện tại không hỗ trợ Google Sign-In",
+        "opt_out_or_no_session": "Trình duyệt không có phiên đăng nhập Google hợp lệ",
+        "suppressed_by_user": "Google prompt đã bị người dùng tắt trước đó",
+        "unknown_reason": "Google prompt không thể hiển thị"
+      }
+    }
+  },
+  "jobData": {
+    "salary": {
+      "single": "{value} triệu",
+      "range": "{min}–{max} triệu",
+      "from": "Từ {value} triệu",
+      "upTo": "Đến {value} triệu",
+      "negotiable": "Thỏa thuận"
+    },
+    "vnd": "{value} đ",
+    "millions": "{value} triệu",
+    "shortMillions": "{value} tr",
+    "jobType": {
+      "FULL_TIME": "Toàn thời gian",
+      "PART_TIME": "Bán thời gian",
+      "INTERNSHIP": "Thực tập",
+      "CONTRACT": "Hợp đồng",
+      "HYBRID": "Hybrid",
+      "REMOTE": "Remote",
+      "unknown": "Đang cập nhật"
+    },
+    "jobLevel": {
+      "NHAN_VIEN": "Nhân viên",
+      "THUC_TAP_SINH": "Thực tập sinh",
+      "TRUONG_NHOM": "Trưởng nhóm",
+      "QUAN_LY_GIAM_SAT": "Quản lý/Giám sát",
+      "TRUONG_PHO_PHONG": "Trưởng/Phó phòng",
+      "GIAM_DOC": "Giám đốc",
+      "PHO_GIAM_DOC": "Phó giám đốc",
+      "TRUONG_CHI_NHANH": "Trưởng chi nhánh"
+    },
+    "city": {
+      "hanoi": "Hà Nội",
+      "hcm": "Hồ Chí Minh",
+      "danang": "Đà Nẵng",
+      "nationwide": "Toàn Quốc",
+      "vietnam": "Việt Nam"
+    },
+    "experience": {
+      "none": "Không yêu cầu kinh nghiệm",
+      "years": "{value} năm kinh nghiệm",
+      "yearCount": "{count} năm",
+      "yearRange": "{value} năm",
+      "monthCount": "{count} tháng",
+      "monthRange": "{value} tháng"
+    }
+  },
+  "companyData": {
+    "notProvided": "Chưa được cung cấp",
+    "updating": "Đang cập nhật",
+    "noBenefits": "Doanh nghiệp chưa cung cấp thông tin phúc lợi",
+    "summaryOpen": "{count} vị trí đang tuyển tại {location}.",
+    "summaryLocationFallback": "địa điểm được nêu trong tin tuyển dụng",
+    "summaryNone": "Doanh nghiệp hiện chưa có vị trí tuyển dụng đang mở.",
+    "jobCount": {
+      "open": "{count} vị trí đang tuyển",
+      "expired": "{count} tin đã hết hạn",
+      "none": "Chưa có tin tuyển dụng"
+    }
+  },
+  "home": {
+    "fallback": {
+      "company": "Doanh nghiệp đang cập nhật",
+      "place": "Địa điểm linh hoạt",
+      "industry": "Ngành nghề khác",
+      "otherIndustry": "Ngành khác",
+      "otherLevel": "Khác"
+    },
+    "hero": {
+      "findJobs": "Tìm việc ngay",
+      "createCv": "Tạo CV miễn phí",
+      "titleLine1": "Tìm việc đúng người,",
+      "titleLine2": "nhận lương đúng giá.",
+      "lead": "Tin tuyển dụng tổng hợp từ nhiều nguồn, kèm thống kê lương thật và công cụ tạo CV miễn phí, tất cả ở một nơi.",
+      "jobPosts": "Tin tuyển dụng",
+      "typicalSalary": "Lương phổ biến"
+    },
+    "search": {
+      "eyebrow": "Tìm việc trên JobPilot",
+      "title": "Bạn muốn làm công việc gì?",
+      "leadCount": "Tìm trong <strong>{count}</strong> tin tuyển dụng, lọc theo vị trí, công ty và địa điểm.",
+      "lead": "Tìm theo vị trí, công ty hoặc ngành nghề, lọc theo địa điểm.",
+      "keyword": "Từ khóa",
+      "placeholder": "Vị trí, công ty hoặc ngành nghề",
+      "location": "Địa điểm",
+      "anywhere": "Mọi địa điểm",
+      "submit": "Tìm việc",
+      "popular": "Ngành nhiều tin:"
+    },
+    "why": {
+      "title": "Vì sao nên bắt đầu tìm việc trên JobPilot",
+      "lead": "Từ lúc tìm tin, hiểu mức lương đến khi gửi CV, bạn có đủ dữ liệu và công cụ để quyết định nhanh và chắc chắn hơn.",
+      "statJobs": "Tin tuyển dụng đã tổng hợp",
+      "statCompanies": "Doanh nghiệp có hồ sơ đầy đủ",
+      "statSalary": "Mức lương phổ biến",
+      "sources": {
+        "title": "Tin tổng hợp, ghi rõ hạn nộp",
+        "desc": "Tin từ nhiều trang tuyển dụng được gom về một chỗ, tin còn hạn luôn xếp trước để bạn không mất công nộp nhầm."
+      },
+      "salary": {
+        "title": "Lương minh bạch, có số liệu",
+        "desc": "Xem mức lương phổ biến theo cấp bậc và ngành, tính lương net theo quy định 2026 trước khi đàm phán."
+      },
+      "ai": {
+        "title": "CV và trợ lý AI miễn phí",
+        "desc": "Tạo CV từ mẫu có sẵn hoặc nhập từ PDF cũ, nhờ trợ lý AI chấm điểm và góp ý cách viết."
+      }
+    },
+    "charts": {
+      "title": "Tình hình tuyển dụng hiện tại",
+      "growth": "Biểu đồ tăng trưởng",
+      "growthDesc": "Số lượng việc làm mới và công ty tuyển dụng mỗi tháng",
+      "jobs": "Số việc làm",
+      "companies": "Số công ty tuyển",
+      "byIndustry": "Phân bố việc làm theo ngành",
+      "averageSalary": "Mức lương trung bình",
+      "salaryMillions": "Lương (triệu)",
+      "month": "T{month}"
+    },
+    "jobs": {
+      "personalizedTitle": "Gợi ý theo CV của bạn",
+      "latestTitle": "Việc làm mới cập nhật",
+      "personalizedDesc": "Xếp theo mức độ khớp kỹ năng trong CV đang dùng.",
+      "latestDesc": "Tin còn hạn nộp được xếp trước.",
+      "viewAll": "Xem tất cả việc làm",
+      "expired": "Đã hết hạn",
+      "moreInfo": "Thông tin thêm",
+      "details": "Xem chi tiết"
+    },
+    "companies": {
+      "title": "Doanh nghiệp nổi bật",
+      "lead": "Xem giới thiệu, quy mô và các vị trí từng tuyển để chọn nơi làm việc phù hợp.",
+      "viewCount": "Xem {count} doanh nghiệp",
+      "viewDirectory": "Xem danh bạ công ty",
+      "previous": "Xem công ty trước",
+      "next": "Xem công ty tiếp theo"
+    },
+    "tools": {
+      "title": "Công cụ cho người tìm việc",
+      "lead": "Miễn phí, không cần cài đặt: tính lương Gross ⇄ Net theo quy định 2026, xem mặt bằng lương và việc làm theo mức lương mong muốn.",
+      "open": "Mở trang tiện ích",
+      "cv": {
+        "title": "Tạo CV miễn phí",
+        "desc": "Bốn mẫu CV, nhập từ PDF có sẵn và trợ lý AI chấm điểm trước khi gửi."
+      },
+      "handbook": {
+        "title": "Cẩm nang tìm việc",
+        "desc": "Hướng dẫn ngắn cho từng bước: viết CV, phỏng vấn, đàm phán lương."
+      }
+    },
+    "steps": {
+      "title": "Bắt đầu chỉ với 3 bước",
+      "cv": {
+        "title": "Tạo CV",
+        "desc": "Chọn mẫu hoặc nhập từ CV PDF có sẵn, chỉnh trong vài phút."
+      },
+      "search": {
+        "title": "Tìm việc phù hợp",
+        "desc": "Lọc theo địa điểm, cấp bậc, mức lương và xem gợi ý theo CV."
+      },
+      "ask": {
+        "title": "Hỏi trợ lý AI",
+        "desc": "Nhờ trợ lý AI nhận xét CV, so sánh mức lương và tư vấn hướng đi dựa trên dữ liệu tin tuyển dụng."
+      }
+    },
+    "signup": {
+      "title": "Lưu việc, quản lý CV ở một chỗ",
+      "desc": "Tài khoản miễn phí giúp bạn lưu tin tuyển dụng, tạo nhiều phiên bản CV và hỏi trợ lý AI về định hướng nghề nghiệp.",
+      "button": "Tạo tài khoản"
+    },
+    "placeholder": {
+      "loading": "Đang tải dữ liệu...",
+      "error": "Không tải được dữ liệu. Vui lòng tải lại trang sau.",
+      "ready": "Chưa có dữ liệu để hiển thị."
+    }
+  },
+  "careerArticles": {
+    "title": "Cẩm nang tìm việc",
+    "viewAll": "Xem tất cả bài viết",
+    "minutes": "{count} phút đọc"
+  },
+  "jobs": {
+    "mapping": {
+      "otherField": "Nhóm ngành khác",
+      "unknownExperience": "Kinh nghiệm chưa cập nhật",
+      "expiredOn": "Hết hạn {date}",
+      "justUpdated": "Vừa cập nhật"
+    },
+    "hero": {
+      "title": "Tìm việc làm phù hợp với bạn",
+      "lead": "Tìm theo vị trí, công ty hoặc kỹ năng, rồi thu hẹp bằng bộ lọc.",
+      "searchLabel": "Tìm việc làm",
+      "placeholder": "Vị trí, công ty hoặc kỹ năng...",
+      "clear": "Xoá từ khoá",
+      "submit": "Tìm kiếm"
+    },
+    "filters": {
+      "title": "Bộ lọc",
+      "clearAll": "Xóa tất cả",
+      "location": "Địa điểm làm việc",
+      "jobType": "Hình thức làm việc",
+      "level": "Cấp bậc yêu cầu"
+    },
+    "list": {
+      "loading": "Đang tải việc làm...",
+      "showing": "Đang hiển thị <num>{count}</num> vị trí",
+      "filtering": "Đang lọc",
+      "noneOpen": "Hiện chưa có tin còn hạn.",
+      "expiredNote": "Các tin dưới đây đã hết hạn, được giữ lại để bạn tham khảo mức lương và yêu cầu công việc.",
+      "loadFailed": "Không tải được danh sách việc làm",
+      "loadFailedDetail": "Không tải được danh sách việc làm.",
+      "loadMoreFailed": "Không tải thêm được việc làm.",
+      "retry": "Thử lại",
+      "emptyTitle": "Không tìm thấy công việc phù hợp",
+      "emptyHint": "Thử từ khoá khác hoặc bỏ bớt điều kiện lọc.",
+      "clearFilters": "Xóa bộ lọc",
+      "loadMore": "Xem thêm công việc",
+      "loadingMore": "Đang tải công việc...",
+      "end": "Đã tải hết danh sách"
+    },
+    "card": {
+      "hot": "Hot",
+      "expired": "Đã hết hạn",
+      "unsaveLabel": "Bỏ lưu {title}",
+      "saveLabel": "Lưu {title}",
+      "unsave": "Bỏ lưu tin",
+      "save": "Lưu tin tuyển dụng",
+      "details": "Xem chi tiết"
+    },
+    "actions": {
+      "removed": "Đã bỏ lưu công việc: {title}.",
+      "saved": "Đã lưu công việc: {title} tại {company}.",
+      "updateFailed": "Không thể cập nhật việc làm đã lưu: {message}",
+      "updateFailedServer": "Không thể cập nhật việc làm đã lưu trên máy chủ."
+    },
+    "detail": {
+      "notFound": "Không tìm thấy việc làm này.",
+      "loadFailed": "Không tải được thông tin việc làm.",
+      "removeFailed": "Không thể xóa việc làm đã lưu: {message}",
+      "removeFailedServer": "Không thể xóa việc làm đã lưu trên máy chủ.",
+      "removed": "Đã xóa khỏi danh sách việc làm đã lưu.",
+      "saveFailed": "Không thể lưu việc làm: {message}",
+      "saveFailedServer": "Không thể lưu việc làm trên máy chủ.",
+      "savedOk": "Đã lưu việc làm thành công!",
+      "retry": "Thử lại",
+      "loading": "Đang tải thông tin việc làm...",
+      "back": "Quay lại danh sách việc làm",
+      "home": "Trang chủ",
+      "findJobs": "Tìm việc",
+      "viewCompany": "Xem công ty",
+      "unsave": "Bỏ lưu",
+      "save": "Lưu việc làm",
+      "expiredNotice": "Tin đã hết hạn, chỉ để tham khảo",
+      "salary": "Mức lương",
+      "location": "Địa điểm",
+      "type": "Hình thức",
+      "deadline": "Hạn tuyển dụng",
+      "noDeadline": "Không thời hạn",
+      "expiredSuffix": " (đã hết hạn)",
+      "tabs": {
+        "description": "Mô tả công việc",
+        "requirements": "Yêu cầu ứng viên",
+        "benefits": "Quyền lợi"
+      },
+      "noDescription": "Chưa có mô tả chi tiết.",
+      "defaultRequirements": "Yêu cầu phù hợp theo mô tả vị trí công việc.",
+      "defaultBenefits": "Được hưởng đầy đủ các chế độ bảo hiểm và đãi ngộ hấp dẫn.",
+      "about": "Giới thiệu công ty",
+      "noAbout": "Doanh nghiệp chưa cung cấp phần giới thiệu.",
+      "related": "Việc làm liên quan"
+    }
+  },
+  "saved": {
+    "title": "Việc làm đã lưu",
+    "subtitle": "Các tin bạn đã đánh dấu.",
+    "count": "{count} việc đã lưu.",
+    "findMore": "Tìm thêm việc",
+    "guestNotice": "Danh sách đang được lưu trên thiết bị này. <login>Đăng nhập</login> để đồng bộ với tài khoản.",
+    "loading": "Đang tải việc làm đã lưu",
+    "syncing": "Đang đồng bộ với tài khoản của bạn…",
+    "syncFailedDetail": "Không thể đồng bộ với máy chủ: {message}",
+    "syncFailed": "Không thể đồng bộ việc làm đã lưu. Dữ liệu trên thiết bị vẫn được giữ nguyên.",
+    "showingLocal": "{error} Đang hiển thị dữ liệu gần nhất trên thiết bị.",
+    "retry": "Thử lại",
+    "loadFailed": "Chưa thể tải danh sách đã lưu",
+    "reload": "Thử tải lại",
+    "emptyTitle": "Bạn chưa lưu công việc nào",
+    "emptyHint": "Bấm biểu tượng lưu ở một tin tuyển dụng để xem lại sau.",
+    "explore": "Khám phá việc làm",
+    "savedOn": "Lưu {date}",
+    "details": "Xem chi tiết",
+    "removeLabel": "Bỏ lưu {title}",
+    "remove": "Bỏ lưu",
+    "removed": "Đã bỏ lưu “{title}”.",
+    "removeFailedDetail": "Không thể bỏ lưu: {message}",
+    "removeFailed": "Không thể bỏ lưu công việc. Vui lòng thử lại.",
+    "unknownCompany": "Công ty chưa cập nhật",
+    "remoteType": "Làm việc từ xa",
+    "hybridType": "Làm việc linh hoạt"
+  },
+  "tray": {
+    "open": "Thông tin cá nhân & Đã lưu",
+    "title": "Việc làm đã lưu",
+    "subtitle": "Các tin bạn lưu lại để tham khảo",
+    "count": "Công việc đã lưu ({count})",
+    "empty": "Chưa có công việc nào được lưu.",
+    "untitled": "Công việc đã lưu",
+    "noCompany": "Chưa có công ty",
+    "noTime": "Chưa xác định thời gian",
+    "remove": "Xóa mục đã lưu",
+    "invalidId": "ID công việc đã lưu không hợp lệ.",
+    "removeFailed": "Không thể xóa công việc đã lưu."
+  },
+  "companies": {
+    "sort": {
+      "featured": "Nổi bật",
+      "recent": "Mới cập nhật",
+      "name": "Tên A–Z"
+    },
+    "region": {
+      "HA_NOI": "Hà Nội",
+      "HO_CHI_MINH": "TP. Hồ Chí Minh",
+      "DA_NANG": "Đà Nẵng",
+      "OTHER": "Tỉnh thành khác"
+    },
+    "size": {
+      "SMALL": "Dưới 100 nhân viên",
+      "MEDIUM": "100 – 1.000 nhân viên",
+      "LARGE": "Trên 1.000 nhân viên"
+    },
+    "page": {
+      "hiringChip": "Đang tuyển",
+      "eyebrow": "Danh bạ doanh nghiệp",
+      "title": "Khám phá công ty phù hợp",
+      "loading": "Đang tải danh sách doanh nghiệp...",
+      "notLoaded": "Chưa tải được danh sách.",
+      "found": "Tìm thấy {count} doanh nghiệp.",
+      "foundFiltered": "Tìm thấy {count} doanh nghiệp phù hợp bộ lọc.",
+      "sortBy": "Sắp xếp",
+      "activeFilters": "Bộ lọc đang áp dụng",
+      "removeFilter": "Bỏ lọc {label}",
+      "loadFailed": "Không tải được danh sách công ty",
+      "loadFailedDetail": "Không tải được danh sách công ty.",
+      "loadMoreFailed": "Không tải thêm được công ty.",
+      "retry": "Thử lại",
+      "emptyTitle": "Chưa tìm thấy công ty phù hợp",
+      "emptyHint": "Thử bỏ bớt bộ lọc hoặc tìm bằng một từ khóa khác.",
+      "clearFilters": "Xóa bộ lọc",
+      "loadingMore": "Đang tải doanh nghiệp...",
+      "loadMore": "Xem thêm công ty ({shown}/{total})",
+      "seenAll": "Bạn đã xem hết {total} doanh nghiệp phù hợp"
+    },
+    "hero": {
+      "eyebrow": "Mạng lưới nhà tuyển dụng JobPilot",
+      "title": "Tìm nơi bạn có thể <accent>phát triển lâu dài.</accent>",
+      "lead": "Khám phá văn hóa, môi trường làm việc và những vị trí đang tuyển từ các doanh nghiệp phù hợp với định hướng của bạn.",
+      "placeholder": "Tên công ty, lĩnh vực hoặc địa điểm...",
+      "searchLabel": "Tìm kiếm công ty",
+      "clear": "Xóa nội dung tìm kiếm",
+      "submit": "Tìm công ty",
+      "stats": "Thống kê danh bạ công ty",
+      "statCompanies": "doanh nghiệp",
+      "statHiring": "công ty đang tuyển",
+      "statFields": "lĩnh vực"
+    },
+    "card": {
+      "imageAlt": "Hình minh họa môi trường làm việc của {name}",
+      "logoAlt": "{name} logo",
+      "benefits": "Phúc lợi nổi bật",
+      "openings": "{count} cơ hội đang chờ bạn",
+      "profile": "Xem hồ sơ doanh nghiệp",
+      "explore": "Khám phá"
+    },
+    "filters": {
+      "title": "Bộ lọc",
+      "clearAll": "Xóa tất cả",
+      "hiringOnly": "Chỉ công ty đang tuyển",
+      "hiringCount": "{count} công ty có tin còn hạn",
+      "hiringNone": "Hiện chưa có công ty nào có tin còn hạn",
+      "region": "Có văn phòng tại",
+      "size": "Quy mô",
+      "industry": "Lĩnh vực",
+      "collapse": "Thu gọn",
+      "more": "Xem thêm {count} lĩnh vực"
+    },
+    "spotlight": {
+      "label": "Doanh nghiệp nổi bật",
+      "badge": "Nhà tuyển dụng nổi bật",
+      "loadingName": "Đang tải doanh nghiệp",
+      "loadingText": "Đang tải dữ liệu doanh nghiệp từ hệ thống...",
+      "choose": "Chọn doanh nghiệp nổi bật",
+      "view": "Xem doanh nghiệp nổi bật {number}",
+      "resume": "Tiếp tục trình chiếu",
+      "pause": "Tạm dừng trình chiếu"
+    }
+  },
+  "companyDetail": {
+    "unknownExperience": "Kinh nghiệm đang cập nhật",
+    "unknownType": "Hình thức đang cập nhật",
+    "noJobDescription": "Mô tả công việc đang được cập nhật.",
+    "noBenefits": "Doanh nghiệp chưa cung cấp thông tin phúc lợi.",
+    "and": " và ",
+    "summaryOpen": "{name} hiện có {count} vị trí đang tuyển.",
+    "summaryOpenTitles": "{name} hiện có {count} vị trí đang tuyển: {titles}.",
+    "summaryNone": "{name} hiện chưa có vị trí tuyển dụng đang mở.",
+    "noOverview": "Doanh nghiệp chưa cung cấp phần giới thiệu chính thức. {summary}",
+    "noSkills": "Doanh nghiệp chưa cung cấp yêu cầu chuyên môn",
+    "loadFailedDetail": "Không tải được thông tin công ty.",
+    "loading": "Đang tải thông tin công ty...",
+    "loadFailed": "Không tải được thông tin công ty",
+    "retry": "Thử lại",
+    "notFoundTitle": "Không tìm thấy công ty",
+    "notFound": "Công ty bạn đang tìm kiếm không tồn tại hoặc đã bị gỡ bỏ.",
+    "back": "Quay lại danh sách công ty",
+    "size": "Quy mô",
+    "location": "Địa điểm",
+    "industry": "Ngành nghề",
+    "overview": "Giới thiệu tổng quan",
+    "collapse": "Thu gọn",
+    "expand": "Xem thêm",
+    "openPositions": "Vị trí đang tuyển dụng ({count})",
+    "noPositions": "Hiện chưa có vị trí tuyển dụng mở trực tiếp.",
+    "details": "Xem chi tiết",
+    "benefits": "Phúc lợi công ty",
+    "skills": "Chuyên môn & Đào tạo"
+  },
+  "tools": {
+    "page": {
+      "eyebrow": "Tiện ích",
+      "title": "Hiểu rõ lương trước khi nhận việc",
+      "lead": "Quy đổi lương gross và net theo quy định mới nhất, so với mặt bằng lương đang được đăng tuyển, và tìm việc đúng mức bạn mong muốn.",
+      "nav": "Các tiện ích"
+    },
+    "sections": {
+      "calculator": {
+        "label": "Tính lương Gross ⇄ Net",
+        "short": "Tính lương",
+        "title": "Tính lương Gross ⇄ Net",
+        "description": "Theo giảm trừ gia cảnh {personal} (người phụ thuộc {dependent}), biểu thuế 5 bậc và mức đóng bảo hiểm áp dụng từ {date}.",
+        "footnote": "Kết quả mang tính tham khảo cho người lao động cư trú, hợp đồng từ 3 tháng, chưa tính phụ cấp miễn thuế và đoàn phí công đoàn."
+      },
+      "market": {
+        "label": "Mặt bằng lương",
+        "short": "Mặt bằng lương",
+        "title": "Mặt bằng lương trên JobPilot",
+        "description": "Mức lương được đăng tuyển theo cấp bậc và ngành. Vạch đỏ là lương gross bạn vừa nhập ở trên."
+      },
+      "bySalary": {
+        "label": "Việc theo mức lương",
+        "short": "Việc theo lương",
+        "title": "Việc làm theo mức lương",
+        "description": "Những tin có khoảng lương gần mức bạn mong muốn, tin còn hạn nộp được ưu tiên."
+      },
+      "checklist": {
+        "label": "Trước khi nhận offer",
+        "short": "Nhận offer",
+        "title": "Trước khi nhận offer",
+        "description": "Những câu nên hỏi nhà tuyển dụng để so sánh các lời mời làm việc một cách đầy đủ."
+      }
+    },
+    "calculator": {
+      "direction": "Chiều quy đổi",
+      "grossLabel": "Lương gross trên hợp đồng",
+      "netLabel": "Lương net mong muốn",
+      "placeholder": "Ví dụ: 25.000.000",
+      "perMonthUnit": "đ/tháng",
+      "presets": "Chọn nhanh mức lương",
+      "dependents": "Người phụ thuộc",
+      "removeDependent": "Bớt một người phụ thuộc",
+      "addDependent": "Thêm một người phụ thuộc",
+      "people": "{count} người",
+      "regionLabel": "Vùng làm việc",
+      "regionOption": "Vùng {numeral} · tối thiểu {amount}",
+      "insuranceBasis": "Lương đóng bảo hiểm",
+      "basisFull": "Trên toàn bộ lương",
+      "basisFullHint": "Đúng quy định, phổ biến nhất",
+      "basisMinimum": "Theo mức tối thiểu vùng",
+      "basisMinimumHint": "Một số công ty áp dụng",
+      "takeHome": "Thực nhận",
+      "insurance": "Bảo hiểm",
+      "incomeTax": "Thuế TNCN",
+      "netResult": "Lương net thực nhận",
+      "grossResult": "Lương gross cần đàm phán",
+      "fromGross": "từ gross {amount}",
+      "toNet": "để nhận net {amount}",
+      "monthly": "mỗi tháng",
+      "gross": "Lương gross",
+      "social": "BHXH ({rate})",
+      "health": "BHYT ({rate})",
+      "unemployment": "BHTN ({rate})",
+      "personalTax": "Thuế thu nhập cá nhân",
+      "noTax": "Không phải nộp",
+      "net": "Lương net",
+      "howTax": "Thuế được tính thế nào?",
+      "selfDeduction": "Giảm trừ bản thân",
+      "dependentDeduction": "Giảm trừ {count} người phụ thuộc",
+      "taxable": "Thu nhập tính thuế",
+      "bracket": "Bậc {rate}: {amount}",
+      "employerCost": "Công ty đóng thêm <strong>{insurance}</strong> bảo hiểm, nên tổng chi phí cho vị trí này khoảng <strong>{total}</strong>/tháng.",
+      "enter": "Nhập mức lương để xem bảng tính chi tiết."
+    },
+    "bySalary": {
+      "target": "Mức lương mong muốn",
+      "unit": "triệu",
+      "presets": "Chọn nhanh mức lương",
+      "useCalculated": "Dùng lương gross đã tính ({amount})",
+      "failed": "Chưa tải được việc làm. Vui lòng thử lại sau.",
+      "none": "Chưa có tin nào trả quanh mức {amount}. Thử một mức khác.",
+      "unknownCompany": "Doanh nghiệp đang cập nhật",
+      "unknownPlace": "Đang cập nhật",
+      "expired": "Đã hết hạn",
+      "viewAll": "Xem tất cả việc làm"
+    },
+    "market": {
+      "failed": "Chưa tải được thống kê lương. Vui lòng thử lại sau.",
+      "loading": "Đang tải thống kê lương",
+      "median": "Lương phổ biến nhất (trung vị)",
+      "middleHalf": "Một nửa số tin nằm trong khoảng",
+      "disclosed": "Tin công khai mức lương",
+      "viewBy": "Xem theo",
+      "byLevel": "Theo cấp bậc",
+      "byIndustry": "Theo ngành",
+      "note": "Tính trên mức giữa khoảng lương của các tin trên JobPilot (gồm cả tin đã hết hạn), bỏ qua tin ghi lương bất thường. Đây là mặt bằng lương được đăng tuyển, không phải khảo sát thu nhập thực tế.",
+      "legendHalf": "50% số tin",
+      "legendMedian": "Trung vị",
+      "legendYours": "Lương gross của bạn",
+      "rowSummary": "{median} · {count} tin",
+      "rowLabel": "{label}: trung vị {median}, một nửa số tin từ {low} đến {high}"
+    },
+    "checklist": {
+      "progress": "Đã hỏi <strong>{done}/{total}</strong> câu. Đánh dấu được lưu trên trình duyệt này.",
+      "reset": "Làm lại",
+      "groups": {
+        "pay": "Lương và thưởng",
+        "benefits": "Bảo hiểm và phụ cấp",
+        "hours": "Thời gian làm việc",
+        "growth": "Công việc và phát triển"
+      },
+      "items": {
+        "gross-net": "Mức lương trong hợp đồng là gross hay net?",
+        "probation": "Lương thử việc bằng bao nhiêu phần trăm lương chính thức, thử việc bao lâu?",
+        "bonus": "Có lương tháng 13, thưởng hiệu suất không, tính theo công thức nào?",
+        "review": "Bao lâu xét tăng lương một lần, dựa trên tiêu chí gì?",
+        "insurance-basis": "Công ty đóng BHXH trên toàn bộ lương hay mức tối thiểu?",
+        "health": "Có bảo hiểm sức khoẻ bổ sung cho bạn hoặc người thân không?",
+        "allowance": "Phụ cấp ăn trưa, đi lại, điện thoại có tính vào lương đóng bảo hiểm không?",
+        "hours": "Giờ làm, làm thứ Bảy, chính sách làm thêm giờ được trả thế nào?",
+        "remote": "Có được làm từ xa hoặc linh hoạt giờ giấc không?",
+        "leave": "Bao nhiêu ngày phép năm, phép chưa dùng có được cộng dồn không?",
+        "scope": "Ba tháng đầu cần đạt được gì, ai đánh giá kết quả?",
+        "team": "Bạn báo cáo cho ai, đội có bao nhiêu người?",
+        "training": "Có ngân sách đào tạo, chứng chỉ hay lộ trình thăng tiến rõ ràng không?"
+      }
+    }
+  },
+  "cvPreview": {
+    "emptyTitle": "Bản xem trước CV",
+    "emptyHint": "Hãy điền thông tin vào biểu mẫu để hiển thị."
+  },
+  "cvOptions": {
+    "template": {
+      "chuan": {
+        "name": "CV Chuẩn Mực",
+        "desc": "Một cột truyền thống, dễ đọc, hợp mọi ngành"
+      },
+      "cong-nghe": {
+        "name": "CV Tech Pro",
+        "desc": "Hai cột: liên hệ, kỹ năng bên trái; kinh nghiệm bên phải"
+      },
+      "sang-tao": {
+        "name": "CV Sáng Tạo",
+        "desc": "Tiêu đề mục ở lề trái, nhà tuyển dụng quét nhanh"
+      },
+      "quan-ly": {
+        "name": "CV Executive",
+        "desc": "Căn giữa, chữ có chân, trang trọng cho cấp quản lý"
+      }
+    },
+    "color": {
+      "black": "Đen",
+      "gray": "Xám",
+      "brand": "Xanh JobPilot",
+      "navy": "Xanh navy",
+      "wine": "Đỏ rượu",
+      "brown": "Nâu"
+    }
+  },
+  "cvEditor": {
+    "appearance": {
+      "template": "Mẫu CV",
+      "chooseTemplate": "Chọn mẫu CV",
+      "accent": "Màu chủ đạo của CV",
+      "chooseAccent": "Chọn màu chủ đạo của CV",
+      "colorLabel": "Màu {name}",
+      "currentColor": "Màu hiện tại",
+      "language": "Ngôn ngữ tiêu đề trên CV",
+      "languageHint": "Đổi các tiêu đề mục như “Học vấn”, “Kỹ năng”. Nội dung bạn nhập giữ nguyên."
+    },
+    "page": {
+      "title": "Trình chỉnh sửa CV",
+      "viewGroup": "Chuyển giữa sửa và xem trước",
+      "edit": "Sửa",
+      "preview": "Xem trước",
+      "editTabs": "Phần đang sửa",
+      "content": "Nội dung",
+      "design": "Giao diện",
+      "result": "Kết quả",
+      "aiReview": "AI nhận xét",
+      "saveFailedBeforeScore": "Không thể tự động lưu CV. Vui lòng kiểm tra lại thông tin và thử lại."
+    },
+    "toolbar": {
+      "announce": {
+        "saving": "Đang lưu CV",
+        "success": "Đã lưu CV thành công",
+        "error": "Lưu CV thất bại"
+      },
+      "pdfDone": "Đã nhập dữ liệu từ PDF",
+      "pdfReading": "Đang đọc PDF",
+      "aiDone": "AI đã chấm xong",
+      "aiRunning": "AI đang chấm",
+      "saving": "Đang lưu...",
+      "saveFailed": "Lưu CV thất bại",
+      "unsaved": "Chưa lưu",
+      "saved": "Đã lưu",
+      "select": "Chọn CV",
+      "unsavedCv": "CV chưa lưu",
+      "untitled": "CV không tên",
+      "newCv": "+ Tạo CV mới",
+      "importLabel": "Nhập dữ liệu từ CV PDF",
+      "import": "Nhập PDF",
+      "scoreLabel": "AI chấm điểm CV",
+      "score": "AI chấm điểm",
+      "saveLabel": "Lưu CV",
+      "save": "Lưu"
+    },
+    "ai": {
+      "intro": "AI đọc CV của bạn, chỉ ra điểm mạnh, điểm yếu và cách sửa. CV được lưu trước khi chấm.",
+      "score": "AI chấm điểm",
+      "stop": "Dừng",
+      "rescore": "Chấm lại",
+      "done": "Đã chấm xong",
+      "analyzing": "AI đang phân tích",
+      "reading": "AI đang đọc CV của bạn...",
+      "prompt": "Hãy chấm điểm CV này của tôi dựa trên dữ liệu sau (JSON): {data}\n\nPhân tích điểm mạnh, điểm yếu và gợi ý cải thiện chi tiết theo tiêu chuẩn ATS và nhà tuyển dụng.",
+      "promptEmpty": "Hãy chấm điểm CV và gợi ý cách cải thiện để CV trông chuyên nghiệp hơn với nhà tuyển dụng.",
+      "error": "Xin lỗi, đã có lỗi xảy ra khi gọi AI nhận xét. Vui lòng thử lại sau."
+    },
+    "document": {
+      "unsavedOpen": "Bạn có thay đổi CV chưa lưu. Bạn có chắc muốn mở CV khác?",
+      "unsavedNew": "Bạn có thay đổi CV chưa lưu. Bạn có chắc muốn tạo CV mới?",
+      "sessionExpired": "Phiên đăng nhập hết hạn. Vui lòng đăng nhập lại để lưu CV.",
+      "extractFailed": "Lỗi khi trích xuất dữ liệu CV",
+      "loginAgain": "Vui lòng đăng nhập lại.",
+      "uploadError": "Lỗi kết nối khi tải CV.",
+      "defaultName": "CV của tôi"
+    },
+    "list": {
+      "removeItem": "Xóa {item} {index}",
+      "remove": "Xóa"
+    },
+    "form": {
+      "progressLabel": "Tiến độ nội dung CV",
+      "sectionCount": "{count}/{total} mục",
+      "info": {
+        "title": "Thông tin cá nhân",
+        "fullName": "Họ và tên",
+        "fullNamePlaceholder": "Nguyễn Văn A",
+        "jobTitle": "Vị trí / Nghề nghiệp",
+        "email": "Email",
+        "phone": "Điện thoại",
+        "location": "Địa chỉ",
+        "locationPlaceholder": "Hà Nội, Việt Nam",
+        "summary": "Tóm tắt bản thân",
+        "summaryPlaceholder": "Mô tả ngắn về bản thân, mục tiêu nghề nghiệp..."
+      },
+      "skills": {
+        "title": "Kỹ năng",
+        "item": "Kỹ năng",
+        "add": "Thêm kỹ năng",
+        "empty": "Chưa có kỹ năng nào.",
+        "nameLabel": "Tên kỹ năng {index}",
+        "namePlaceholder": "VD: React, Java...",
+        "levelLabel": "Trình độ kỹ năng {index}",
+        "level": {
+          "Beginner": "Mới học",
+          "Intermediate": "Khá",
+          "Advanced": "Tốt",
+          "Expert": "Chuyên gia"
+        }
+      },
+      "experience": {
+        "title": "Kinh nghiệm làm việc",
+        "item": "Kinh nghiệm",
+        "add": "Thêm kinh nghiệm",
+        "empty": "Chưa có kinh nghiệm làm việc nào.",
+        "company": "Tên công ty",
+        "companyPlaceholder": "VD: FPT Software",
+        "position": "Vị trí",
+        "positionPlaceholder": "VD: Software Engineer",
+        "start": "Bắt đầu",
+        "startPlaceholder": "VD: 06/2022",
+        "end": "Kết thúc",
+        "endPlaceholder": "VD: Hiện tại",
+        "description": "Mô tả công việc",
+        "descriptionPlaceholder": "Công việc đã làm và kết quả đạt được..."
+      },
+      "education": {
+        "title": "Học vấn",
+        "item": "Học vấn",
+        "add": "Thêm học vấn",
+        "empty": "Chưa có thông tin học vấn.",
+        "school": "Tên trường",
+        "schoolPlaceholder": "VD: ĐH Công nghệ Thông tin",
+        "major": "Chuyên ngành",
+        "majorPlaceholder": "VD: Khoa học máy tính",
+        "start": "Bắt đầu",
+        "startPlaceholder": "Năm bắt đầu",
+        "end": "Kết thúc",
+        "endPlaceholder": "Năm tốt nghiệp"
+      },
+      "projects": {
+        "title": "Dự án cá nhân",
+        "item": "Dự án",
+        "add": "Thêm dự án",
+        "empty": "Chưa có dự án nào.",
+        "name": "Tên dự án",
+        "link": "Link dự án",
+        "tech": "Công nghệ sử dụng",
+        "techPlaceholder": "VD: React, Spring Boot, MySQL",
+        "description": "Mô tả dự án",
+        "descriptionPlaceholder": "Dự án làm gì và vai trò của bạn..."
+      },
+      "attachments": {
+        "title": "Chứng chỉ & Giải thưởng",
+        "item": "Chứng chỉ",
+        "add": "Thêm chứng chỉ",
+        "empty": "Chưa có chứng chỉ hay giải thưởng nào.",
+        "type": "Loại",
+        "types": {
+          "CERTIFICATE": "Chứng chỉ",
+          "AWARD": "Giải thưởng",
+          "SCHOLARSHIP": "Học bổng",
+          "OTHER": "Khác"
+        },
+        "name": "Tên chứng chỉ / giải thưởng",
+        "namePlaceholder": "VD: JLPT N3, IELTS 7.5...",
+        "organization": "Tổ chức cấp",
+        "organizationPlaceholder": "VD: Japan Foundation, IDP...",
+        "year": "Năm / Cấp độ",
+        "yearPlaceholder": "VD: 2024, N3, 7.5...",
+        "description": "Mô tả ngắn gọn",
+        "descriptionPlaceholder": "Chi tiết giải thưởng hoặc chứng chỉ (nếu có)..."
+      },
+      "socials": {
+        "title": "Mạng xã hội & Liên kết",
+        "item": "Liên kết",
+        "add": "Thêm liên kết",
+        "empty": "Chưa có liên kết nào.",
+        "platformLabel": "Nền tảng của liên kết {index}",
+        "urlLabel": "Đường dẫn của liên kết {index}",
+        "other": "Khác"
+      }
+    },
+    "shell": {
+      "groups": {
+        "explore": "Khám phá",
+        "career": "Hồ sơ nghề nghiệp",
+        "resources": "Tài nguyên"
+      },
+      "nav": {
+        "overview": "Tổng quan",
+        "jobs": "Tìm việc",
+        "companies": "Công ty",
+        "editor": "Chỉnh sửa CV",
+        "myCvs": "CV của tôi",
+        "templates": "CV mẫu",
+        "saved": "Việc làm đã lưu",
+        "tools": "Tiện ích",
+        "handbook": "Cẩm nang"
+      },
+      "leaveConfirm": "Bạn có thay đổi CV chưa lưu. Bạn có chắc muốn rời trang?",
+      "homeLabel": "JobPilot - Trang chủ",
+      "closeNav": "Đóng điều hướng",
+      "navLabel": "Điều hướng JobPilot",
+      "accountLabel": "Mở trung tâm tài khoản",
+      "account": "Tài khoản",
+      "logout": "Đăng xuất",
+      "workspace": "Không gian chỉnh sửa CV",
+      "openNav": "Mở điều hướng",
+      "studioNav": "Điều hướng CV Studio"
+    }
+  },
+  "cvTemplates": {
+    "eyebrow": "Mẫu CV",
+    "title": "Chọn mẫu, điền thông tin, hoàn thiện CV",
+    "lead": "Bốn mẫu CV miễn phí cho các nhóm ngành khác nhau. Mỗi mẫu dưới đây là bản xem trước thật của trình soạn CV, với nội dung minh hoạ.",
+    "createBlank": "Tạo CV trống",
+    "myCvs": "CV của tôi",
+    "gridTitle": "Các mẫu CV",
+    "previewTemplate": "Xem trước mẫu {name}",
+    "preview": "Xem trước",
+    "use": "Dùng mẫu này",
+    "sampleNote": "Nhân vật và công ty trong các mẫu là minh hoạ. Bạn có thể đổi mẫu và màu nhấn ngay trong trình soạn CV.",
+    "featuresTitle": "Trình soạn CV giúp bạn những gì",
+    "features": {
+      "import": {
+        "title": "Nhập từ CV có sẵn",
+        "desc": "Tải lên CV dạng PDF, hệ thống trích xuất thông tin vào biểu mẫu để bạn chỉnh tiếp."
+      },
+      "switch": {
+        "title": "Đổi mẫu, đổi màu bất kỳ lúc nào",
+        "desc": "Nội dung giữ nguyên khi bạn chuyển giữa các mẫu, xem trước ngay bên cạnh."
+      },
+      "ai": {
+        "title": "Trợ lý AI nhận xét CV",
+        "desc": "Chấm điểm và gợi ý những phần nên viết lại cho rõ ràng, có số liệu hơn."
+      },
+      "versions": {
+        "title": "Lưu nhiều phiên bản CV",
+        "desc": "Giữ nhiều bản CV và chọn bản phù hợp cho từng vị trí bạn nhắm tới."
+      }
+    },
+    "tipsTitle": "Viết sao cho nhà tuyển dụng đọc tiếp",
+    "tipsLead": "Ba chỗ thường làm CV kém thuyết phục, và cách sửa.",
+    "tipsGuide": "Đọc hướng dẫn viết CV đầy đủ",
+    "bad": "Chưa tốt",
+    "good": "Nên viết",
+    "tips": {
+      "experience": {
+        "title": "Kinh nghiệm",
+        "bad": "Phụ trách chăm sóc khách hàng.",
+        "good": "Xử lý trung bình 40 yêu cầu/ngày, giữ tỷ lệ hài lòng 95%."
+      },
+      "goal": {
+        "title": "Mục tiêu",
+        "bad": "Mong muốn học hỏi trong môi trường chuyên nghiệp.",
+        "good": "Muốn phát triển ở vai trò kế toán thuế, hướng tới kế toán trưởng trong 3 năm."
+      },
+      "skills": {
+        "title": "Kỹ năng",
+        "bad": "Liệt kê 20 phần mềm, kể cả những thứ mới dùng thử.",
+        "good": "Chọn 5–8 kỹ năng đúng với mô tả công việc, ghi rõ mức thành thạo."
+      }
+    },
+    "previousTemplate": "Mẫu trước",
+    "nextTemplate": "Mẫu tiếp theo",
+    "closePreview": "Đóng bản xem trước"
+  },
+  "myCvs": {
+    "title": "CV của tôi",
+    "createdList": "Các CV bạn đã tạo.",
+    "savedCount": "{count} CV đã lưu.",
+    "createNew": "Tạo CV mới",
+    "loading": "Đang tải danh sách CV",
+    "loadError": "Có lỗi xảy ra khi tải CV.",
+    "emptyTitle": "Bạn chưa có CV nào",
+    "emptyText": "Chọn một mẫu để bắt đầu CV đầu tiên.",
+    "browse": "Xem CV mẫu",
+    "updated": "Cập nhật {date}",
+    "created": "Tạo {date}",
+    "edit": "Chỉnh sửa",
+    "preview": "Xem trước",
+    "previewCv": "Xem trước {name}",
+    "delete": "Xóa",
+    "deleteCv": "Xóa {name}",
+    "confirmDelete": "Xóa \"{name}\"? Không thể hoàn tác.",
+    "deleteFailed": "Xóa thất bại.",
+    "closePreview": "Đóng bản xem trước"
+  },
+  "authGuard": {
+    "label": "Đang xác thực tài khoản",
+    "redirecting": "Đang chuyển đến trang đăng nhập",
+    "checking": "Đang kiểm tra phiên đăng nhập"
+  },
+  "profile": {
+    "unknown": "Không xác định",
+    "loading": "Đang tải tài khoản",
+    "guestTitle": "Tài khoản JobPilot",
+    "guestText": "Đăng nhập để quản lý hồ sơ, CV và các việc làm đã lưu của bạn.",
+    "signIn": "Đăng nhập",
+    "register": "Tạo tài khoản",
+    "stats": {
+      "cvs": "CV của tôi",
+      "savedJobs": "Việc làm đã lưu",
+      "completion": "Hoàn thiện hồ sơ",
+      "joined": "Ngày tham gia"
+    },
+    "avatarAlt": "Ảnh đại diện của {name}",
+    "editProfile": "Chỉnh sửa hồ sơ",
+    "dismiss": "Đóng thông báo",
+    "personal": "Thông tin cá nhân",
+    "cancel": "Hủy",
+    "saveChanges": "Lưu thay đổi",
+    "localOnly": "Họ tên, ảnh và các thông tin dưới đây chỉ lưu trên trình duyệt này, chưa đồng bộ lên máy chủ.",
+    "avatarHint": "JPG, PNG hoặc WebP, tối đa 5 MB. Ảnh được thu nhỏ về 512 px.",
+    "processing": "Đang xử lý",
+    "changePhoto": "Thay ảnh",
+    "removePhoto": "Xóa ảnh đại diện",
+    "fields": {
+      "name": "Họ và tên",
+      "email": "Email đăng nhập",
+      "phone": "Số điện thoại",
+      "hometown": "Tỉnh/thành",
+      "gender": "Giới tính",
+      "age": "Độ tuổi"
+    },
+    "emailLocked": "· chưa hỗ trợ đổi",
+    "phonePlaceholder": "Ví dụ: 0912345678",
+    "notSet": "Chưa cập nhật",
+    "genders": {
+      "male": "Nam",
+      "female": "Nữ",
+      "other": "Khác"
+    },
+    "accountTitle": "Tài khoản & đăng nhập",
+    "account": {
+      "status": "Trạng thái",
+      "active": "Đang hoạt động",
+      "provider": "Đăng nhập bằng",
+      "emailPassword": "Email & mật khẩu",
+      "lastLogin": "Lần đăng nhập này",
+      "expiresAt": "Tự đăng xuất lúc",
+      "password": "Mật khẩu",
+      "passwordSoon": "Sắp hỗ trợ đổi"
+    },
+    "deviceData": "Dữ liệu trên thiết bị",
+    "exportData": "Tải dữ liệu của tôi",
+    "exportName": "jobpilot-du-lieu",
+    "clearData": "Xóa dữ liệu tạm trên thiết bị",
+    "logoutHere": "Đăng xuất trên thiết bị này",
+    "confirmClear": "Xóa cache CV và việc làm đã lưu trên thiết bị này? Dữ liệu trên máy chủ không bị xóa.",
+    "confirmLogout": "Bạn có thay đổi chưa lưu. Vẫn đăng xuất?",
+    "feedback": {
+      "readImage": "Không thể đọc file ảnh.",
+      "badImage": "File ảnh không hợp lệ.",
+      "noCanvas": "Trình duyệt không hỗ trợ xử lý ảnh.",
+      "processImage": "Không thể xử lý ảnh.",
+      "imageType": "Chỉ hỗ trợ ảnh JPG, PNG hoặc WebP.",
+      "imageSize": "Ảnh đại diện không được vượt quá 5 MB.",
+      "imageReady": "Ảnh đã được tối ưu. Nhấn “Lưu thay đổi” để hoàn tất.",
+      "nameLength": "Họ tên cần có từ 2 đến 80 ký tự.",
+      "phoneFormat": "Số điện thoại chưa đúng định dạng Việt Nam.",
+      "ageRange": "Độ tuổi hợp lệ từ 16 đến 80.",
+      "saved": "Đã lưu hồ sơ trên thiết bị này.",
+      "sessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+      "saveFailed": "Không thể lưu hồ sơ. Bộ nhớ trình duyệt có thể đã đầy; hãy thử ảnh nhỏ hơn hoặc xóa bớt cache.",
+      "exported": "Đã tải xuống dữ liệu tài khoản (không kèm mã đăng nhập).",
+      "cleared": "Đã xóa dữ liệu tạm trên thiết bị. Dữ liệu máy chủ vẫn được giữ nguyên."
+    }
+  },
+  "chat": {
+    "open": "Trò chuyện với AI Assistant",
+    "subtitle": "Trợ lý định hướng nghề nghiệp",
+    "clear": "Xóa cuộc trò chuyện",
+    "close": "Đóng chat",
+    "greeting": "Xin chào! Tôi là AI Assistant",
+    "intro": "Tôi có thể tư vấn kinh nghiệm phỏng vấn, tối ưu hóa CV chuẩn ATS và định hướng nghề nghiệp của bạn.",
+    "suggestions": {
+      "ats": "Làm sao viết CV chuẩn ATS?",
+      "interview": "Cần chuẩn bị gì trước khi phỏng vấn?",
+      "salary": "Cách đàm phán lương hiệu quả?",
+      "trends": "Xu hướng tuyển dụng hiện nay?"
+    },
+    "typing": "Đang soạn câu trả lời...",
+    "failed": "⚠️ Có lỗi xảy ra.",
+    "interrupted": "Kết nối bị gián đoạn.",
+    "unreachable": "Không thể kết nối tới chatbot.",
+    "dismiss": "Đóng",
+    "placeholder": "Hỏi AI Assistant...",
+    "send": "Gửi tin nhắn"
+  },
+  "chatPage": {
+    "subtitle": "Phân tích & tư vấn CV bằng AI",
+    "clearTitle": "Xoá lịch sử",
+    "clear": "Xoá hội thoại",
+    "greeting": "Xin chào! Tôi là CV Assistant",
+    "intro": "Tôi có thể phân tích CV, đề xuất cải thiện và tư vấn theo tiêu chuẩn ATS.",
+    "suggestions": {
+      "ats": "Phân tích CV của tôi theo tiêu chuẩn ATS",
+      "skills": "Gợi ý kỹ năng còn thiếu so với JD",
+      "summary": "Viết lại phần Summary chuyên nghiệp hơn",
+      "java": "Tôi muốn xin việc Java Developer, CV phù hợp chưa?",
+      "strengths": "Điểm mạnh và điểm yếu trong CV hiện tại"
+    },
+    "working": "Đang xử lý...",
+    "placeholder": "Nhập câu hỏi... (Enter để gửi, Shift+Enter xuống dòng)",
+    "disclaimer": "AI có thể mắc lỗi. Vui lòng kiểm tra thông tin quan trọng."
+  },
+  "handbook": {
+    "title": "Cẩm nang",
+    "subtitle": "Hướng dẫn ngắn, thực tế: từ CV đến offer.",
+    "search": "Tìm bài viết",
+    "searchPlaceholder": "Tìm bài viết…",
+    "clearSearch": "Xóa từ khóa",
+    "filter": "Lọc theo chủ đề",
+    "all": "Tất cả",
+    "readFirst": "Nên đọc trước",
+    "results": "{count} bài viết phù hợp",
+    "others": "Bài viết khác",
+    "empty": "Chưa có bài viết phù hợp",
+    "showAll": "Xem tất cả bài viết",
+    "readingTime": "{minutes} phút đọc",
+    "breadcrumb": "Đường dẫn",
+    "toc": "Mục lục",
+    "inThisArticle": "Trong bài này",
+    "readNext": "Đọc tiếp",
+    "categories": {
+      "cv": "CV & Hồ sơ",
+      "phong-van": "Phỏng vấn",
+      "luong": "Lương & đãi ngộ",
+      "chon-cong-ty": "Chọn công ty",
+      "ky-nang": "Kỹ năng đi làm"
+    }
+  }
+}

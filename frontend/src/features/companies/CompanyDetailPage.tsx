@@ -1,14 +1,14 @@
 'use client';
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
+import { useJobText, type JobText } from "../../i18n/useJobText";
 import Link from "next/link";
 import { useRouter, useParams } from "next/navigation";
 import { Building2, MapPin, Users, Wallet, Briefcase, ArrowUpRight, Check } from "lucide-react";
 import { fallbackCompanyImage, fallbackCompanyLogo } from "./companyAssets";
 import { isOpenPosition } from "./companyMapping";
-import { jobLevelLabels, jobTypeLabels } from "../jobs/jobMapping";
 import { ApiError } from "../../services/httpClient";
-import { formatSalaryRange } from "../../utils/salary";
 import { cleanApiText, splitApiText, toParagraphs } from "../../utils/content";
 import { companiesApi, type ApiCompany } from "../../services/companiesApi";
 
@@ -40,24 +40,97 @@ type CompanyItem = {
 
 const OVERVIEW_PREVIEW_COUNT = 3;
 
-const formatExperience = (value?: string): string => {
-   const normalized = cleanApiText(value);
-   if (!normalized) return "Kinh nghiệm đang cập nhật";
-   if (/không\s*yêu\s*cầu/i.test(normalized)) return "Không yêu cầu kinh nghiệm";
-   if (/(năm|tháng|kinh nghiệm)/i.test(normalized)) return normalized;
-   return `${normalized} năm kinh nghiệm`;
-};
-
 const uniqueValues = (values: string[], limit = 8): string[] =>
    Array.from(new Set(values.map((value) => value.trim()).filter(Boolean))).slice(0, limit);
+
+type CompanyDetailText = ReturnType<typeof useTranslations<"companyDetail">>;
+type CompanyDataText = ReturnType<typeof useTranslations<"companyData">>;
+
+/** Chuyển dữ liệu API thành nội dung hiển thị theo ngôn ngữ đang chọn. */
+const toCompanyView = (apiItem: ApiCompany, t: CompanyDetailText, companyText: CompanyDataText, text: JobText): CompanyItem => {
+   const openApiPositions = (apiItem.positions ?? []).filter(isOpenPosition);
+   const mappedPositions = openApiPositions.map((pos) => ({
+      id: pos.id,
+      slug: pos.slug,
+      title: pos.title,
+      salary: text.salary(pos.salaryMin, pos.salaryMax),
+      workingHours: text.optionalJobType(pos.jobType) || t("unknownType"),
+      description: cleanApiText(pos.description) || t("noJobDescription"),
+      skills: uniqueValues([
+         text.jobLevel(pos.jobLevel),
+         text.experience(pos.experienceYears, t("unknownExperience")),
+         ...cleanApiText(pos.requirements)
+            .split(/[,;|]/)
+            .map((skill) => skill.trim())
+            .filter((skill) => skill.length > 1 && skill.length <= 42),
+      ], 5),
+   }));
+
+   const companyBenefits = splitApiText(apiItem.benefits, 8);
+   const positionBenefits = uniqueValues(
+      openApiPositions.flatMap((position) => splitApiText(position.benefits, 5)),
+      8,
+   );
+   const benefits = companyBenefits.length
+      ? companyBenefits
+      : positionBenefits.length
+         ? positionBenefits
+         : [t("noBenefits")];
+   const positionSkills = uniqueValues(mappedPositions.flatMap((position) => position.skills), 8);
+   const location = cleanApiText(openApiPositions[0]?.locationAddress)
+      || cleanApiText(openApiPositions[0]?.locationCity)
+      || cleanApiText(apiItem.headquarters)
+      || companyText("notProvided");
+   const industry = cleanApiText(apiItem.industry)
+      || cleanApiText(openApiPositions.find((position) => position.industry)?.industry)
+      || companyText("notProvided");
+   const description = cleanApiText(apiItem.description);
+   const recruitingTitles = mappedPositions
+      .slice(0, 2)
+      .map((position) => position.title)
+      .join(t("and"));
+   const openCount = mappedPositions.length;
+   const recruitmentSummary = !openCount
+      ? t("summaryNone", { name: apiItem.name })
+      : recruitingTitles
+         ? t("summaryOpenTitles", { name: apiItem.name, count: openCount, titles: recruitingTitles })
+         : t("summaryOpen", { name: apiItem.name, count: openCount });
+   const overview = description
+      || t("noOverview", { summary: recruitmentSummary });
+
+   return {
+      id: apiItem.id,
+      name: apiItem.name,
+      tagline: description || recruitmentSummary,
+      logo: apiItem.logoUrl || fallbackCompanyLogo(apiItem.name),
+      heroImage: fallbackCompanyImage(apiItem.name),
+      employees: apiItem.size ? text.companySize(apiItem.size) : companyText("notProvided"),
+      location: text.city(location),
+      openPositionsCount: mappedPositions.length,
+      field: industry,
+      benefits,
+      overview: toParagraphs(overview),
+      skills: positionSkills.length ? positionSkills : [t("noSkills")],
+      openPositions: mappedPositions,
+   };
+};
 
 export default function CompanyDetailPage() {
    const router = useRouter();
    const params = useParams();
    const companySlug = (params?.companySlug as string) || "";
-   const [company, setCompany] = useState<CompanyItem | null>(null);
+   const t = useTranslations("companyDetail");
+   const companyText = useTranslations("companyData");
+   const text = useJobText();
+   const [apiCompany, setApiCompany] = useState<ApiCompany | null>(null);
+   const company = useMemo(
+      () => apiCompany && toCompanyView(apiCompany, t, companyText, text),
+      [apiCompany, t, companyText, text],
+   );
    const [isLoading, setIsLoading] = useState(true);
-   const [loadError, setLoadError] = useState<string | null>(null);
+   // null: không lỗi; chuỗi rỗng: lỗi không kèm thông báo từ máy chủ
+   const [failure, setFailure] = useState<string | null>(null);
+   const loadError = failure === null ? null : failure || t("loadFailedDetail");
    const [reloadKey, setReloadKey] = useState(0);
    const [failedLogoSrc, setFailedLogoSrc] = useState("");
    const [failedHeroSrc, setFailedHeroSrc] = useState("");
@@ -73,76 +146,13 @@ export default function CompanyDetailPage() {
          return;
       }
       companiesApi.getBySlug(companySlug)
-         .then((apiItem: ApiCompany) => {
-            const openApiPositions = (apiItem.positions ?? []).filter(isOpenPosition);
-            const mappedPositions = openApiPositions.map((pos) => ({
-               id: pos.id,
-               slug: pos.slug,
-               title: pos.title,
-               salary: formatSalaryRange(pos.salaryMin, pos.salaryMax),
-               workingHours: jobTypeLabels[pos.jobType || ""] || "Hình thức đang cập nhật",
-               description: cleanApiText(pos.description) || "Mô tả công việc đang được cập nhật.",
-               skills: uniqueValues([
-                  jobLevelLabels[pos.jobLevel || ""] || cleanApiText(pos.jobLevel),
-                  formatExperience(pos.experienceYears),
-                  ...cleanApiText(pos.requirements)
-                     .split(/[,;|]/)
-                     .map((skill) => skill.trim())
-                     .filter((skill) => skill.length > 1 && skill.length <= 42),
-               ], 5),
-            }));
-
-            const companyBenefits = splitApiText(apiItem.benefits, 8);
-            const positionBenefits = uniqueValues(
-               openApiPositions.flatMap((position) => splitApiText(position.benefits, 5)),
-               8,
-            );
-            const benefits = companyBenefits.length
-               ? companyBenefits
-               : positionBenefits.length
-                  ? positionBenefits
-                  : ["Doanh nghiệp chưa cung cấp thông tin phúc lợi."];
-            const positionSkills = uniqueValues(mappedPositions.flatMap((position) => position.skills), 8);
-            const location = cleanApiText(openApiPositions[0]?.locationAddress)
-               || cleanApiText(openApiPositions[0]?.locationCity)
-               || cleanApiText(apiItem.headquarters)
-               || "Chưa được cung cấp";
-            const industry = cleanApiText(apiItem.industry)
-               || cleanApiText(openApiPositions.find((position) => position.industry)?.industry)
-               || "Chưa được cung cấp";
-            const description = cleanApiText(apiItem.description);
-            const recruitingTitles = mappedPositions
-               .slice(0, 2)
-               .map((position) => position.title)
-               .join(" và ");
-            const recruitmentSummary = mappedPositions.length
-               ? `${apiItem.name} hiện có ${mappedPositions.length} vị trí đang tuyển${recruitingTitles ? `: ${recruitingTitles}` : ""}.`
-               : `${apiItem.name} hiện chưa có vị trí tuyển dụng đang mở.`;
-            const overview = description
-               || `Doanh nghiệp chưa cung cấp phần giới thiệu chính thức. ${recruitmentSummary}`;
-
-            setCompany({
-               id: apiItem.id,
-               name: apiItem.name,
-               tagline: description || recruitmentSummary,
-               logo: apiItem.logoUrl || fallbackCompanyLogo(apiItem.name),
-               heroImage: fallbackCompanyImage(apiItem.name),
-               employees: apiItem.size || "Chưa được cung cấp",
-               location,
-               openPositionsCount: mappedPositions.length,
-               field: industry,
-               benefits,
-               overview: toParagraphs(overview),
-               skills: positionSkills.length ? positionSkills : ["Doanh nghiệp chưa cung cấp yêu cầu chuyên môn"],
-               openPositions: mappedPositions,
-            });
-         })
+         .then(setApiCompany)
          .catch((err) => {
             console.error("Không tải được thông tin công ty:", err);
-            setCompany(null);
+            setApiCompany(null);
             // 404 là "không tìm thấy"; lỗi khác (mạng, server) thì cho thử lại
             if (!(err instanceof ApiError && err.status === 404)) {
-               setLoadError(err instanceof Error ? err.message : "Không tải được thông tin công ty.");
+               setFailure(err instanceof Error ? err.message : "");
             }
          })
          .finally(() => {
@@ -153,7 +163,7 @@ export default function CompanyDetailPage() {
    if (isLoading) {
       return (
          <div className="flex min-h-[400px] items-center justify-center">
-            <p className="text-sm font-semibold text-slate-500">Đang tải thông tin công ty...</p>
+            <p className="text-sm font-semibold text-slate-500">{t("loading")}</p>
          </div>
       );
    }
@@ -161,18 +171,18 @@ export default function CompanyDetailPage() {
    if (!company && loadError) {
       return (
          <div className="flex flex-col items-center justify-center min-h-[400px] space-y-4">
-            <h2 className="text-xl font-bold text-slate-800">Không tải được thông tin công ty</h2>
+            <h2 className="text-xl font-bold text-slate-800">{t("loadFailed")}</h2>
             <p role="alert" className="text-sm text-slate-500">{loadError}</p>
             <button
                type="button"
                onClick={() => {
                   setIsLoading(true);
-                  setLoadError(null);
+                  setFailure(null);
                   setReloadKey((key) => key + 1);
                }}
                className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-800"
             >
-               Thử lại
+               {t("retry")}
             </button>
          </div>
       );
@@ -181,13 +191,13 @@ export default function CompanyDetailPage() {
    if (!company) {
       return (
          <div className="flex flex-col items-center justify-center min-h-[400px] space-y-4">
-            <h2 className="text-xl font-bold text-slate-800">Không tìm thấy công ty</h2>
-            <p className="text-sm text-slate-500">Công ty bạn đang tìm kiếm không tồn tại hoặc đã bị gỡ bỏ.</p>
+            <h2 className="text-xl font-bold text-slate-800">{t("notFoundTitle")}</h2>
+            <p className="text-sm text-slate-500">{t("notFound")}</p>
             <Link
                href="/cong-ty"
                className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-800"
             >
-               Quay lại danh sách công ty
+               {t("back")}
             </Link>
          </div>
       );
@@ -242,19 +252,19 @@ export default function CompanyDetailPage() {
 
                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-100">
                   <div className="space-y-1">
-                     <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Quy mô</p>
+                     <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">{t("size")}</p>
                      <p className="text-sm font-bold text-slate-800 flex items-center gap-1.5">
                         <Users className="w-4 h-4 text-emerald-700" /> {company.employees}
                      </p>
                   </div>
                   <div className="space-y-1">
-                     <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Địa điểm</p>
+                     <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">{t("location")}</p>
                      <p className="text-sm font-bold text-slate-800 flex items-center gap-1.5">
                         <MapPin className="w-4 h-4 text-emerald-700" /> {company.location}
                      </p>
                   </div>
                   <div className="space-y-1">
-                     <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Ngành nghề</p>
+                     <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">{t("industry")}</p>
                      <p className="text-sm font-bold text-slate-800 flex items-center gap-1.5">
                         <Building2 className="w-4 h-4 text-emerald-700" /> {company.field}
                      </p>
@@ -269,7 +279,7 @@ export default function CompanyDetailPage() {
             <div className="lg:col-span-2 space-y-8">
                {/* Overview */}
                <div className="rounded-[24px] border border-slate-200 bg-white p-6 md:p-8 shadow-sm space-y-4">
-                  <h2 className="text-lg font-black text-slate-900 border-b border-slate-100 pb-3">Giới thiệu tổng quan</h2>
+                  <h2 className="text-lg font-black text-slate-900 border-b border-slate-100 pb-3">{t("overview")}</h2>
                   <div id="company-overview" className="space-y-3 text-sm text-slate-700 leading-7 max-w-[68ch]">
                      {(showFullOverview ? company.overview : company.overview.slice(0, OVERVIEW_PREVIEW_COUNT)).map((para, i) => (
                         <p key={i}>{para}</p>
@@ -283,7 +293,7 @@ export default function CompanyDetailPage() {
                         aria-controls="company-overview"
                         className="text-sm font-bold text-emerald-700 hover:text-emerald-800"
                      >
-                        {showFullOverview ? "Thu gọn" : "Xem thêm"}
+                        {showFullOverview ? t("collapse") : t("expand")}
                      </button>
                   )}
                </div>
@@ -291,12 +301,12 @@ export default function CompanyDetailPage() {
                {/* Open Positions List */}
                <div className="rounded-[24px] border border-slate-200 bg-white p-6 md:p-8 shadow-sm space-y-6">
                   <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                     <h2 className="text-lg font-black text-slate-900">Vị trí đang tuyển dụng ({company.openPositions.length})</h2>
+                     <h2 className="text-lg font-black text-slate-900">{t("openPositions", { count: company.openPositions.length })}</h2>
                   </div>
 
                   <div className="space-y-4">
                      {company.openPositions.length === 0 ? (
-                        <p className="text-sm text-slate-500 py-4 text-center">Hiện chưa có vị trí tuyển dụng mở trực tiếp.</p>
+                        <p className="text-sm text-slate-500 py-4 text-center">{t("noPositions")}</p>
                      ) : (
                         company.openPositions.map((pos, idx) => (
                            <div key={idx} className="rounded-2xl border border-slate-100 bg-slate-50/50 p-5 space-y-3 hover:border-emerald-200 transition-colors">
@@ -317,7 +327,7 @@ export default function CompanyDetailPage() {
                                     href={pos.slug ? `/tim-viec/${encodeURIComponent(pos.slug)}` : `/tim-viec?search=${encodeURIComponent(pos.title)}`}
                                     className="inline-flex items-center gap-1 text-xs font-extrabold text-emerald-700 hover:text-emerald-800"
                                  >
-                                    Xem chi tiết <ArrowUpRight className="w-3.5 h-3.5" />
+                                    {t("details")} <ArrowUpRight className="w-3.5 h-3.5" />
                                  </Link>
                               </div>
                            </div>
@@ -331,7 +341,7 @@ export default function CompanyDetailPage() {
             <div className="space-y-6">
                {/* Benefits */}
                <div className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm space-y-4">
-                  <h3 className="text-base font-extrabold text-slate-900 border-b border-slate-100 pb-3">Phúc lợi công ty</h3>
+                  <h3 className="text-base font-extrabold text-slate-900 border-b border-slate-100 pb-3">{t("benefits")}</h3>
                   <ul className="space-y-2.5">
                      {company.benefits.map((benefit, i) => (
                         <li key={i} className="flex items-start gap-2 text-xs font-semibold text-slate-700">
@@ -344,7 +354,7 @@ export default function CompanyDetailPage() {
 
                {/* Tech / Skills tags */}
                <div className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm space-y-4">
-                  <h3 className="text-base font-extrabold text-slate-900 border-b border-slate-100 pb-3">Chuyên môn & Đào tạo</h3>
+                  <h3 className="text-base font-extrabold text-slate-900 border-b border-slate-100 pb-3">{t("skills")}</h3>
                   <div className="flex flex-wrap gap-2">
                      {company.skills.map((skill, i) => (
                         <span key={i} className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">

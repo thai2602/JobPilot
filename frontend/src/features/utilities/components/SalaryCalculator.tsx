@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, Minus, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useJobText } from "../../../i18n/useJobText";
 import {
    SALARY_RULES,
-   formatMillions,
-   formatVnd,
    grossToNet,
    netToGross,
    type InsuranceBasis,
@@ -13,16 +13,9 @@ import {
 type Mode = "gross" | "net";
 
 const PRESETS = [10, 15, 20, 30, 50];
-const formatRate = (rate: number) => `${(rate * 100).toLocaleString("vi-VN")}%`;
-const REGION_LABELS: Record<Region, string> = {
-   1: "Vùng I",
-   2: "Vùng II",
-   3: "Vùng III",
-   4: "Vùng IV",
-};
+const REGION_NUMERALS: Record<Region, string> = { 1: "I", 2: "II", 3: "III", 4: "IV" };
 
 const digitsOnly = (value: string) => value.replace(/\D/g, "").slice(0, 12);
-const groupDigits = (digits: string) => (digits ? Number(digits).toLocaleString("vi-VN") : "");
 
 type Props = {
    /** Báo lương gross hiện tại cho các khối khác (đặt mốc trên thang lương) */
@@ -35,6 +28,11 @@ export default function SalaryCalculator({ onGrossChange }: Props) {
    const [dependents, setDependents] = useState(0);
    const [region, setRegion] = useState<Region>(1);
    const [insuranceBasis, setInsuranceBasis] = useState<InsuranceBasis>("full");
+
+   const t = useTranslations("tools.calculator");
+   const text = useJobText();
+   const formatRate = (rate: number) => `${text.number(rate * 100)}%`;
+   const groupDigits = (digits: string) => (digits ? text.number(Number(digits)) : "");
 
    const value = Number(amount) || 0;
    const result = useMemo(() => {
@@ -50,9 +48,9 @@ export default function SalaryCalculator({ onGrossChange }: Props) {
 
    const shares = result && result.gross > 0
       ? [
-         { label: "Thực nhận", value: result.net, className: "bg-emerald-600" },
-         { label: "Bảo hiểm", value: result.totalInsurance, className: "bg-amber-500" },
-         { label: "Thuế TNCN", value: result.tax, className: "bg-rose-500" },
+         { label: t("takeHome"), value: result.net, className: "bg-emerald-600" },
+         { label: t("insurance"), value: result.totalInsurance, className: "bg-amber-500" },
+         { label: t("incomeTax"), value: result.tax, className: "bg-rose-500" },
       ]
       : [];
 
@@ -60,7 +58,7 @@ export default function SalaryCalculator({ onGrossChange }: Props) {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
          {/* Nhập liệu */}
          <form className="min-w-0 space-y-5 rounded-3xl border border-slate-200 bg-white p-5 sm:p-6" onSubmit={(event) => event.preventDefault()}>
-            <div role="radiogroup" aria-label="Chiều quy đổi" className="grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1">
+            <div role="radiogroup" aria-label={t("direction")} className="grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1">
                {([["gross", "Gross → Net"], ["net", "Net → Gross"]] as const).map(([key, label]) => (
                   <button
                      key={key}
@@ -77,7 +75,7 @@ export default function SalaryCalculator({ onGrossChange }: Props) {
 
             <div>
                <label htmlFor="salary-amount" className="text-sm font-bold text-slate-800">
-                  {mode === "gross" ? "Lương gross trên hợp đồng" : "Lương net mong muốn"}
+                  {mode === "gross" ? t("grossLabel") : t("netLabel")}
                </label>
                <div className="mt-2 flex items-center rounded-2xl border border-slate-300 bg-white focus-within:border-emerald-600 focus-within:ring-2 focus-within:ring-emerald-600/20">
                   <input
@@ -86,12 +84,12 @@ export default function SalaryCalculator({ onGrossChange }: Props) {
                      autoComplete="off"
                      value={groupDigits(amount)}
                      onChange={(event) => setAmount(digitsOnly(event.target.value))}
-                     placeholder="Ví dụ: 25.000.000"
+                     placeholder={t("placeholder")}
                      className="w-full min-w-0 flex-1 bg-transparent px-4 py-3 text-lg font-bold text-slate-900 outline-none"
                   />
-                  <span className="shrink-0 pr-4 text-sm font-semibold text-slate-500">đ/tháng</span>
+                  <span className="shrink-0 pr-4 text-sm font-semibold text-slate-500">{t("perMonthUnit")}</span>
                </div>
-               <div className="mt-2.5 flex flex-wrap gap-2" aria-label="Chọn nhanh mức lương">
+               <div className="mt-2.5 flex flex-wrap gap-2" aria-label={t("presets")}>
                   {PRESETS.map((millions) => {
                      const preset = String(millions * 1_000_000);
                      return (
@@ -102,7 +100,7 @@ export default function SalaryCalculator({ onGrossChange }: Props) {
                            aria-pressed={amount === preset}
                            className={`rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors cursor-pointer ${amount === preset ? "border-emerald-600 bg-emerald-50 text-emerald-800" : "border-slate-200 text-slate-700 hover:bg-slate-50"}`}
                         >
-                           {millions} triệu
+                           {text.millions(millions * 1_000_000)}
                         </button>
                      );
                   })}
@@ -111,22 +109,22 @@ export default function SalaryCalculator({ onGrossChange }: Props) {
 
             <div className="grid gap-4 sm:grid-cols-2">
                <div>
-                  <span id="dependents-label" className="text-sm font-bold text-slate-800">Người phụ thuộc</span>
+                  <span id="dependents-label" className="text-sm font-bold text-slate-800">{t("dependents")}</span>
                   <div className="mt-2 flex items-center justify-between rounded-2xl border border-slate-300 px-2 py-1.5" role="group" aria-labelledby="dependents-label">
                      <button
                         type="button"
                         onClick={() => setDependents((count) => Math.max(0, count - 1))}
                         disabled={dependents === 0}
-                        aria-label="Bớt một người phụ thuộc"
+                        aria-label={t("removeDependent")}
                         className="grid h-9 w-9 place-items-center rounded-xl text-slate-700 hover:bg-slate-100 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
                      >
                         <Minus className="h-4 w-4" aria-hidden="true" />
                      </button>
-                     <span className="text-base font-bold text-slate-900" aria-live="polite">{dependents} người</span>
+                     <span className="text-base font-bold text-slate-900" aria-live="polite">{t("people", { count: dependents })}</span>
                      <button
                         type="button"
                         onClick={() => setDependents((count) => Math.min(9, count + 1))}
-                        aria-label="Thêm một người phụ thuộc"
+                        aria-label={t("addDependent")}
                         className="grid h-9 w-9 place-items-center rounded-xl text-slate-700 hover:bg-slate-100 cursor-pointer"
                      >
                         <Plus className="h-4 w-4" aria-hidden="true" />
@@ -135,7 +133,7 @@ export default function SalaryCalculator({ onGrossChange }: Props) {
                </div>
 
                <div>
-                  <label htmlFor="salary-region" className="text-sm font-bold text-slate-800">Vùng làm việc</label>
+                  <label htmlFor="salary-region" className="text-sm font-bold text-slate-800">{t("regionLabel")}</label>
                   <select
                      id="salary-region"
                      value={region}
@@ -144,7 +142,7 @@ export default function SalaryCalculator({ onGrossChange }: Props) {
                   >
                      {([1, 2, 3, 4] as Region[]).map((key) => (
                         <option key={key} value={key}>
-                           {REGION_LABELS[key]} · tối thiểu {formatMillions(SALARY_RULES.regionalMinimum[key])}
+                           {t("regionOption", { numeral: REGION_NUMERALS[key], amount: text.millions(SALARY_RULES.regionalMinimum[key]) })}
                         </option>
                      ))}
                   </select>
@@ -152,11 +150,11 @@ export default function SalaryCalculator({ onGrossChange }: Props) {
             </div>
 
             <fieldset>
-               <legend className="text-sm font-bold text-slate-800">Lương đóng bảo hiểm</legend>
+               <legend className="text-sm font-bold text-slate-800">{t("insuranceBasis")}</legend>
                <div className="mt-2 grid gap-2 sm:grid-cols-2">
                   {([
-                     ["full", "Trên toàn bộ lương", "Đúng quy định, phổ biến nhất"],
-                     ["minimum", "Theo mức tối thiểu vùng", "Một số công ty áp dụng"],
+                     ["full", t("basisFull"), t("basisFullHint")],
+                     ["minimum", t("basisMinimum"), t("basisMinimumHint")],
                   ] as const).map(([key, title, hint]) => (
                      <label
                         key={key}
@@ -186,13 +184,13 @@ export default function SalaryCalculator({ onGrossChange }: Props) {
                <div className="space-y-5">
                   <div className="rounded-2xl bg-emerald-800 p-5 text-white">
                      <p className="text-[13px] font-semibold text-emerald-100">
-                        {mode === "gross" ? "Lương net thực nhận" : "Lương gross cần đàm phán"}
+                        {mode === "gross" ? t("netResult") : t("grossResult")}
                      </p>
                      <p className="mt-1 text-3xl font-black tracking-tight sm:text-4xl">
-                        {formatVnd(mode === "gross" ? result.net : result.gross)}
+                        {text.vnd(mode === "gross" ? result.net : result.gross)}
                      </p>
                      <p className="mt-1 text-[13px] text-emerald-100">
-                        {mode === "gross" ? `từ gross ${formatVnd(result.gross)}` : `để nhận net ${formatVnd(result.net)}`} · mỗi tháng
+                        {mode === "gross" ? t("fromGross", { amount: text.vnd(result.gross) }) : t("toNet", { amount: text.vnd(result.net) })} · {t("monthly")}
                      </p>
                   </div>
 
@@ -215,30 +213,30 @@ export default function SalaryCalculator({ onGrossChange }: Props) {
                   )}
 
                   <dl className="divide-y divide-slate-100 text-sm">
-                     <Row label="Lương gross" value={formatVnd(result.gross)} strong />
-                     <Row label={`BHXH (${formatRate(SALARY_RULES.employee.socialInsurance)})`} value={`− ${formatVnd(result.socialInsurance)}`} indent />
-                     <Row label={`BHYT (${formatRate(SALARY_RULES.employee.healthInsurance)})`} value={`− ${formatVnd(result.healthInsurance)}`} indent />
-                     <Row label={`BHTN (${formatRate(SALARY_RULES.employee.unemployment)})`} value={`− ${formatVnd(result.unemployment)}`} indent />
-                     <Row label="Thuế thu nhập cá nhân" value={result.tax > 0 ? `− ${formatVnd(result.tax)}` : "Không phải nộp"} />
-                     <Row label="Lương net" value={formatVnd(result.net)} strong accent />
+                     <Row label={t("gross")} value={text.vnd(result.gross)} strong />
+                     <Row label={t("social", { rate: formatRate(SALARY_RULES.employee.socialInsurance) })} value={`− ${text.vnd(result.socialInsurance)}`} indent />
+                     <Row label={t("health", { rate: formatRate(SALARY_RULES.employee.healthInsurance) })} value={`− ${text.vnd(result.healthInsurance)}`} indent />
+                     <Row label={t("unemployment", { rate: formatRate(SALARY_RULES.employee.unemployment) })} value={`− ${text.vnd(result.unemployment)}`} indent />
+                     <Row label={t("personalTax")} value={result.tax > 0 ? `− ${text.vnd(result.tax)}` : t("noTax")} />
+                     <Row label={t("net")} value={text.vnd(result.net)} strong accent />
                   </dl>
 
                   <details className="group rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
                      <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-bold text-slate-800">
-                        Thuế được tính thế nào?
+                        {t("howTax")}
                         <ChevronDown className="h-4 w-4 text-slate-500 transition-transform group-open:rotate-180" aria-hidden="true" />
                      </summary>
                      <dl className="mt-3 space-y-1.5 text-[13px] text-slate-700">
-                        <Row label="Giảm trừ bản thân" value={formatVnd(SALARY_RULES.personalDeduction)} compact />
+                        <Row label={t("selfDeduction")} value={text.vnd(SALARY_RULES.personalDeduction)} compact />
                         {dependents > 0 && (
-                           <Row label={`Giảm trừ ${dependents} người phụ thuộc`} value={formatVnd(dependents * SALARY_RULES.dependentDeduction)} compact />
+                           <Row label={t("dependentDeduction", { count: dependents })} value={text.vnd(dependents * SALARY_RULES.dependentDeduction)} compact />
                         )}
-                        <Row label="Thu nhập tính thuế" value={formatVnd(result.taxableIncome)} compact strong />
+                        <Row label={t("taxable")} value={text.vnd(result.taxableIncome)} compact strong />
                         {result.taxLines.map((line) => (
                            <Row
                               key={line.from}
-                              label={`Bậc ${formatRate(line.rate)}: ${formatMillions(line.taxable)}`}
-                              value={formatVnd(line.tax)}
+                              label={t("bracket", { rate: formatRate(line.rate), amount: text.millions(line.taxable) })}
+                              value={text.vnd(line.tax)}
                               compact
                               indent
                            />
@@ -247,12 +245,15 @@ export default function SalaryCalculator({ onGrossChange }: Props) {
                   </details>
 
                   <p className="rounded-2xl bg-slate-50 px-4 py-3 text-[13px] text-slate-700">
-                     Công ty đóng thêm <strong className="text-slate-900">{formatVnd(result.employerInsurance)}</strong> bảo hiểm,
-                     nên tổng chi phí cho vị trí này khoảng <strong className="text-slate-900">{formatVnd(result.employerCost)}</strong>/tháng.
+                     {t.rich("employerCost", {
+                        insurance: text.vnd(result.employerInsurance),
+                        total: text.vnd(result.employerCost),
+                        strong: (chunks) => <strong className="text-slate-900">{chunks}</strong>,
+                     })}
                   </p>
                </div>
             ) : (
-               <p className="py-16 text-center text-sm text-slate-600">Nhập mức lương để xem bảng tính chi tiết.</p>
+               <p className="py-16 text-center text-sm text-slate-600">{t("enter")}</p>
             )}
          </div>
       </div>

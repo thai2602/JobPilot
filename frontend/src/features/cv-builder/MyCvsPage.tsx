@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Eye, Plus, Trash2, X } from "lucide-react";
 import { cvApi, type ApiUserCv } from "../../services/cvApi";
 import { saveCvsToLocalStorage } from "../../utils/cv";
@@ -14,9 +15,13 @@ const editHref = (id: number) => `/cv-cua-toi/chinh-sua/${id}`;
 const primaryBtn = "inline-flex items-center justify-center gap-2 rounded-xl bg-[#0f4c51] px-5 py-2.5 text-[14px] font-bold text-white transition-colors hover:bg-[#0b3a3e]";
 const iconBtn = "grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-xl text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950 disabled:cursor-wait disabled:opacity-50";
 
-const formatDate = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }) : "");
+const formatDate = (iso: string | undefined, locale: string) =>
+  (iso ? new Date(iso).toLocaleDateString(locale === "en" ? "en-GB" : "vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }) : "");
+/** Lỗi không kèm thông báo: dịch lúc hiển thị để đổi ngôn ngữ vẫn đúng. */
+const GENERIC_ERROR = "generic";
 
 export default function MyCvsPage() {
+  const t = useTranslations("myCvs");
   const [cvs, setCvs] = useState<ApiUserCv[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -30,13 +35,13 @@ export default function MyCvsPage() {
         saveCvsToLocalStorage(data);
       })
       .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : "Có lỗi xảy ra khi tải CV.");
+        setError(err instanceof Error && err.message ? err.message : GENERIC_ERROR);
       })
       .finally(() => setLoading(false));
   }, []);
 
   const handleDelete = async (cv: ApiUserCv) => {
-    if (!confirm(`Xóa "${cv.cvName}"? Không thể hoàn tác.`)) return;
+    if (!confirm(t("confirmDelete", { name: cv.cvName }))) return;
     setDeletingId(cv.id);
     try {
       await cvApi.remove(cv.id);
@@ -44,7 +49,7 @@ export default function MyCvsPage() {
       setCvs(updated);
       saveCvsToLocalStorage(updated);
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Xóa thất bại.");
+      alert(err instanceof Error ? err.message : t("deleteFailed"));
     } finally {
       setDeletingId(null);
     }
@@ -54,32 +59,32 @@ export default function MyCvsPage() {
     <section className="rounded-[32px] bg-white px-5 py-8 shadow-sm ring-1 ring-slate-200/70 sm:px-8 md:px-12 md:py-12">
       <header className="flex flex-col gap-5 border-b border-slate-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-slate-950">CV của tôi</h1>
+          <h1 className="text-3xl font-black tracking-tight text-slate-950">{t("title")}</h1>
           <p className="mt-2 text-[15px] text-slate-600">
-            {loading || error ? "Các CV bạn đã tạo." : `${cvs.length} CV đã lưu.`}
+            {loading || error ? t("createdList") : t("savedCount", { count: cvs.length })}
           </p>
         </div>
         <Link href="/cv-mau" className={primaryBtn}>
-          <Plus className="h-4 w-4" aria-hidden="true" /> Tạo CV mới
+          <Plus className="h-4 w-4" aria-hidden="true" /> {t("createNew")}
         </Link>
       </header>
 
       {loading && (
         <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" role="status">
-          <span className="sr-only">Đang tải danh sách CV</span>
+          <span className="sr-only">{t("loading")}</span>
           {[0, 1, 2].map((i) => <div key={i} className="h-96 animate-pulse rounded-2xl bg-slate-100" />)}
         </div>
       )}
 
       {!loading && error && (
-        <p role="alert" className="mt-8 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-[14px] font-medium text-rose-700">{error}</p>
+        <p role="alert" className="mt-8 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-[14px] font-medium text-rose-700">{error === GENERIC_ERROR ? t("loadError") : error}</p>
       )}
 
       {!loading && !error && cvs.length === 0 && (
         <div className="py-20 text-center">
-          <p className="text-[17px] font-bold text-slate-950">Bạn chưa có CV nào</p>
-          <p className="mt-2 text-[14px] text-slate-600">Chọn một mẫu để bắt đầu CV đầu tiên.</p>
-          <Link href="/cv-mau" className={`${primaryBtn} mt-5`}>Xem CV mẫu</Link>
+          <p className="text-[17px] font-bold text-slate-950">{t("emptyTitle")}</p>
+          <p className="mt-2 text-[14px] text-slate-600">{t("emptyText")}</p>
+          <Link href="/cv-mau" className={`${primaryBtn} mt-5`}>{t("browse")}</Link>
         </div>
       )}
 
@@ -108,9 +113,11 @@ function CvCard({ cv, deleting, onPreview, onDelete }: {
   onPreview: () => void;
   onDelete: () => void;
 }) {
+  const t = useTranslations("myCvs");
+  const locale = useLocale();
   const data = useMemo(() => mapSavedCvToEditorData(cv), [cv]);
   const updated = cv.updatedAt && cv.updatedAt !== cv.createdAt;
-  const date = formatDate(updated ? cv.updatedAt : cv.createdAt);
+  const date = formatDate(updated ? cv.updatedAt : cv.createdAt, locale);
 
   return (
     <li className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 transition-colors hover:border-slate-400">
@@ -125,16 +132,16 @@ function CvCard({ cv, deleting, onPreview, onDelete }: {
       <div className="flex flex-1 flex-col p-4">
         <h2 className="truncate text-[15px] font-bold text-slate-950" title={cv.cvName}>{cv.cvName}</h2>
         {cv.jobTitle && <p className="mt-0.5 truncate text-[13px] text-slate-700">{cv.jobTitle}</p>}
-        {date && <p className="mt-1 text-[12.5px] text-slate-500">{updated ? "Cập nhật" : "Tạo"} {date}</p>}
+        {date && <p className="mt-1 text-[12.5px] text-slate-500">{t(updated ? "updated" : "created", { date })}</p>}
 
         <div className="mt-auto flex items-center gap-1 pt-4">
           <Link href={editHref(cv.id)} className="mr-auto inline-flex h-10 items-center rounded-xl border border-slate-300 px-4 text-[13.5px] font-bold text-slate-900 transition-colors hover:bg-slate-50">
-            Chỉnh sửa
+            {t("edit")}
           </Link>
-          <button type="button" onClick={onPreview} aria-label={`Xem trước ${cv.cvName}`} title="Xem trước" className={iconBtn}>
+          <button type="button" onClick={onPreview} aria-label={t("previewCv", { name: cv.cvName })} title={t("preview")} className={iconBtn}>
             <Eye className="h-4 w-4" aria-hidden="true" />
           </button>
-          <button type="button" onClick={onDelete} disabled={deleting} aria-label={`Xóa ${cv.cvName}`} title="Xóa" className={iconBtn}>
+          <button type="button" onClick={onDelete} disabled={deleting} aria-label={t("deleteCv", { name: cv.cvName })} title={t("delete")} className={iconBtn}>
             <Trash2 className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
@@ -144,6 +151,7 @@ function CvCard({ cv, deleting, onPreview, onDelete }: {
 }
 
 function PreviewDialog({ cv, onClose }: { cv: ApiUserCv; onClose: () => void }) {
+  const t = useTranslations("myCvs");
   const dialogRef = useRef<HTMLDialogElement>(null);
   const data = useMemo(() => mapSavedCvToEditorData(cv), [cv]);
 
@@ -165,8 +173,8 @@ function PreviewDialog({ cv, onClose }: { cv: ApiUserCv; onClose: () => void }) 
         <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 sm:px-5">
           <h2 id="cv-preview-title" className="truncate text-base font-bold text-slate-950">{cv.cvName}</h2>
           <div className="flex shrink-0 items-center gap-2">
-            <Link href={editHref(cv.id)} className={primaryBtn}>Chỉnh sửa</Link>
-            <button type="button" onClick={onClose} aria-label="Đóng bản xem trước" className={iconBtn}>
+            <Link href={editHref(cv.id)} className={primaryBtn}>{t("edit")}</Link>
+            <button type="button" onClick={onClose} aria-label={t("closePreview")} className={iconBtn}>
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>

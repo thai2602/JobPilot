@@ -1,23 +1,27 @@
-import { Briefcase, Code, FileText, Sparkles } from "lucide-react";
+import { Briefcase, Code, FileText, Sparkles, type LucideIcon } from "lucide-react";
 import type { ApiUserCv, ExtractedCv, SaveCvPayload } from "../../../services/cvApi";
 import { defaultCvData, type CvData } from "../CvContext";
+import { toCvLanguage, type CvLanguage } from "../preview/sheetText";
 
-export const TEMPLATE_OPTIONS = [
-  { id: "chuan", name: "CV Chuẩn Mực", color: "#111827", desc: "Một cột truyền thống, dễ đọc, hợp mọi ngành", icon: FileText },
-  { id: "cong-nghe", name: "CV Tech Pro", color: "#111827", desc: "Hai cột: liên hệ, kỹ năng bên trái; kinh nghiệm bên phải", icon: Code },
-  { id: "sang-tao", name: "CV Sáng Tạo", color: "#111827", desc: "Tiêu đề mục ở lề trái, nhà tuyển dụng quét nhanh", icon: Sparkles },
-  { id: "quan-ly", name: "CV Executive", color: "#111827", desc: "Căn giữa, chữ có chân, trang trọng cho cấp quản lý", icon: Briefcase },
+export type TemplateId = "chuan" | "cong-nghe" | "sang-tao" | "quan-ly";
+
+/** Tên và mô tả của mẫu nằm ở bản dịch `cvOptions.template.<id>`. */
+export const TEMPLATE_OPTIONS: Array<{ id: TemplateId; color: string; icon: LucideIcon }> = [
+  { id: "chuan", color: "#111827", icon: FileText },
+  { id: "cong-nghe", color: "#111827", icon: Code },
+  { id: "sang-tao", color: "#111827", icon: Sparkles },
+  { id: "quan-ly", color: "#111827", icon: Briefcase },
 ];
 
 // Chỉ để lại màu trầm cho tờ CV; CV cũ dùng màu khác vẫn hiển thị đúng màu của nó
 export const ACCENT_COLORS = [
-  { hex: "#111827", name: "Đen" },
-  { hex: "#475569", name: "Xám" },
-  { hex: "#0f4c51", name: "Xanh JobPilot" },
-  { hex: "#1e3a8a", name: "Xanh navy" },
-  { hex: "#7f1d1d", name: "Đỏ rượu" },
-  { hex: "#78350f", name: "Nâu" },
-];
+  { hex: "#111827", key: "black" },
+  { hex: "#475569", key: "gray" },
+  { hex: "#0f4c51", key: "brand" },
+  { hex: "#1e3a8a", key: "navy" },
+  { hex: "#7f1d1d", key: "wine" },
+  { hex: "#78350f", key: "brown" },
+] as const;
 
 /** CV cũ chưa lưu template thì suy ra từ màu chủ đạo. */
 const getTemplateFromColor = (color: string) => {
@@ -40,6 +44,8 @@ export const mapSavedCvToEditorData = (cv: ApiUserCv): CvData => {
     summary: cv.summary || "",
     color,
     template: cv.settings?.template || getTemplateFromColor(color),
+    // CV lưu trước khi có lựa chọn này đều là CV tiếng Việt
+    language: toCvLanguage(cv.settings?.language),
     skills: (cv.skills || []).map((skill) => ({
       skillName: skill.skillName || "",
       level: skill.level || "Intermediate",
@@ -123,15 +129,15 @@ export const mergeExtractedCv = (prev: CvData, d: ExtractedCv): CvData => ({
     : prev.socials,
 });
 
-export const buildSavePayload = (cvData: CvData): SaveCvPayload => ({
-  cvName: cvData.fullName ? `${cvData.fullName} - CV` : "CV của tôi",
+export const buildSavePayload = (cvData: CvData, defaults: { name: string; language: CvLanguage }): SaveCvPayload => ({
+  cvName: cvData.fullName ? `${cvData.fullName} - CV` : defaults.name,
   fullName: cvData.fullName,
   jobTitle: cvData.jobTitle,
   email: cvData.email,
   phone: cvData.phone,
   location: cvData.location,
   summary: cvData.summary,
-  settings: { themeColor: cvData.color, template: cvData.template || "chuan" },
+  settings: { themeColor: cvData.color, template: cvData.template || "chuan", language: cvData.language ?? defaults.language },
   cvData: { skills: cvData.skills, color: cvData.color, template: cvData.template || "chuan" },
   skills: cvData.skills.map((s) => ({ skillName: s.skillName, level: s.level })),
   experiences: cvData.experiences,

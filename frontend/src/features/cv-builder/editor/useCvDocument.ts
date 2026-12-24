@@ -1,23 +1,25 @@
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { cvApi, type ApiUserCv } from "../../../services/cvApi";
 import { ApiError } from "../../../services/httpClient";
 import { readAuthUser } from "../../../utils/auth";
 import { saveCvsToLocalStorage } from "../../../utils/cv";
 import { useCvContext } from "../CvContext";
+import { toCvLanguage } from "../preview/sheetText";
 import { TEMPLATE_OPTIONS, buildSavePayload, emptyCvData, mapSavedCvToEditorData, mergeExtractedCv } from "./cvEditorData";
 import { useStagedProgress } from "./progress";
 
 export type SaveStatus = "idle" | "saving" | "success" | "error";
-
-const UNSAVED_CHANGES = "Bạn có thay đổi CV chưa lưu.";
 
 /**
  * CV đang mở trong editor: danh sách CV đã lưu, chọn CV theo URL hoặc dropdown,
  * lưu (tạo mới hoặc cập nhật), tạo CV trống và nhập dữ liệu từ PDF.
  */
 export function useCvDocument() {
+  const t = useTranslations("cvEditor.document");
+  const locale = useLocale();
   const { cvData, setCvData, dirtyRef, markClean } = useCvContext();
   const router = useRouter();
   const { id: urlCvId } = useParams<{ id?: string }>();
@@ -74,7 +76,7 @@ export function useCvDocument() {
   /** @returns true nếu đã chuyển sang CV khác. */
   const selectCv = (nextId: number): boolean => {
     if (nextId === selectedCvId) return false;
-    if (dirtyRef.current && !window.confirm(`${UNSAVED_CHANGES} Bạn có chắc muốn mở CV khác?`)) return false;
+    if (dirtyRef.current && !window.confirm(t("unsavedOpen"))) return false;
     const selected = savedCvs.find((cv) => cv.id === nextId);
     if (!selected) return false;
     hydratedUrlCvIdRef.current = String(nextId);
@@ -96,7 +98,10 @@ export function useCvDocument() {
     const isUpdate = Boolean(selectedCvId);
 
     try {
-      const payload = buildSavePayload(cvData);
+      // CV mới chưa chọn ngôn ngữ thì chốt theo ngôn ngữ đang dùng, để lần sau mở lại không đổi
+      const language = cvData.language ?? toCvLanguage(locale);
+      if (!cvData.language) setCvData((current) => ({ ...current, language }));
+      const payload = buildSavePayload(cvData, { name: t("defaultName"), language });
       const saved = isUpdate
         ? await cvApi.update(Number(selectedCvId), payload)
         : await cvApi.create(payload);
@@ -114,7 +119,7 @@ export function useCvDocument() {
     } catch (err) {
       console.error("Save error:", err);
       if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
-        alert("Phiên đăng nhập hết hạn. Vui lòng đăng nhập lại để lưu CV.");
+        alert(t("sessionExpired"));
       }
       setSaveStatus("error");
       setTimeout(() => setSaveStatus("idle"), 3000);
@@ -124,7 +129,7 @@ export function useCvDocument() {
 
   /** @returns false nếu người dùng huỷ vì còn thay đổi chưa lưu. */
   const createNew = (): boolean => {
-    if (dirtyRef.current && !window.confirm(`${UNSAVED_CHANGES} Bạn có chắc muốn tạo CV mới?`)) return false;
+    if (dirtyRef.current && !window.confirm(t("unsavedNew"))) return false;
     hydratedUrlCvIdRef.current = null;
     setSelectedCvId("");
     setCvData(emptyCvData());
@@ -144,9 +149,9 @@ export function useCvDocument() {
       console.error("Extract CV error:", err);
       uploadProgress.reset();
       if (err instanceof ApiError) {
-        alert(`Lỗi khi trích xuất dữ liệu CV${err.status ? ` (${err.status})` : ""}. ${err.message}${err.status === 401 || err.status === 403 ? " Vui lòng đăng nhập lại." : ""}`);
+        alert(`${t("extractFailed")}${err.status ? ` (${err.status})` : ""}. ${err.message}${err.status === 401 || err.status === 403 ? ` ${t("loginAgain")}` : ""}`);
       } else {
-        alert("Lỗi kết nối khi tải CV.");
+        alert(t("uploadError"));
       }
     } finally {
       setIsUploading(false);

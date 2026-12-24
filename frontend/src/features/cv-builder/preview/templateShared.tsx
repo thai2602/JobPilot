@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import type { Attachment, CvData, Education, Experience, Project } from "../CvContext";
+import type { SheetText } from "./sheetText";
 
-export type TemplateProps = { cvData: CvData };
+export type TemplateProps = { cvData: CvData; text: SheetText };
 
 /** Một màu duy nhất cho mọi mẫu: màu nhấn người dùng chọn, mặc định gần đen. */
 export const DEFAULT_CV_COLOR = "#111827";
@@ -57,12 +58,12 @@ function EntryHead({ title, subtitle, date, stacked = false }: { title: ReactNod
    );
 }
 
-export function ExperienceList({ items }: { items: Experience[] }) {
+export function ExperienceList({ items, text }: { items: Experience[]; text: SheetText }) {
    return (
       <div className="flex flex-col gap-4">
          {items.map((x, i) => (
             <div key={i}>
-               <EntryHead title={x.position || "Vị trí"} subtitle={x.company} date={dateRange(x.startDate, x.endDate)} />
+               <EntryHead title={x.position || text.position} subtitle={x.company} date={dateRange(x.startDate, x.endDate)} />
                {x.description && <div className="mt-1.5"><Paragraph>{x.description}</Paragraph></div>}
             </div>
          ))}
@@ -71,23 +72,23 @@ export function ExperienceList({ items }: { items: Experience[] }) {
 }
 
 /** `stacked`: mốc thời gian xuống dòng, dùng cho cột hẹp. */
-export function EducationList({ items, stacked = false }: { items: Education[]; stacked?: boolean }) {
+export function EducationList({ items, text, stacked = false }: { items: Education[]; text: SheetText; stacked?: boolean }) {
    return (
       <div className="flex flex-col gap-3">
          {items.map((x, i) => (
-            <EntryHead key={i} title={x.school || "Tên trường"} subtitle={x.major} date={dateRange(x.startDate, x.endDate)} stacked={stacked} />
+            <EntryHead key={i} title={x.school || text.school} subtitle={x.major} date={dateRange(x.startDate, x.endDate)} stacked={stacked} />
          ))}
       </div>
    );
 }
 
-export function ProjectList({ items }: { items: Project[] }) {
+export function ProjectList({ items, text }: { items: Project[]; text: SheetText }) {
    return (
       <div className="flex flex-col gap-4">
          {items.map((x, i) => (
             <div key={i}>
                <EntryHead
-                  title={x.name || "Tên dự án"}
+                  title={x.name || text.projectName}
                   subtitle={x.technologies ? x.technologies.split(",").map((t) => t.trim()).filter(Boolean).join(" · ") : undefined}
                />
                {x.description && <div className="mt-1.5"><Paragraph>{x.description}</Paragraph></div>}
@@ -102,12 +103,12 @@ export function ProjectList({ items }: { items: Project[] }) {
    );
 }
 
-export function AttachmentList({ items }: { items: Attachment[] }) {
+export function AttachmentList({ items, text }: { items: Attachment[]; text: SheetText }) {
    return (
       <div className="flex flex-col gap-3">
          {items.map((x, i) => (
             <div key={i}>
-               <EntryHead title={x.name || "Tên chứng chỉ / giải thưởng"} subtitle={x.organization} date={x.yearOrLevel} />
+               <EntryHead title={x.name || text.attachmentName} subtitle={x.organization} date={x.yearOrLevel} />
                {x.description && <div className="mt-1"><Paragraph>{x.description}</Paragraph></div>}
             </div>
          ))}
@@ -130,15 +131,16 @@ export function SkillText({ cvData, separator = " · " }: { cvData: CvData; sepa
  */
 export function standardSections(
    cvData: CvData,
+   text: SheetText,
    opts: { skip?: Array<"summary" | "skills" | "experience" | "education" | "projects" | "attachments"> } = {},
 ): Array<{ key: string; title: string; content: ReactNode }> {
    const skip = new Set(opts.skip ?? []);
    const sections: Array<{ key: string; title: string; content: ReactNode }> = [];
-   if (!skip.has("summary") && cvData.summary) sections.push({ key: "summary", title: "Giới thiệu", content: <Paragraph>{cvData.summary}</Paragraph> });
-   if (!skip.has("experience") && cvData.experiences.length) sections.push({ key: "experience", title: "Kinh nghiệm làm việc", content: <ExperienceList items={cvData.experiences} /> });
-   if (!skip.has("projects") && cvData.projects.length) sections.push({ key: "projects", title: "Dự án", content: <ProjectList items={cvData.projects} /> });
-   if (!skip.has("education") && cvData.educations.length) sections.push({ key: "education", title: "Học vấn", content: <EducationList items={cvData.educations} /> });
-   if (!skip.has("skills") && cvData.skills.length) sections.push({ key: "skills", title: "Kỹ năng", content: <SkillText cvData={cvData} /> });
-   if (!skip.has("attachments") && cvData.attachments?.length) sections.push({ key: "attachments", title: "Chứng chỉ & Giải thưởng", content: <AttachmentList items={cvData.attachments} /> });
+   if (!skip.has("summary") && cvData.summary) sections.push({ key: "summary", title: text.summary, content: <Paragraph>{cvData.summary}</Paragraph> });
+   if (!skip.has("experience") && cvData.experiences.length) sections.push({ key: "experience", title: text.experience, content: <ExperienceList items={cvData.experiences} text={text} /> });
+   if (!skip.has("projects") && cvData.projects.length) sections.push({ key: "projects", title: text.projects, content: <ProjectList items={cvData.projects} text={text} /> });
+   if (!skip.has("education") && cvData.educations.length) sections.push({ key: "education", title: text.education, content: <EducationList items={cvData.educations} text={text} /> });
+   if (!skip.has("skills") && cvData.skills.length) sections.push({ key: "skills", title: text.skills, content: <SkillText cvData={cvData} /> });
+   if (!skip.has("attachments") && cvData.attachments?.length) sections.push({ key: "attachments", title: text.attachments, content: <AttachmentList items={cvData.attachments} text={text} /> });
    return sections;
 }

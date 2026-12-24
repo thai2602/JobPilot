@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import { useJobText } from "../../i18n/useJobText";
 import { AlertTriangle, ArrowUpRight, Building2, CheckCircle2, SlidersHorizontal, X } from "lucide-react";
 import { companiesApi, type CompanySort } from "../../services/companiesApi";
 import styles from "./CompaniesPage.module.css";
@@ -15,15 +17,16 @@ import {
    type CompanyFilters,
 } from "./useCompanyDirectory";
 
-const sortLabels: Record<CompanySort, string> = {
-   featured: "Nổi bật",
-   recent: "Mới cập nhật",
-   name: "Tên A–Z",
-};
+const SORT_OPTIONS: CompanySort[] = ["featured", "recent", "name"];
 
 type HeroStats = { companies: number; hiring: number; fields: number };
 
 export default function CompaniesPage() {
+   const t = useTranslations("companies.page");
+   const sortText = useTranslations("companies.sort");
+   const regionText = useTranslations("companies.region");
+   const sizeText = useTranslations("companies.size");
+   const text = useJobText();
    // null cho tới khi đọc xong URL, để không tải trang đầu hai lần
    const [filters, setFilters] = useState<CompanyFilters | null>(null);
    const [searchTerm, setSearchTerm] = useState("");
@@ -71,14 +74,11 @@ export default function CompaniesPage() {
       setFilters((current) => ({ ...emptyCompanyFilters, sort: current?.sort ?? "featured" }));
    };
 
-   const labelOf = (options: { value: string; label: string }[] | undefined, value: string) =>
-      options?.find((option) => option.value === value)?.label ?? value;
-
    const activeChips: { key: string; label: string; remove: () => void }[] = [];
    if (filters?.search) activeChips.push({ key: "search", label: `“${filters.search}”`, remove: () => { setSearchTerm(""); updateFilters({ search: "" }); } });
-   if (filters?.hiring) activeChips.push({ key: "hiring", label: "Đang tuyển", remove: () => updateFilters({ hiring: false }) });
-   if (filters?.region) activeChips.push({ key: "region", label: labelOf(facets?.regions, filters.region), remove: () => updateFilters({ region: null }) });
-   if (filters?.size) activeChips.push({ key: "size", label: labelOf(facets?.sizes, filters.size), remove: () => updateFilters({ size: null }) });
+   if (filters?.hiring) activeChips.push({ key: "hiring", label: t("hiringChip"), remove: () => updateFilters({ hiring: false }) });
+   if (filters?.region) activeChips.push({ key: "region", label: regionText(filters.region), remove: () => updateFilters({ region: null }) });
+   if (filters?.size) activeChips.push({ key: "size", label: sizeText(filters.size), remove: () => updateFilters({ size: null }) });
    if (filters?.industry) activeChips.push({ key: "industry", label: filters.industry, remove: () => updateFilters({ industry: null }) });
 
    const isInitialLoading = loading && companies.length === 0;
@@ -97,25 +97,25 @@ export default function CompaniesPage() {
          <section ref={directoryRef} id="company-directory" className={styles.directory} aria-labelledby="company-directory-title">
             <header className={styles.directoryHeader}>
                <div>
-                  <span className={styles.sectionEyebrow}>Danh bạ doanh nghiệp</span>
-                  <h2 id="company-directory-title">Khám phá công ty phù hợp</h2>
+                  <span className={styles.sectionEyebrow}>{t("eyebrow")}</span>
+                  <h2 id="company-directory-title">{t("title")}</h2>
                   <p role="status" aria-live="polite">
                      {isInitialLoading
-                        ? "Đang tải danh sách doanh nghiệp..."
+                        ? t("loading")
                         : error
-                           ? "Chưa tải được danh sách."
-                           : `Tìm thấy ${total.toLocaleString("vi-VN")} doanh nghiệp${activeCount ? " phù hợp bộ lọc" : ""}.`}
+                           ? t("notLoaded")
+                           : t(activeCount ? "foundFiltered" : "found", { count: text.number(total) })}
                   </p>
                </div>
                <label className={styles.sortControl}>
                   <SlidersHorizontal aria-hidden="true" />
-                  <span>Sắp xếp</span>
+                  <span>{t("sortBy")}</span>
                   <select
                      value={filters?.sort ?? "featured"}
                      onChange={(event) => updateFilters({ sort: event.target.value as CompanySort })}
                   >
-                     {(Object.keys(sortLabels) as CompanySort[]).map((sort) => (
-                        <option key={sort} value={sort}>{sortLabels[sort]}</option>
+                     {SORT_OPTIONS.map((sort) => (
+                        <option key={sort} value={sort}>{sortText(sort)}</option>
                      ))}
                   </select>
                </label>
@@ -132,14 +132,14 @@ export default function CompaniesPage() {
 
                <div className="min-w-0">
                   {activeChips.length > 0 && (
-                     <ul className="flex flex-wrap items-center gap-2" aria-label="Bộ lọc đang áp dụng">
+                     <ul className="flex flex-wrap items-center gap-2" aria-label={t("activeFilters")}>
                         {activeChips.map((chip) => (
                            <li key={chip.key}>
                               <button
                                  type="button"
                                  onClick={chip.remove}
                                  className="inline-flex max-w-[260px] items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[12px] font-bold text-emerald-800 hover:bg-emerald-100 cursor-pointer"
-                                 aria-label={`Bỏ lọc ${chip.label}`}
+                                 aria-label={t("removeFilter", { label: chip.label })}
                               >
                                  <span className="truncate">{chip.label}</span>
                                  <X className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -152,9 +152,9 @@ export default function CompaniesPage() {
                   {error && (
                      <div role="alert" className={styles.emptyState}>
                         <div><AlertTriangle aria-hidden="true" /></div>
-                        <h3>Không tải được danh sách công ty</h3>
+                        <h3>{t("loadFailed")}</h3>
                         <p>{error}</p>
-                        <button type="button" onClick={retry}>Thử lại</button>
+                        <button type="button" onClick={retry}>{t("retry")}</button>
                      </div>
                   )}
 
@@ -181,16 +181,16 @@ export default function CompaniesPage() {
                   {!loading && !error && companies.length === 0 && (
                      <div className={styles.emptyState}>
                         <div><Building2 aria-hidden="true" /></div>
-                        <h3>Chưa tìm thấy công ty phù hợp</h3>
-                        <p>Thử bỏ bớt bộ lọc hoặc tìm bằng một từ khóa khác.</p>
-                        <button type="button" onClick={clearFilters}>Xóa bộ lọc</button>
+                        <h3>{t("emptyTitle")}</h3>
+                        <p>{t("emptyHint")}</p>
+                        <button type="button" onClick={clearFilters}>{t("clearFilters")}</button>
                      </div>
                   )}
 
                   {!isInitialLoading && !error && hasMore && (
                      <div className={styles.loadMoreWrap}>
                         <button type="button" onClick={loadMore} disabled={loading} className={styles.loadMoreButton}>
-                           {loading ? "Đang tải doanh nghiệp..." : `Xem thêm công ty (${companies.length}/${total})`}
+                           {loading ? t("loadingMore") : t("loadMore", { shown: companies.length, total })}
                            {!loading && <ArrowUpRight aria-hidden="true" />}
                         </button>
                      </div>
@@ -198,7 +198,7 @@ export default function CompaniesPage() {
 
                   {!hasMore && !error && companies.length > 0 && (
                      <div className={styles.endState}>
-                        <CheckCircle2 aria-hidden="true" /> Bạn đã xem hết {total} doanh nghiệp phù hợp
+                        <CheckCircle2 aria-hidden="true" /> {t("seenAll", { total })}
                      </div>
                   )}
                </div>

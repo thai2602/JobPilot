@@ -1,3 +1,4 @@
+import { serviceMessage } from "../i18n/serviceMessages";
 import { apiRequest } from "./httpClient";
 
 export interface ApiCvSkill {
@@ -207,7 +208,7 @@ export const cvApi = {
 
   extract(file: File): Promise<ExtractedCv> {
     if (!file.name.toLowerCase().endsWith(".pdf")) {
-      throw new Error("Hiện tại hệ thống chỉ hỗ trợ trích xuất CV định dạng PDF.");
+      throw new Error(serviceMessage("pdfOnly"));
     }
     const formData = new FormData();
     formData.append("file", file);

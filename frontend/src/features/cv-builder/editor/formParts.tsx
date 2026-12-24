@@ -1,5 +1,6 @@
 import type React from "react";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { useTranslations } from "next-intl";
 import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
 import { useCvContext, type CvData } from "../CvContext";
 
@@ -118,12 +119,13 @@ export function ItemList<T>({ items, itemName, addLabel, emptyText, inline = fal
   onRemove: (index: number) => void;
   renderItem: (item: T, index: number) => React.ReactNode;
 }) {
+  const t = useTranslations("cvEditor.list");
   const removeButton = (index: number) => (
     <button
       type="button"
       onClick={() => onRemove(index)}
-      aria-label={`Xóa ${itemName.toLowerCase()} ${index + 1}`}
-      title="Xóa"
+      aria-label={t("removeItem", { item: itemName.toLowerCase(), index: index + 1 })}
+      title={t("remove")}
       className="shrink-0 cursor-pointer rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
     >
       <Trash2 className="h-4 w-4" />

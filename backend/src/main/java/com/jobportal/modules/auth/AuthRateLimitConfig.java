@@ -1,5 +1,6 @@
 package com.jobportal.modules.auth;
 
+import org.springframework.context.MessageSource;
 import com.jobportal.modules.chatbot.config.ChatbotRateLimitInterceptor;
 import com.jobportal.modules.chatbot.config.ChatbotRateLimitProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -15,8 +16,11 @@ public class AuthRateLimitConfig implements WebMvcConfigurer {
 
     private final AuthRateLimitProperties properties;
 
-    public AuthRateLimitConfig(AuthRateLimitProperties properties) {
+    private final MessageSource messages;
+
+    public AuthRateLimitConfig(AuthRateLimitProperties properties, MessageSource messages) {
         this.properties = properties;
+        this.messages = messages;
     }
 
     @Override
@@ -25,7 +29,7 @@ public class AuthRateLimitConfig implements WebMvcConfigurer {
         limits.setEnabled(properties.isEnabled());
         limits.setAnonymous(new ChatbotRateLimitProperties.Limit(properties.getPerMinute(), properties.getPerDay()));
         registry.addInterceptor(new ChatbotRateLimitInterceptor(limits, null, Clock.systemUTC(),
-                        "Bạn đã thử quá nhiều lần. Vui lòng thử lại sau."))
+                        messages, "auth.rateLimit"))
                 .addPathPatterns("/api/auth/login", "/api/auth/register", "/api/auth/google");
     }
 }

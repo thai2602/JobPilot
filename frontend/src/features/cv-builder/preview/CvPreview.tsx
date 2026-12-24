@@ -1,8 +1,11 @@
 import { FileText } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import type { CvData } from "../CvContext";
 import ClassicTemplate from "./ClassicTemplate";
 import CreativeTemplate from "./CreativeTemplate";
 import ExecutiveTemplate from "./ExecutiveTemplate";
 import TechProTemplate from "./TechProTemplate";
+import { SHEET_TEXT, toCvLanguage } from "./sheetText";
 import { hasAnySection, type TemplateProps } from "./templateShared";
 
 const templates: Record<string, (props: TemplateProps) => JSX.Element> = {
@@ -13,7 +16,10 @@ const templates: Record<string, (props: TemplateProps) => JSX.Element> = {
 };
 
 /** Bản xem trước CV theo mẫu đang chọn; CV trống thì hiện hướng dẫn. */
-export default function CvPreview({ cvData }: TemplateProps) {
+export default function CvPreview({ cvData }: { cvData: CvData }) {
+  const t = useTranslations("cvPreview");
+  const locale = useLocale();
+  const language = cvData.language ?? toCvLanguage(locale);
   const hasSections = hasAnySection(cvData);
 
   if (!hasSections && !cvData.fullName && !cvData.jobTitle && !cvData.summary) {
@@ -21,12 +27,12 @@ export default function CvPreview({ cvData }: TemplateProps) {
       <div className="flex flex-col items-center justify-center py-32 opacity-40">
         <FileText className="w-20 h-20 mb-5 text-slate-500" />
         <p className="text-slate-500 text-[14px] font-semibold text-center leading-relaxed">
-          Bản xem trước CV<br />Hãy điền thông tin vào biểu mẫu để hiển thị.
+          {t("emptyTitle")}<br />{t("emptyHint")}
         </p>
       </div>
     );
   }
 
   const Template = templates[cvData.template || "chuan"];
-  return Template ? <Template cvData={cvData} /> : null;
+  return Template ? <div lang={language}><Template cvData={cvData} text={SHEET_TEXT[language]} /></div> : null;
 }

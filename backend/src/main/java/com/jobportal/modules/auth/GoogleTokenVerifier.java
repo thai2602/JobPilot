@@ -40,7 +40,7 @@ public class GoogleTokenVerifier {
     public String verifyAndGetEmail(String idToken) {
         // Không có client ID thì không kiểm tra được aud: token cấp cho app khác cũng sẽ lọt qua
         if (googleClientId == null || googleClientId.isBlank()) {
-            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "Đăng nhập Google chưa được cấu hình");
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "auth.google.notConfigured");
         }
 
         JsonNode tokenInfo = fetchTokenInfo(idToken);
@@ -49,12 +49,12 @@ public class GoogleTokenVerifier {
         boolean emailVerified = "true".equalsIgnoreCase(tokenInfo.path("email_verified").asText("false"));
 
         if (email == null || !emailVerified) {
-            throw new UnauthorizedException("Không xác minh được email Google");
+            throw new UnauthorizedException("auth.google.emailUnverified");
         }
         // Token phải được cấp cho chính client ID của JobPilot
         if (!googleClientId.equals(aud)) {
             log.warn("Google token audience mismatch (aud={})", aud);
-            throw new UnauthorizedException("Google client id không khớp");
+            throw new UnauthorizedException("auth.google.clientMismatch");
         }
         return email;
     }
@@ -68,14 +68,14 @@ public class GoogleTokenVerifier {
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200) {
                 log.info("Google tokeninfo rejected token (status {})", response.statusCode());
-                throw new UnauthorizedException("Google token không hợp lệ hoặc đã hết hạn");
+                throw new UnauthorizedException("auth.google.invalidToken");
             }
             return objectMapper.readTree(response.body());
         } catch (IOException ex) {
-            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Đăng nhập Google thất bại", ex);
+            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "auth.google.failed", ex);
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
-            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Đăng nhập Google thất bại", ex);
+            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "auth.google.failed", ex);
         }
     }
 }

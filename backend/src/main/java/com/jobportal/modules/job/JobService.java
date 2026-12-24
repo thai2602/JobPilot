@@ -55,6 +55,6 @@ public class JobService {
     }
 
     private static NotFoundException jobNotFound() {
-        return new NotFoundException("Không tìm thấy công việc");
+        return new NotFoundException("job.notFound");
     }
 }

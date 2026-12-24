@@ -1,4 +1,5 @@
 import { Search, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 type Props = {
    searchTerm: string;
@@ -8,16 +9,18 @@ type Props = {
 };
 
 export default function JobSearchHero({ searchTerm, onSearchChange, onSubmit }: Props) {
+   const t = useTranslations("jobs.hero");
+
    return (
       <section className="relative overflow-hidden rounded-[20px] border border-slate-200 bg-white px-5 py-8 shadow-[0_4px_20px_rgba(0,0,0,0.06)] md:px-12 md:py-10">
          <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-emerald-500/15 blur-3xl" />
 
          <div className="relative max-w-3xl mx-auto text-center space-y-4">
             <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900 leading-tight">
-               Tìm việc làm phù hợp với bạn
+               {t("title")}
             </h1>
             <p className="text-sm sm:text-[15px] text-slate-600">
-               Tìm theo vị trí, công ty hoặc kỹ năng, rồi thu hẹp bằng bộ lọc.
+               {t("lead")}
             </p>
 
             <form
@@ -32,8 +35,8 @@ export default function JobSearchHero({ searchTerm, onSearchChange, onSubmit }: 
                   <Search className="w-5 h-5 text-slate-500 shrink-0" aria-hidden="true" />
                   <input
                      type="search"
-                     aria-label="Tìm việc làm"
-                     placeholder="Vị trí, công ty hoặc kỹ năng..."
+                     aria-label={t("searchLabel")}
+                     placeholder={t("placeholder")}
                      value={searchTerm}
                      onChange={(e) => onSearchChange(e.target.value)}
                      className="bg-transparent border-none outline-none text-slate-900 text-[14.5px] w-full py-2 placeholder:text-slate-500 font-medium"
@@ -42,7 +45,7 @@ export default function JobSearchHero({ searchTerm, onSearchChange, onSubmit }: 
                      <button
                         type="button"
                         onClick={() => onSearchChange("")}
-                        aria-label="Xoá từ khoá"
+                        aria-label={t("clear")}
                         className="p-1.5 text-slate-500 hover:text-slate-700 transition-colors cursor-pointer"
                      >
                         <X className="w-4 h-4" />
@@ -53,7 +56,7 @@ export default function JobSearchHero({ searchTerm, onSearchChange, onSubmit }: 
                   type="submit"
                   className="px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-[14px] rounded-xl transition-colors shadow-sm cursor-pointer shrink-0"
                >
-                  Tìm kiếm
+                  {t("submit")}
                </button>
             </form>
          </div>

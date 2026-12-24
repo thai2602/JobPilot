@@ -1,6 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import { useJobText } from "../../i18n/useJobText";
 import {
    companiesApi,
+   type ApiCompany,
    type CompanyDirectoryResponse,
    type CompanyRegion,
    type CompanySizeGroup,
@@ -76,11 +79,21 @@ const toParams = (filters: CompanyFilters, offset: number) => ({
  * "Xem thêm" nối thêm trang sau với cùng bộ lọc.
  */
 export function useCompanyDirectory(filters: CompanyFilters | null) {
-   const [companies, setCompanies] = useState<CompanyItem[]>([]);
+   const [apiCompanies, setApiCompanies] = useState<ApiCompany[]>([]);
+   const text = useJobText();
+   const companyText = useTranslations("companyData");
+   const t = useTranslations("companies.page");
+   // Dựng lại khi đổi ngôn ngữ mà không cần tải lại dữ liệu
+   const companies: CompanyItem[] = useMemo(
+      () => apiCompanies.map((company) => mapApiCompany(company, companyText, text)),
+      [apiCompanies, companyText, text],
+   );
    const [total, setTotal] = useState(0);
    const [facets, setFacets] = useState<CompanyDirectoryResponse["facets"] | null>(null);
    const [loading, setLoading] = useState(true);
-   const [error, setError] = useState<string | null>(null);
+   // message rỗng nghĩa là dùng câu báo lỗi mặc định theo ngôn ngữ
+   const [failure, setFailure] = useState<{ message: string; more: boolean } | null>(null);
+   const error = failure === null ? null : failure.message || t(failure.more ? "loadMoreFailed" : "loadFailedDetail");
    const [reloadKey, setReloadKey] = useState(0);
    // Bỏ kết quả của request cũ khi bộ lọc đã đổi
    const requestId = useRef(0);
@@ -94,20 +107,20 @@ export function useCompanyDirectory(filters: CompanyFilters | null) {
       if (!filters) return;
       const id = ++requestId.current;
       setLoading(true);
-      setError(null);
+      setFailure(null);
       fetchPage(0)
          .then((data) => {
             if (id !== requestId.current) return;
-            setCompanies(data.items.map(mapApiCompany));
+            setApiCompanies(data.items);
             setTotal(data.total);
             setFacets(data.facets);
          })
          .catch((err: unknown) => {
             if (id !== requestId.current) return;
             console.error("Không tải được danh sách công ty:", err);
-            setCompanies([]);
+            setApiCompanies([]);
             setTotal(0);
-            setError(err instanceof Error ? err.message : "Không tải được danh sách công ty.");
+            setFailure({ message: err instanceof Error ? err.message : "", more: false });
          })
          .finally(() => {
             if (id === requestId.current) setLoading(false);
@@ -120,17 +133,17 @@ export function useCompanyDirectory(filters: CompanyFilters | null) {
       if (loading || !hasMore) return;
       const id = requestId.current;
       setLoading(true);
-      setError(null);
+      setFailure(null);
       fetchPage(companies.length)
          .then((data) => {
             if (id !== requestId.current) return;
-            setCompanies((current) => [...current, ...data.items.map(mapApiCompany)]);
+            setApiCompanies((current) => [...current, ...data.items]);
             setTotal(data.total);
          })
          .catch((err: unknown) => {
             if (id !== requestId.current) return;
             console.error("Không tải thêm được công ty:", err);
-            setError(err instanceof Error ? err.message : "Không tải thêm được công ty.");
+            setFailure({ message: err instanceof Error ? err.message : "", more: true });
          })
          .finally(() => {
             if (id === requestId.current) setLoading(false);

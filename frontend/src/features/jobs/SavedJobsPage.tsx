@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { Loader2, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import { JOB_TYPES, useJobText, type JobText } from "../../i18n/useJobText";
 import { savedJobsApi, type ApiSavedJob } from "../../services/savedJobsApi";
 import { readAuthUser, subscribeAuthUserChange } from "../../utils/auth";
-import { toVietnameseJobTitle } from "../../utils/jobTitle";
 import { generateSlug } from "../../utils/slug";
 
 const SAVED_JOBS_STORAGE_KEY = "jobpilot_saved_jobs";
@@ -21,7 +22,11 @@ type SavedJobItem = {
   title: string;
   company: string;
   place?: string;
+  /** Chữ đã định dạng sẵn, chỉ có ở tin lưu từ bản cũ */
   salary?: string;
+  salaryMin?: number | null;
+  salaryMax?: number | null;
+  /** Mã hình thức (FULL_TIME...) hoặc chữ tiếng Việt ở tin lưu từ bản cũ */
   type?: string;
   savedAt?: string;
 };
@@ -40,32 +45,17 @@ const parseServerId = (id: string): number | undefined => {
   return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined;
 };
 
-const formatJobType = (value?: string): string | undefined => {
-  if (!value) return undefined;
-
-  const labels: Record<string, string> = {
-    FULL_TIME: "Toàn thời gian",
-    PART_TIME: "Bán thời gian",
-    CONTRACT: "Hợp đồng",
-    INTERNSHIP: "Thực tập",
-    REMOTE: "Làm việc từ xa",
-    HYBRID: "Làm việc linh hoạt",
-  };
-
-  return labels[value.toUpperCase()] ?? value;
+const LEGACY_TYPES: Record<string, string> = {
+  "Toàn thời gian": "FULL_TIME",
+  "Bán thời gian": "PART_TIME",
+  "Hợp đồng": "CONTRACT",
+  "Thực tập": "INTERNSHIP",
+  "Làm việc từ xa": "REMOTE",
+  "Làm việc linh hoạt": "HYBRID",
 };
 
-const formatSalary = (minimum?: number, maximum?: number): string => {
-  const formatMillions = (value: number) => {
-    const millions = value / 1_000_000;
-    return Number.isInteger(millions) ? String(millions) : millions.toFixed(1).replace(".", ",");
-  };
-
-  if (minimum && maximum) return `${formatMillions(minimum)}–${formatMillions(maximum)} triệu`;
-  if (minimum) return `Từ ${formatMillions(minimum)} triệu`;
-  if (maximum) return `Đến ${formatMillions(maximum)} triệu`;
-  return "Thỏa thuận";
-};
+/** null nghĩa là tin không công bố mức đó; undefined là bản ghi không có số liệu. */
+const asAmount = (value: unknown): number | null | undefined => (value === null ? null : asNumber(value));
 
 const normalizeCachedJob = (value: unknown, index: number): SavedJobItem | null => {
   if (!value || typeof value !== "object") return null;
@@ -74,7 +64,7 @@ const normalizeCachedJob = (value: unknown, index: number): SavedJobItem | null 
   const title = asNonEmptyString(raw.title);
   if (!title) return null;
 
-  const company = asNonEmptyString(raw.company) ?? "Công ty chưa cập nhật";
+  const company = asNonEmptyString(raw.company) ?? "";
   const suppliedId = asNonEmptyString(raw.id) ?? (typeof raw.id === "number" ? String(raw.id) : undefined);
   const generatedId = `local-${generateSlug(`${title}-${company}`) || "saved-job"}-${index}`;
   const id = suppliedId ?? generatedId;
@@ -88,7 +78,9 @@ const normalizeCachedJob = (value: unknown, index: number): SavedJobItem | null 
     company,
     place: asNonEmptyString(raw.place) ?? asNonEmptyString(raw.locationCity),
     salary: asNonEmptyString(raw.salary),
-    type: formatJobType(asNonEmptyString(raw.type) ?? asNonEmptyString(raw.jobType)),
+    salaryMin: asAmount(raw.salaryMin),
+    salaryMax: asAmount(raw.salaryMax),
+    type: asNonEmptyString(raw.type) ?? asNonEmptyString(raw.jobType),
     savedAt: asNonEmptyString(raw.savedAt),
   };
 };
@@ -118,10 +110,11 @@ const mapApiSavedJob = (savedJob: ApiSavedJob): SavedJobItem => ({
   jobId: savedJob.job.id,
   slug: savedJob.job.slug,
   title: savedJob.job.title,
-  company: savedJob.job.company?.name?.trim() || "Công ty chưa cập nhật",
+  company: savedJob.job.company?.name?.trim() || "",
   place: savedJob.job.locationCity,
-  salary: formatSalary(savedJob.job.salaryMin, savedJob.job.salaryMax),
-  type: formatJobType(savedJob.job.jobType),
+  salaryMin: savedJob.job.salaryMin ?? null,
+  salaryMax: savedJob.job.salaryMax ?? null,
+  type: savedJob.job.jobType,
   savedAt: savedJob.savedAt,
 });
 
@@ -148,12 +141,17 @@ const writeCachedSavedJobs = (items: SavedJobItem[]) => {
   localStorage.setItem(SAVED_JOBS_STORAGE_KEY, JSON.stringify(cacheItems));
 };
 
-const formatSavedDate = (value?: string): string => {
+const formatSavedDate = (value: string | undefined, text: JobText): string => {
   if (!value) return "";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat(text.locale === "en" ? "en-GB" : "vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }).format(date);
+};
 
-  return new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }).format(date);
+const salaryLabel = (item: SavedJobItem, text: JobText): string | undefined => {
+  if (item.salary) return item.salary;
+  if (item.salaryMin === undefined && item.salaryMax === undefined) return undefined;
+  return text.salary(item.salaryMin, item.salaryMax);
 };
 
 const getJobHref = (item: SavedJobItem): string => {
@@ -165,9 +163,11 @@ const primaryBtn = "inline-flex items-center justify-center gap-2 rounded-xl bg-
 const outlineBtn = "inline-flex h-10 shrink-0 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-[13.5px] font-bold text-slate-900 transition-colors hover:bg-slate-50";
 
 function LoadingRows() {
+  const t = useTranslations("saved");
+
   return (
     <div className="mt-6 divide-y divide-slate-200" role="status">
-      <span className="sr-only">Đang tải việc làm đã lưu</span>
+      <span className="sr-only">{t("loading")}</span>
       {[0, 1, 2].map((item) => (
         <div key={item} className="animate-pulse py-5">
           <div className="h-4 w-2/3 rounded bg-slate-100" />
@@ -180,10 +180,14 @@ function LoadingRows() {
 }
 
 export default function SavedJobsPage() {
+  const t = useTranslations("saved");
+  const text = useJobText();
   const [authState, setAuthState] = useState<AuthState>("checking");
   const [savedJobs, setSavedJobs] = useState<SavedJobItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState("");
+  // null: không lỗi; chuỗi rỗng: lỗi không kèm thông báo từ máy chủ
+  const [syncFailure, setSyncFailure] = useState<string | null>(null);
+  const loadError = syncFailure === null ? "" : syncFailure ? t("syncFailedDetail", { message: syncFailure }) : t("syncFailed");
   const [actionError, setActionError] = useState("");
   const [announcement, setAnnouncement] = useState("");
   const [removingId, setRemovingId] = useState<string | null>(null);
@@ -193,7 +197,7 @@ export default function SavedJobsPage() {
     const requestId = ++requestIdRef.current;
     const cachedJobs = readCachedSavedJobs();
     setSavedJobs(cachedJobs);
-    setLoadError("");
+    setSyncFailure(null);
     setActionError("");
 
     if (!authenticated) {
@@ -213,11 +217,7 @@ export default function SavedJobsPage() {
       window.dispatchEvent(new Event(DATA_UPDATED_EVENT));
     } catch (error) {
       if (requestId !== requestIdRef.current) return;
-      setLoadError(
-        error instanceof Error && error.message.trim()
-          ? `Không thể đồng bộ với máy chủ: ${error.message}`
-          : "Không thể đồng bộ việc làm đã lưu. Dữ liệu trên thiết bị vẫn được giữ nguyên.",
-      );
+      setSyncFailure(error instanceof Error ? error.message.trim() : "");
     } finally {
       if (requestId === requestIdRef.current) setLoading(false);
     }
@@ -268,12 +268,12 @@ export default function SavedJobsPage() {
       setSavedJobs(updatedJobs);
       writeCachedSavedJobs(updatedJobs);
       window.dispatchEvent(new Event(DATA_UPDATED_EVENT));
-      setAnnouncement(`Đã bỏ lưu “${toVietnameseJobTitle(item.title)}”.`);
+      setAnnouncement(t("removed", { title: text.title(item.title) }));
     } catch (error) {
       setActionError(
         error instanceof Error && error.message.trim()
-          ? `Không thể bỏ lưu: ${error.message}`
-          : "Không thể bỏ lưu công việc. Vui lòng thử lại.",
+          ? t("removeFailedDetail", { message: error.message })
+          : t("removeFailed"),
       );
     } finally {
       setRemovingId(null);
@@ -287,35 +287,37 @@ export default function SavedJobsPage() {
     <section className="rounded-[32px] bg-white px-5 py-8 shadow-sm ring-1 ring-slate-200/70 sm:px-8 md:px-12 md:py-12" aria-busy={loading}>
       <header className="flex flex-col gap-5 border-b border-slate-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-slate-950">Việc làm đã lưu</h1>
+          <h1 className="text-3xl font-black tracking-tight text-slate-950">{t("title")}</h1>
           <p className="mt-2 text-[15px] text-slate-600">
-            {showInitialLoading ? "Các tin bạn đã đánh dấu." : `${savedJobs.length} việc đã lưu.`}
+            {showInitialLoading ? t("subtitle") : t("count", { count: savedJobs.length })}
           </p>
         </div>
-        <Link href="/tim-viec" className={primaryBtn}>Tìm thêm việc</Link>
+        <Link href="/tim-viec" className={primaryBtn}>{t("findMore")}</Link>
       </header>
 
       {authState === "guest" && (
         <p className="mt-6 rounded-xl bg-slate-50 px-4 py-3 text-[14px] leading-6 text-slate-600">
-          Danh sách đang được lưu trên thiết bị này.{" "}
-          <Link href="/dang-nhap?next=%2Fviec-lam-da-luu" className="font-bold text-[#0f4c51] underline underline-offset-2">
-            Đăng nhập
-          </Link>{" "}
-          để đồng bộ với tài khoản.
+          {t.rich("guestNotice", {
+            login: (chunks) => (
+              <Link href="/dang-nhap?next=%2Fviec-lam-da-luu" className="font-bold text-[#0f4c51] underline underline-offset-2">
+                {chunks}
+              </Link>
+            ),
+          })}
         </p>
       )}
 
       {loading && savedJobs.length > 0 && (
         <p role="status" className="mt-6 flex items-center gap-2 text-[13.5px] font-medium text-slate-500">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          Đang đồng bộ với tài khoản của bạn…
+          {t("syncing")}
         </p>
       )}
 
       {loadError && savedJobs.length > 0 && (
         <div role="alert" className="mt-6 flex flex-col gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[14px] font-medium leading-6 text-rose-700">{loadError} Đang hiển thị dữ liệu gần nhất trên thiết bị.</p>
-          <button type="button" onClick={retry} className={outlineBtn}>Thử lại</button>
+          <p className="text-[14px] font-medium leading-6 text-rose-700">{t("showingLocal", { error: loadError })}</p>
+          <button type="button" onClick={retry} className={outlineBtn}>{t("retry")}</button>
         </div>
       )}
 
@@ -329,23 +331,28 @@ export default function SavedJobsPage() {
         <LoadingRows />
       ) : loadError && savedJobs.length === 0 ? (
         <div role="alert" className="py-20 text-center">
-          <p className="text-[17px] font-bold text-slate-950">Chưa thể tải danh sách đã lưu</p>
+          <p className="text-[17px] font-bold text-slate-950">{t("loadFailed")}</p>
           <p className="mx-auto mt-2 max-w-xl text-[14px] leading-6 text-rose-700">{loadError}</p>
-          <button type="button" onClick={retry} className={`${primaryBtn} mt-5`}>Thử tải lại</button>
+          <button type="button" onClick={retry} className={`${primaryBtn} mt-5`}>{t("reload")}</button>
         </div>
       ) : savedJobs.length === 0 ? (
         <div className="py-20 text-center">
-          <p className="text-[17px] font-bold text-slate-950">Bạn chưa lưu công việc nào</p>
-          <p className="mt-2 text-[14px] text-slate-600">Bấm biểu tượng lưu ở một tin tuyển dụng để xem lại sau.</p>
-          <Link href="/tim-viec" className={`${primaryBtn} mt-5`}>Khám phá việc làm</Link>
+          <p className="text-[17px] font-bold text-slate-950">{t("emptyTitle")}</p>
+          <p className="mt-2 text-[14px] text-slate-600">{t("emptyHint")}</p>
+          <Link href="/tim-viec" className={`${primaryBtn} mt-5`}>{t("explore")}</Link>
         </div>
       ) : (
         <ul className="mt-2 divide-y divide-slate-200">
           {savedJobs.map((item) => {
             const jobHref = getJobHref(item);
-            const title = toVietnameseJobTitle(item.title);
-            const savedDate = formatSavedDate(item.savedAt);
-            const details = [item.place, item.type].filter(Boolean).join(" · ");
+            const title = text.title(item.title);
+            const savedDate = formatSavedDate(item.savedAt, text);
+            const salary = salaryLabel(item, text);
+            const typeCode = item.type ? LEGACY_TYPES[item.type] ?? item.type.toUpperCase() : "";
+            const type = typeCode === "REMOTE" ? t("remoteType")
+              : typeCode === "HYBRID" ? t("hybridType")
+                : (JOB_TYPES as readonly string[]).includes(typeCode) ? text.jobType(typeCode) : item.type;
+            const details = [item.place && text.city(item.place), type].filter(Boolean).join(" · ");
 
             return (
               <li key={item.id} className="flex flex-col gap-3 py-5 md:flex-row md:items-center md:gap-6">
@@ -353,22 +360,22 @@ export default function SavedJobsPage() {
                   <h2 className="text-[17px] font-bold leading-6 text-slate-950">
                     <Link href={jobHref} className="transition-colors hover:text-[#0f4c51] hover:underline">{title}</Link>
                   </h2>
-                  <p className="mt-1 text-[14px] text-slate-700">{item.company}</p>
+                  <p className="mt-1 text-[14px] text-slate-700">{item.company || t("unknownCompany")}</p>
                   <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13.5px] text-slate-500">
-                    {item.salary && <span className="font-bold text-[#0f4c51]">{item.salary}</span>}
+                    {salary && <span className="font-bold text-[#0f4c51]">{salary}</span>}
                     {details && <span>{details}</span>}
                   </p>
                 </div>
 
                 <div className="flex items-center gap-2 md:shrink-0">
-                  {savedDate && <span className="mr-auto text-[12.5px] text-slate-500 md:mr-3">Lưu {savedDate}</span>}
-                  <Link href={jobHref} className={`${outlineBtn} ${savedDate ? "" : "mr-auto md:mr-0"}`}>Xem chi tiết</Link>
+                  {savedDate && <span className="mr-auto text-[12.5px] text-slate-500 md:mr-3">{t("savedOn", { date: savedDate })}</span>}
+                  <Link href={jobHref} className={`${outlineBtn} ${savedDate ? "" : "mr-auto md:mr-0"}`}>{t("details")}</Link>
                   <button
                     type="button"
                     onClick={() => void handleRemove(item)}
                     disabled={Boolean(removingId)}
-                    aria-label={`Bỏ lưu ${title}`}
-                    title="Bỏ lưu"
+                    aria-label={t("removeLabel", { title })}
+                    title={t("remove")}
                     className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-xl text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950 disabled:cursor-wait disabled:opacity-50"
                   >
                     {removingId === item.id

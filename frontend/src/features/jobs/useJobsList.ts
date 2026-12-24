@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { jobsApi } from "../../services/jobsApi";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import { useJobText } from "../../i18n/useJobText";
+import { jobsApi, type ApiJob } from "../../services/jobsApi";
 import { locationOptions, mapApiJob, type Job } from "./jobMapping";
 
 const PAGE_SIZE = 6;
@@ -17,10 +19,16 @@ const EMPTY_FILTERS: JobFilters = { search: "", location: null, jobType: null, l
 export function useJobsList() {
    const [filters, setFilters] = useState<JobFilters>(EMPTY_FILTERS);
    const [debouncedSearch, setDebouncedSearch] = useState("");
-   const [jobs, setJobs] = useState<Job[]>([]);
+   const [apiJobs, setApiJobs] = useState<ApiJob[]>([]);
+   const text = useJobText();
+   const t = useTranslations("jobs");
+   // Dựng lại khi đổi ngôn ngữ mà không cần tải lại dữ liệu
+   const jobs: Job[] = useMemo(() => apiJobs.map((job) => mapApiJob(job, text, t)), [apiJobs, text, t]);
    const [hasMore, setHasMore] = useState(true);
    const [loading, setLoading] = useState(true);
-   const [error, setError] = useState<string | null>(null);
+   // message rỗng nghĩa là dùng câu báo lỗi mặc định theo ngôn ngữ
+   const [failure, setFailure] = useState<{ message: string; more: boolean } | null>(null);
+   const error = failure === null ? null : failure.message || t(failure.more ? "list.loadMoreFailed" : "list.loadFailedDetail");
    const [reloadKey, setReloadKey] = useState(0);
    // Bỏ kết quả của request cũ khi bộ lọc đã đổi
    const requestId = useRef(0);
@@ -52,19 +60,19 @@ export function useJobsList() {
    useEffect(() => {
       const id = ++requestId.current;
       setLoading(true);
-      setError(null);
+      setFailure(null);
       fetchPage(0)
          .then((data) => {
             if (id !== requestId.current) return;
-            setJobs(data.map(mapApiJob));
+            setApiJobs(data);
             setHasMore(data.length === PAGE_SIZE);
          })
          .catch((err: unknown) => {
             if (id !== requestId.current) return;
             console.error("Không tải được danh sách việc làm:", err);
-            setJobs([]);
+            setApiJobs([]);
             setHasMore(false);
-            setError(err instanceof Error ? err.message : "Không tải được danh sách việc làm.");
+            setFailure({ message: err instanceof Error ? err.message : "", more: false });
          })
          .finally(() => {
             if (id === requestId.current) setLoading(false);
@@ -75,17 +83,17 @@ export function useJobsList() {
       if (loading || !hasMore) return;
       const id = requestId.current;
       setLoading(true);
-      setError(null);
+      setFailure(null);
       fetchPage(jobs.length)
          .then((data) => {
             if (id !== requestId.current) return;
-            setJobs((current) => [...current, ...data.map(mapApiJob)]);
+            setApiJobs((current) => [...current, ...data]);
             setHasMore(data.length === PAGE_SIZE);
          })
          .catch((err: unknown) => {
             if (id !== requestId.current) return;
             console.error("Không tải thêm được việc làm:", err);
-            setError(err instanceof Error ? err.message : "Không tải thêm được việc làm.");
+            setFailure({ message: err instanceof Error ? err.message : "", more: true });
          })
          .finally(() => {
             if (id === requestId.current) setLoading(false);

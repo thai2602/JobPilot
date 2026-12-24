@@ -1,3 +1,4 @@
+import { getUiLocale, serviceMessage } from "../i18n/serviceMessages";
 import {
   ApiError,
   apiRequest,
@@ -130,7 +131,7 @@ export function streamChat(
   const body = buildChatRequest(message, conversationId, activeCvId);
 
   const token = getAccessToken();
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  const headers: Record<string, string> = { 'Content-Type': 'application/json', 'Accept-Language': getUiLocale() };
   if (token) headers['Authorization'] = `Bearer ${token}`;
   let settled = false;
 
@@ -138,7 +139,7 @@ export function streamChat(
     if (settled || abortController.signal.aborted) return;
     settled = true;
     if (kind === "done") onDone();
-    else onError(errorMessage || "Lỗi kết nối.");
+    else onError(errorMessage || serviceMessage("connection"));
   };
 
   const processEvent = (rawEvent: string): boolean => {
@@ -186,13 +187,13 @@ export function streamChat(
         const raw = await response.text();
         const { message, details } = extractErrorMessage(
           raw,
-          `Stream API error: ${response.status}`,
+          `${serviceMessage("requestFailed")} (${response.status}).`,
         );
         throw new ApiError(message, response.status, details);
       }
 
       reader = response.body?.getReader();
-      if (!reader) throw new ApiError("Backend không trả về dữ liệu stream.", response.status);
+      if (!reader) throw new ApiError(serviceMessage("noStream"), response.status);
 
       const decoder = new TextDecoder("utf-8");
       let buffer = "";
@@ -216,7 +217,7 @@ export function streamChat(
       if (!settled) finish("done");
     } catch (error) {
       if (abortController.signal.aborted) return;
-      finish("error", error instanceof Error ? error.message : "Không thể kết nối tới chatbot.");
+      finish("error", error instanceof ApiError ? error.message : serviceMessage("chatUnreachable"));
     } finally {
       if (settled) {
         try {

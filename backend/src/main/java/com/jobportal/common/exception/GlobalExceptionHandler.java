@@ -1,5 +1,7 @@
 package com.jobportal.common.exception;
 
+import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.context.MessageSource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
@@ -36,20 +38,27 @@ import java.util.Map;
  *   <li>{@link ApiException} → its own status and message.</li>
  *   <li>Anything else → 500 with a generic message; details go to the log only.</li>
  * </ul>
+ * Messages come from {@code messages*.properties} in the language of the request.
  */
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
-    static final String VALIDATION_FAILED = "Dữ liệu không hợp lệ";
-    static final String INTERNAL_ERROR = "Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.";
+    static final String VALIDATION_FAILED = "error.validation";
+    static final String INTERNAL_ERROR = "error.internal";
+
+    private final MessageSource messages;
+
+    public GlobalExceptionHandler(MessageSource messages) {
+        this.messages = messages;
+    }
 
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<Object> handleApiException(ApiException ex, WebRequest request) {
         if (ex.getStatus().is5xxServerError()) {
             log.error("{} {}: {}", ex.getStatus().value(), path(request), ex.getMessage(), ex);
         }
-        return build(ex.getStatus(), ex.getMessage(), null, request);
+        return build(ex.getStatus(), text(ex.getMessage(), ex.getArgs()), null, request);
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
@@ -57,7 +66,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         Map<String, String> fieldErrors = new LinkedHashMap<>();
         ex.getConstraintViolations().forEach(violation ->
                 fieldErrors.putIfAbsent(violation.getPropertyPath().toString(), violation.getMessage()));
-        return build(HttpStatus.BAD_REQUEST, firstOr(fieldErrors, VALIDATION_FAILED), fieldErrors, request);
+        return build(HttpStatus.BAD_REQUEST, firstOr(fieldErrors, text(VALIDATION_FAILED)), fieldErrors, request);
     }
 
     @ExceptionHandler(AccessDeniedException.class)
@@ -79,7 +88,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Object> handleUnexpected(Exception ex, WebRequest request) {
         log.error("Unhandled exception on {}", path(request), ex);
-        return build(HttpStatus.INTERNAL_SERVER_ERROR, INTERNAL_ERROR, null, request);
+        return build(HttpStatus.INTERNAL_SERVER_ERROR, text(INTERNAL_ERROR), null, request);
     }
 
     @Override
@@ -91,7 +100,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         }
         ex.getBindingResult().getGlobalErrors()
                 .forEach(error -> fieldErrors.putIfAbsent(error.getObjectName(), error.getDefaultMessage()));
-        return build(HttpStatus.BAD_REQUEST, firstOr(fieldErrors, VALIDATION_FAILED), fieldErrors, request);
+        return build(HttpStatus.BAD_REQUEST, firstOr(fieldErrors, text(VALIDATION_FAILED)), fieldErrors, request);
     }
 
     @Override
@@ -103,14 +112,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             result.getResolvableErrors().forEach(error ->
                     fieldErrors.putIfAbsent(name != null ? name : "param", error.getDefaultMessage()));
         });
-        return build(HttpStatus.BAD_REQUEST, firstOr(fieldErrors, VALIDATION_FAILED), fieldErrors, request);
+        return build(HttpStatus.BAD_REQUEST, firstOr(fieldErrors, text(VALIDATION_FAILED)), fieldErrors, request);
     }
 
     @Override
     protected ResponseEntity<Object> handleMaxUploadSizeExceededException(
             MaxUploadSizeExceededException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         return handleExceptionInternal(ex,
-                body(status, "File quá lớn. Vui lòng chọn file PDF tối đa 10 MB.", null, request),
+                body(status, text("error.fileTooLarge"), null, request),
                 headers, status, request);
     }
 
@@ -126,7 +135,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         }
         String message = null;
         if (ex instanceof ResponseStatusException rse) {
-            message = rse.getReason();
+            message = rse.getReason() == null ? null : text(rse.getReason());
         } else if (body instanceof ProblemDetail problem) {
             message = problem.getDetail();
         } else if (ex instanceof ErrorResponse errorResponse) {
@@ -163,15 +172,20 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 .orElse(fallback);
     }
 
-    static String defaultMessage(HttpStatusCode status) {
-        return switch (status.value()) {
-            case 400 -> "Yêu cầu không hợp lệ";
-            case 401 -> "Bạn cần đăng nhập để tiếp tục";
-            case 403 -> "Bạn không có quyền thực hiện thao tác này";
-            case 404 -> "Không tìm thấy dữ liệu yêu cầu";
-            case 409 -> "Dữ liệu bị xung đột, vui lòng thử lại";
-            default -> status.is5xxServerError() ? INTERNAL_ERROR : "Yêu cầu thất bại";
-        };
+    private String defaultMessage(HttpStatusCode status) {
+        return text(switch (status.value()) {
+            case 400 -> "error.badRequest";
+            case 401 -> "error.unauthorized";
+            case 403 -> "error.forbidden";
+            case 404 -> "error.notFound";
+            case 409 -> "error.conflict";
+            default -> status.is5xxServerError() ? INTERNAL_ERROR : "error.requestFailed";
+        });
+    }
+
+    /** Chuỗi không phải khoá (vd. lý do viết thẳng) được giữ nguyên. */
+    private String text(String code, Object... args) {
+        return messages.getMessage(code, args, code, LocaleContextHolder.getLocale());
     }
 
     private static String path(WebRequest request) {

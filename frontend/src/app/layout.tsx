@@ -6,21 +6,26 @@ import GlobalSavedTray from "../components/GlobalSavedTray";
 import FloatingChatbot from "../components/FloatingChatbot";
 import RouteAwareMain from "../components/RouteAwareMain";
 import { Metadata } from "next";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import Script from "next/script";
 
-export const metadata: Metadata = {
-  title: "JobPilot - Tư vấn & Kết nối việc làm",
-  description: "Nền tảng tư vấn và kết nối việc làm, hỗ trợ ứng viên định hướng nghề nghiệp và tối ưu CV.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return { title: t("title"), description: t("description") };
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const locale = await getLocale();
+
   return (
-    <html lang="vi">
+    <html lang={locale}>
       <body>
+        <NextIntlClientProvider>
         <div className="min-h-screen bg-white text-gray-900 flex flex-col">
           <div className="pointer-events-none fixed inset-0 -z-10 opacity-40" />
           <Header />
@@ -31,6 +36,7 @@ export default function RootLayout({
           <FloatingChatbot />
           <Footer />
         </div>
+        </NextIntlClientProvider>
         <Script
           id="google-identity-services"
           src="https://accounts.google.com/gsi/client"

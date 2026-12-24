@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState, type CSSProperties } from "react";
+import { useTranslations } from "next-intl";
 import "./cv-builder.css";
 import { CvProvider, useCvContext } from "./CvContext";
 import CvEditorShell from "./CvEditorShell";
@@ -19,6 +20,7 @@ type ResultTab = "preview" | "ai";
 type View = "edit" | "result";
 
 function CvEditorContent() {
+  const t = useTranslations("cvEditor.page");
   const { cvData, isDirty } = useCvContext();
   const doc = useCvDocument();
   const ai = useAiReview();
@@ -57,7 +59,7 @@ function CvEditorContent() {
     if (saveResult) {
       ai.score(cvData, typeof saveResult === "number" ? saveResult : currentCvId(), true);
     } else {
-      ai.fail("Không thể tự động lưu CV. Vui lòng kiểm tra lại thông tin và thử lại.");
+      ai.fail(t("saveFailedBeforeScore"));
     }
   };
 
@@ -79,7 +81,7 @@ function CvEditorContent() {
 
   return (
     <div className="text-slate-900">
-      <h1 className="sr-only">Trình chỉnh sửa CV</h1>
+      <h1 className="sr-only">{t("title")}</h1>
 
       <div className="sticky top-0 z-30 space-y-2 bg-slate-100 pb-3">
         <EditorToolbar
@@ -97,8 +99,8 @@ function CvEditorContent() {
           aiPercent={ai.progress.progress}
           onAiScore={handleAiScore}
         />
-        <div className="grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-white p-1 xl:hidden" role="group" aria-label="Chuyển giữa sửa và xem trước">
-          {([["edit", "Sửa"], ["result", "Xem trước"]] as const).map(([id, label]) => (
+        <div className="grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-white p-1 xl:hidden" role="group" aria-label={t("viewGroup")}>
+          {([["edit", t("edit")], ["result", t("preview")]] as const).map(([id, label]) => (
             <button
               key={id}
               type="button"
@@ -116,8 +118,8 @@ function CvEditorContent() {
         <div className={`${view === "edit" ? "block" : "hidden"} min-w-0 rounded-2xl border border-slate-200 bg-white px-4 sm:px-6 xl:block`}>
           <Tabs
             idPrefix="cv-edit"
-            label="Phần đang sửa"
-            tabs={[{ id: "content", label: "Nội dung" }, { id: "design", label: "Giao diện" }]}
+            label={t("editTabs")}
+            tabs={[{ id: "content", label: t("content") }, { id: "design", label: t("design") }]}
             value={editTab}
             onChange={setEditTab}
           />
@@ -134,8 +136,8 @@ function CvEditorContent() {
           <div className="px-4 sm:px-6">
             <Tabs
               idPrefix="cv-result"
-              label="Kết quả"
-              tabs={[{ id: "preview", label: "Xem trước" }, { id: "ai", label: "AI nhận xét", busy: ai.isBusy }]}
+              label={t("result")}
+              tabs={[{ id: "preview", label: t("preview") }, { id: "ai", label: t("aiReview"), busy: ai.isBusy }]}
               value={resultTab}
               onChange={setResultTab}
             />

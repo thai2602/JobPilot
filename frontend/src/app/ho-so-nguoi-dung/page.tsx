@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import UserProfilePage from "../../features/auth/UserProfilePage";
 
-export const metadata: Metadata = {
-  title: "Trung tâm tài khoản | JobPilot",
-  description: "Quản lý hồ sơ cá nhân, phiên đăng nhập và dữ liệu tài khoản JobPilot.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return { title: t("profileTitle"), description: t("profileDescription") };
+}
 
 export default function Page() {
   return <UserProfilePage />;

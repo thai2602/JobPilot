@@ -116,11 +116,3 @@ export function netToGross(net: number, options: SalaryOptions): SalaryBreakdown
    }
    return grossToNet(Math.round(high), options);
 }
-
-export const formatVnd = (value: number) => `${Math.round(value).toLocaleString("vi-VN")} đ`;
-
-/** "15.500.000" → "15,5 triệu" để đọc nhanh */
-export const formatMillions = (value: number) => {
-   const millions = value / 1_000_000;
-   return `${millions.toLocaleString("vi-VN", { maximumFractionDigits: 1 })} triệu`;
-};

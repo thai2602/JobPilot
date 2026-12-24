@@ -1,3 +1,4 @@
+import { serviceMessage } from "../i18n/serviceMessages";
 export interface AuthUser {
    name: string;
    email: string;
@@ -131,7 +132,7 @@ export function removeLegacyAuthFields() {
 export function setAuthUser(user: AuthUser) {
    if (typeof window !== "undefined") {
       const sanitizedUser = sanitizeAuthUser(user);
-      if (!sanitizedUser) throw new Error("Dữ liệu người dùng không hợp lệ.");
+      if (!sanitizedUser) throw new Error(serviceMessage("invalidUser"));
       localStorage.setItem(AUTH_USER_STORAGE_KEY, JSON.stringify(sanitizedUser));
       saveAccountProfile(sanitizedUser.email, {
          name: sanitizedUser.name,
@@ -151,14 +152,14 @@ export function setAuthSession(user: AuthUser, accessToken: string) {
    if (typeof window === "undefined") return;
    const normalizedToken = accessToken?.trim();
    if (!normalizedToken) {
-      throw new Error("Backend không trả về access token hợp lệ.");
+      throw new Error(serviceMessage("missingToken"));
    }
    localStorage.removeItem(AUTH_USER_STORAGE_KEY);
    localStorage.setItem(ACCESS_TOKEN_STORAGE_KEY, normalizedToken);
    const session = readAuthSessionInfo();
    if (!session.isValid || session.isExpired) {
       localStorage.removeItem(ACCESS_TOKEN_STORAGE_KEY);
-      throw new Error("Phiên đăng nhập backend trả về không hợp lệ hoặc đã hết hạn.");
+      throw new Error(serviceMessage("invalidSession"));
    }
    const storedProfile = readAccountProfile(user.email);
    setAuthUser({

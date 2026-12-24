@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import HandbookPage from "../../features/blog/HandbookPage";
 
-export const metadata: Metadata = {
-  title: "Cẩm nang tìm việc | JobPilot",
-  description: "Hướng dẫn viết CV, chuẩn bị phỏng vấn, hiểu lương gross/net và chọn nơi làm việc phù hợp.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return { title: t("handbookTitle"), description: t("handbookDescription") };
+}
 
 export default function Page() {
   return <HandbookPage />;

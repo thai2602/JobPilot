@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { useTranslations } from "next-intl";
+import LanguageToggle from "../../components/LanguageToggle";
 import type { ReactNode } from "react";
 import logoImg from "../../assets/logo/Screenshot_2026-05-07_133557-removebg-preview.png";
 
@@ -17,10 +19,12 @@ export const authSecondaryButtonClass =
 export const authLinkClass = "font-semibold text-emerald-700 hover:underline";
 
 export function AuthDivider() {
+   const t = useTranslations("auth");
+
    return (
       <div className="flex items-center gap-3">
          <div className="h-px flex-1 bg-slate-200" />
-         <span className="text-xs text-slate-500">hoặc</span>
+         <span className="text-xs text-slate-500">{t("or")}</span>
          <div className="h-px flex-1 bg-slate-200" />
       </div>
    );
@@ -44,6 +48,8 @@ interface AuthShellProps {
 }
 
 export default function AuthShell({ aside, children }: AuthShellProps) {
+   const t = useTranslations("auth");
+
    return (
       <div className="flex min-h-screen items-center justify-center bg-slate-200/70 px-4 py-8 md:py-12">
          <div className="grid w-full max-w-5xl gap-4 rounded-[32px] bg-white p-3 shadow-sm md:grid-cols-2 md:p-4">
@@ -53,9 +59,10 @@ export default function AuthShell({ aside, children }: AuthShellProps) {
                <div className="relative flex flex-1 flex-col justify-between gap-8">{aside}</div>
             </aside>
 
-            <div className="flex items-center justify-center px-4 py-8 sm:px-8 md:px-10">
+            <div className="relative flex items-center justify-center px-4 py-8 sm:px-8 md:px-10">
+               <LanguageToggle className="absolute right-2 top-2" />
                <div className="w-full max-w-sm">
-                  <Link href="/" className="mx-auto mb-6 flex w-fit items-center gap-2" aria-label="JobPilot - về trang chủ">
+                  <Link href="/" className="mx-auto mb-6 flex w-fit items-center gap-2" aria-label={t("homeLink")}>
                      <img src={logoSrc} alt="" className="h-7 w-7 object-contain" />
                      <span className="text-base font-semibold text-slate-900">JobPilot</span>
                   </Link>

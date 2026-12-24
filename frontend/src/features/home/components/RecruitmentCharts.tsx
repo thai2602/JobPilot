@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import {
    Bar,
    BarChart,
@@ -27,20 +28,21 @@ type Props = {
 };
 
 export default function RecruitmentCharts({ status, trend, distribution, salaryByPosition }: Props) {
+   const t = useTranslations("home.charts");
    const hasTrend = trend.some((point) => point.jobs > 0);
 
    return (
       <section className="space-y-6">
          <div className="flex flex-wrap items-end justify-between gap-4">
             <h2 className="text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">
-               Tình hình tuyển dụng hiện tại
+               {t("title")}
             </h2>
          </div>
 
          <div className="grid gap-6">
             <div className="rounded-3xl border border-slate-200 bg-white px-5 py-8 md:px-8">
-               <h3 className="text-lg font-bold text-slate-900">Biểu đồ tăng trưởng</h3>
-               <p className="mt-0.5 text-sm text-slate-700">Số lượng việc làm mới và công ty tuyển dụng mỗi tháng</p>
+               <h3 className="text-lg font-bold text-slate-900">{t("growth")}</h3>
+               <p className="mt-0.5 text-sm text-slate-700">{t("growthDesc")}</p>
 
                <div className="mt-6">
                   {status === "ready" && hasTrend ? (
@@ -51,8 +53,8 @@ export default function RecruitmentCharts({ status, trend, distribution, salaryB
                            <YAxis />
                            <Tooltip contentStyle={tooltipStyle} />
                            <Legend />
-                           <Line type="monotone" dataKey="jobs" stroke="#0f4c51" name="Số việc làm" strokeWidth={2} dot={{ fill: "#0f4c51", r: 4 }} />
-                           <Line type="monotone" dataKey="companies" stroke="#0369a1" name="Số công ty tuyển" strokeWidth={2} dot={{ fill: "#0369a1", r: 4 }} />
+                           <Line type="monotone" dataKey="jobs" stroke="#0f4c51" name={t("jobs")} strokeWidth={2} dot={{ fill: "#0f4c51", r: 4 }} />
+                           <Line type="monotone" dataKey="companies" stroke="#0369a1" name={t("companies")} strokeWidth={2} dot={{ fill: "#0369a1", r: 4 }} />
                         </LineChart>
                      </ResponsiveContainer>
                   ) : (
@@ -63,7 +65,7 @@ export default function RecruitmentCharts({ status, trend, distribution, salaryB
 
             <div className="grid gap-6 lg:grid-cols-2">
                <div className="rounded-3xl border border-slate-200 bg-white px-5 py-8 md:px-8">
-                  <h3 className="text-lg font-bold text-slate-900">Phân bố việc làm theo ngành</h3>
+                  <h3 className="text-lg font-bold text-slate-900">{t("byIndustry")}</h3>
                   <div className="mt-6">
                      {status === "ready" && distribution.length ? (
                         <ResponsiveContainer width="100%" height={250}>
@@ -92,7 +94,7 @@ export default function RecruitmentCharts({ status, trend, distribution, salaryB
                </div>
 
                <div className="rounded-3xl border border-slate-200 bg-white px-5 py-8 md:px-8">
-                  <h3 className="text-lg font-bold text-slate-900">Mức lương trung bình</h3>
+                  <h3 className="text-lg font-bold text-slate-900">{t("averageSalary")}</h3>
                   <div className="mt-6">
                      {status === "ready" && salaryByPosition.length ? (
                         <ResponsiveContainer width="100%" height={250}>
@@ -101,7 +103,7 @@ export default function RecruitmentCharts({ status, trend, distribution, salaryB
                               <XAxis dataKey="position" />
                               <YAxis />
                               <Tooltip contentStyle={tooltipStyle} />
-                              <Bar dataKey="salary" name="Lương (triệu)" radius={[8, 8, 0, 0]}>
+                              <Bar dataKey="salary" name={t("salaryMillions")} radius={[8, 8, 0, 0]}>
                                  {salaryByPosition.map((entry) => (
                                     <Cell key={entry.position} fill={entry.color} />
                                  ))}

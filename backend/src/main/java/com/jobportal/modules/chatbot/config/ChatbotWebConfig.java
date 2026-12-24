@@ -1,5 +1,6 @@
 package com.jobportal.modules.chatbot.config;
 
+import org.springframework.context.MessageSource;
 import com.jobportal.security.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -18,10 +19,11 @@ public class ChatbotWebConfig implements WebMvcConfigurer {
 
     private final ChatbotRateLimitProperties rateLimitProperties;
     private final CurrentUserService currentUserService;
+    private final MessageSource messages;
 
     @Bean
     public ChatbotRateLimitInterceptor chatbotRateLimitInterceptor() {
-        return new ChatbotRateLimitInterceptor(rateLimitProperties, currentUserService, Clock.systemUTC());
+        return new ChatbotRateLimitInterceptor(rateLimitProperties, currentUserService, Clock.systemUTC(), messages);
     }
 
     @Override

@@ -1,5 +1,6 @@
 import type { CvData } from "./CvContext";
-import { TEMPLATE_OPTIONS } from "./editor/cvEditorData";
+import { TEMPLATE_OPTIONS, type TemplateId } from "./editor/cvEditorData";
+import type { CvLanguage } from "./preview/sheetText";
 
 /**
  * Nội dung minh hoạ cho trang Mẫu CV. Nhân vật và công ty đều là giả định,
@@ -11,7 +12,7 @@ const base = {
    attachments: [],
 };
 
-export const templateSamples: Record<string, CvData> = {
+const samplesVi: Record<TemplateId, CvData> = {
    chuan: {
       ...base,
       fullName: "Nguyễn Thu Trang",
@@ -155,7 +156,86 @@ export const templateSamples: Record<string, CvData> = {
    },
 };
 
+const work = (company: string, position: string, startDate: string, endDate: string, description: string) =>
+   ({ company, position, startDate, endDate, description });
+
+/** Bản tiếng Anh giữ nguyên bố cục của bản tiếng Việt, chỉ thay phần chữ. */
+const samplesEn: Record<TemplateId, CvData> = {
+   chuan: {
+      ...samplesVi.chuan,
+      fullName: "Nguyen Thu Trang",
+      jobTitle: "General Accountant",
+      location: "Hanoi",
+      summary: "Four years as a general accountant at trading companies. Skilled in financial statements, tax finalization and MISA software.",
+      skills: [
+         { skillName: "Financial reporting", level: "Advanced" },
+         { skillName: "VAT, corporate and personal income tax", level: "Advanced" },
+         { skillName: "MISA SME", level: "Expert" },
+         { skillName: "Excel (Pivot, Power Query)", level: "Advanced" },
+      ],
+      experiences: [
+         work("Trading company (sample)", "General Accountant", "03/2022", "Present",
+            "Prepared monthly and quarterly financial statements for 2 legal entities.\nCut month-end closing from 7 to 4 days by standardizing debt reconciliation templates."),
+         work("Accounting services company (sample)", "Accountant", "07/2020", "02/2022",
+            "Handled bookkeeping and tax filing for 12 small businesses."),
+      ],
+      educations: [{ school: "University (sample)", major: "Accounting and Auditing", startDate: "2016", endDate: "2020" }],
+      attachments: [{ type: "CERTIFICATE", name: "Chief Accountant Certificate", organization: "Training provider (sample)", yearOrLevel: "2023", description: "" }],
+   },
+   "cong-nghe": {
+      ...samplesVi["cong-nghe"],
+      fullName: "Tran Minh Quan",
+      location: "Ho Chi Minh City",
+      summary: "Backend developer with 3 years of Java and Spring Boot, used to designing APIs and tuning database queries for high-traffic systems.",
+      experiences: [
+         work("E-commerce company (sample)", "Backend Developer", "06/2023", "Present",
+            "Built the order management service with Spring Boot.\nCut search API response time from 1.2 s to 300 ms by adding indexes and caching."),
+      ],
+      projects: [{ name: "Clinic booking system", description: "Personal project: booking API with email reminders and automated tests.", technologies: "Spring Boot, PostgreSQL, Docker", link: "" }],
+      educations: [{ school: "University (sample)", major: "Software Engineering", startDate: "2018", endDate: "2022" }],
+   },
+   "sang-tao": {
+      ...samplesVi["sang-tao"],
+      fullName: "Le Hoai An",
+      location: "Da Nang",
+      summary: "Content writer for consumer brands, strong in data-driven content planning and working with designers to ship campaigns on time.",
+      skills: [
+         { skillName: "Content planning", level: "Advanced" },
+         { skillName: "Copywriting", level: "Advanced" },
+         { skillName: "Google Analytics 4", level: "Intermediate" },
+         { skillName: "Canva, Figma", level: "Intermediate" },
+      ],
+      experiences: [
+         work("Cosmetics company (sample)", "Content Marketing Executive", "01/2023", "Present",
+            "Ran fan page and blog content for 2 product lines.\nGrew organic blog traffic 40% in 6 months by rewriting 30 posts around keywords."),
+      ],
+      educations: [{ school: "University (sample)", major: "Journalism and Communication", startDate: "2018", endDate: "2022" }],
+   },
+   "quan-ly": {
+      ...samplesVi["quan-ly"],
+      fullName: "Pham Duc Long",
+      jobTitle: "Sales Manager",
+      location: "Hanoi",
+      summary: "Eight years in B2B sales, 4 of them leading a team of 12. Experienced in growing dealer channels and building account care processes.",
+      skills: [
+         { skillName: "Sales team management", level: "Expert" },
+         { skillName: "B2B contract negotiation", level: "Advanced" },
+         { skillName: "CRM (HubSpot)", level: "Advanced" },
+      ],
+      experiences: [
+         work("Industrial equipment company (sample)", "Sales Manager", "02/2021", "Present",
+            "Managed 12 sales staff in the northern region.\nGrew 2024 revenue 28% year on year and signed 35 new dealers."),
+         work("Distribution company (sample)", "Sales Team Lead", "05/2017", "01/2021",
+            "Led a team of 5 serving business customers."),
+      ],
+      educations: [{ school: "University (sample)", major: "Business Administration", startDate: "2012", endDate: "2016" }],
+   },
+};
+
 export const templateGallery = TEMPLATE_OPTIONS.map((option) => ({
    ...option,
-   sample: templateSamples[option.id],
+   sample: {
+      vi: { ...samplesVi[option.id], language: "vi" },
+      en: { ...samplesEn[option.id], language: "en" },
+   } satisfies Record<CvLanguage, CvData>,
 }));
