@@ -171,7 +171,7 @@ function HeroBackdrop({ className, children, overlay }: { className: string; chi
    return (
       <section className="relative">
          {/* Nền xanh bạc hà đều màu để phần khoét trắng luôn tách rõ khỏi khung */}
-         <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#e3f8ee] via-[#ecfaf3] to-emerald-100">
+         <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#e3f0f1] via-[#f0f7f7] to-emerald-100">
             <div className="absolute -left-32 -top-40 h-96 w-96 rounded-full bg-white/80 blur-3xl" aria-hidden="true" />
             <div className="absolute -bottom-40 right-0 h-[420px] w-[520px] rounded-full bg-emerald-200/50 blur-3xl" aria-hidden="true" />
             {/* Lưới chấm mờ dần về bên trái để không đè lên chữ */}

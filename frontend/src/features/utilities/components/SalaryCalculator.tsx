@@ -184,7 +184,7 @@ export default function SalaryCalculator({ onGrossChange }: Props) {
          <div className="min-w-0 rounded-3xl border border-slate-200 bg-white p-5 sm:p-6" aria-live="polite">
             {result ? (
                <div className="space-y-5">
-                  <div className="rounded-2xl bg-emerald-900 p-5 text-white">
+                  <div className="rounded-2xl bg-emerald-800 p-5 text-white">
                      <p className="text-[13px] font-semibold text-emerald-100">
                         {mode === "gross" ? "Lương net thực nhận" : "Lương gross cần đàm phán"}
                      </p>

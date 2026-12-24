@@ -124,7 +124,7 @@ function getPasswordStrength(password: string): PasswordStrength {
       return { label: "Trung bình", bars: 2, color: "#f59e0b" };
    }
 
-   return { label: "Mạnh", bars: 4, color: "#047857" };
+   return { label: "Mạnh", bars: 4, color: "#0f4c51" };
 }
 
 const perks = [

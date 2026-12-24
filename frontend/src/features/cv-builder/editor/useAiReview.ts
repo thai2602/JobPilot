@@ -22,6 +22,12 @@ export function useAiReview() {
     progress.reset();
   };
 
+  /** Huỷ và xoá nhận xét cũ, dùng khi chuyển sang CV khác. */
+  const reset = () => {
+    stop();
+    setFeedback("");
+  };
+
   /** Bắt đầu hiện trạng thái chờ trước khi gửi (ví dụ trong lúc tự lưu CV). */
   const prepare = () => {
     setFeedback("");
@@ -81,5 +87,5 @@ export function useAiReview() {
     );
   };
 
-  return { feedback, isLoading, isStreaming, isBusy: isLoading || isStreaming, progress, score, stop, prepare, fail };
+  return { feedback, isLoading, isStreaming, isBusy: isLoading || isStreaming, progress, score, stop, reset, prepare, fail };
 }

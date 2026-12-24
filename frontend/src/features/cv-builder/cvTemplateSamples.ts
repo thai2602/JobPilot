@@ -20,7 +20,7 @@ export const templateSamples: Record<string, CvData> = {
       phone: "0901 234 567",
       location: "Hà Nội",
       summary: "Bốn năm kinh nghiệm kế toán tổng hợp tại doanh nghiệp thương mại. Thành thạo lập báo cáo tài chính, quyết toán thuế và làm việc với phần mềm MISA.",
-      color: "#10b981",
+      color: "#111827",
       template: "chuan",
       skills: [
          { skillName: "Báo cáo tài chính", level: "Advanced" },
@@ -59,7 +59,7 @@ export const templateSamples: Record<string, CvData> = {
       phone: "0912 345 678",
       location: "TP. Hồ Chí Minh",
       summary: "Lập trình viên backend 3 năm kinh nghiệm với Java và Spring Boot, quen thiết kế API và tối ưu truy vấn cơ sở dữ liệu cho hệ thống có lưu lượng lớn.",
-      color: "#6366f1",
+      color: "#111827",
       template: "cong-nghe",
       skills: [
          { skillName: "Java, Spring Boot", level: "Advanced" },
@@ -97,7 +97,7 @@ export const templateSamples: Record<string, CvData> = {
       phone: "0987 654 321",
       location: "Đà Nẵng",
       summary: "Người viết nội dung cho thương hiệu tiêu dùng, mạnh về lên kế hoạch nội dung theo dữ liệu và phối hợp với đội thiết kế để ra chiến dịch đúng hạn.",
-      color: "#f43f5e",
+      color: "#111827",
       template: "sang-tao",
       skills: [
          { skillName: "Lên kế hoạch nội dung", level: "Advanced" },
@@ -126,7 +126,7 @@ export const templateSamples: Record<string, CvData> = {
       phone: "0903 111 222",
       location: "Hà Nội",
       summary: "Tám năm trong kinh doanh B2B, trong đó 4 năm quản lý đội 12 người. Có kinh nghiệm mở rộng kênh đại lý và xây dựng quy trình chăm sóc khách hàng doanh nghiệp.",
-      color: "#f59e0b",
+      color: "#111827",
       template: "quan-ly",
       skills: [
          { skillName: "Quản lý đội kinh doanh", level: "Expert" },

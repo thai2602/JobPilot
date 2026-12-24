@@ -4,8 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ChangeEvent, type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
-   Bookmark, Check, Download, FileText, LogOut, Mail,
-   Pencil, Save, ShieldCheck, Trash2, Upload, UserRound, X,
+   Download, LogOut, Mail, MapPin, Pencil, Save, Trash2, Upload, UserRound, X,
 } from "lucide-react";
 import {
    logoutByUser, readAuthSessionInfo, readAuthUser, subscribeAuthUserChange,
@@ -295,12 +294,16 @@ export default function UserProfilePage() {
       router.replace("/dang-nhap");
    };
 
+   const inputClass = "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-900/5 disabled:border-transparent disabled:bg-transparent disabled:px-0 disabled:text-slate-700";
+   const cardClass = "rounded-2xl border border-slate-200 bg-white";
+
    if (!isHydrated) {
       return (
          <section aria-label="Đang tải tài khoản" className="mx-auto max-w-6xl animate-pulse space-y-5">
-            <div className="h-44 rounded-[30px] bg-slate-200" />
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-               {[1, 2].map((item) => <div key={item} className="h-24 rounded-2xl bg-slate-100" />)}
+            <div className="h-72 rounded-2xl bg-slate-100" />
+            <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(300px,1fr)]">
+               <div className="h-80 rounded-2xl bg-slate-100" />
+               <div className="h-80 rounded-2xl bg-slate-100" />
             </div>
          </section>
       );
@@ -308,13 +311,13 @@ export default function UserProfilePage() {
 
    if (!currentUser) {
       return (
-         <section className="mx-auto max-w-2xl rounded-[28px] border border-slate-200 bg-white p-8 text-center shadow-sm">
-            <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-700"><UserRound className="h-7 w-7" /></div>
-            <h1 className="mt-5 text-2xl font-black text-slate-900">Tài khoản JobPilot</h1>
+         <section className={`mx-auto max-w-xl p-8 text-center ${cardClass}`}>
+            <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-slate-100 text-slate-600"><UserRound className="h-6 w-6" /></div>
+            <h1 className="mt-4 text-xl font-bold text-slate-900">Tài khoản JobPilot</h1>
             <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">Đăng nhập để quản lý hồ sơ, CV và các việc làm đã lưu của bạn.</p>
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
-               <Link href="/dang-nhap?next=/ho-so-nguoi-dung" className="rounded-full bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-800">Đăng nhập</Link>
-               <Link href="/dang-ky" className="rounded-full border border-slate-200 px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50">Tạo tài khoản</Link>
+            <div className="mt-6 flex flex-wrap justify-center gap-2">
+               <Link href="/dang-nhap?next=/ho-so-nguoi-dung" className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">Đăng nhập</Link>
+               <Link href="/dang-ky" className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Tạo tài khoản</Link>
             </div>
          </section>
       );
@@ -322,92 +325,145 @@ export default function UserProfilePage() {
 
    const feedbackClass = feedback?.kind === "error"
       ? "border-rose-200 bg-rose-50 text-rose-700"
-      : feedback?.kind === "success"
-         ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-         : "border-sky-200 bg-sky-50 text-sky-700";
+      : "border-slate-200 bg-slate-50 text-slate-700";
+
+   const stats = [
+      { label: "CV của tôi", value: String(counts.cvs), href: "/cv-cua-toi" },
+      { label: "Việc làm đã lưu", value: String(counts.savedJobs), href: "/viec-lam-da-luu" },
+      { label: "Hoàn thiện hồ sơ", value: `${profileCompletion}%` },
+      { label: "Ngày tham gia", value: joinedAt === undefined ? "…" : joinedAt ? formatDate(joinedAt) : "—" },
+   ];
+
+   const avatar = (size: string, text: string) => form.avatarDataUrl
+      ? <img src={form.avatarDataUrl} alt={`Ảnh đại diện của ${form.name}`} className={`${size} rounded-full object-cover`} />
+      : <div className={`${size} grid place-items-center rounded-full bg-slate-100 font-bold text-slate-600 ${text}`}>{userInitial}</div>;
 
    return (
-      <section className="mx-auto max-w-6xl space-y-6">
-         <div className="overflow-hidden rounded-[30px] bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-6 text-white shadow-[0_24px_70px_-35px_rgba(15,23,42,0.7)] md:p-8">
-            <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-               <div className="flex min-w-0 items-center gap-4">
-                  <div className="relative shrink-0">
-                     {form.avatarDataUrl ? <img src={form.avatarDataUrl} alt={`Ảnh đại diện của ${form.name}`} className="h-20 w-20 rounded-3xl border-2 border-white/25 object-cover shadow-xl" /> : <div className="grid h-20 w-20 place-items-center rounded-3xl border border-white/15 bg-white/10 text-3xl font-black backdrop-blur">{userInitial}</div>}
-                     <span className="absolute -bottom-1 -right-1 grid h-7 w-7 place-items-center rounded-full border-4 border-slate-900 bg-emerald-500" title="Tài khoản đang hoạt động"><Check className="h-3 w-3" /></span>
+      <section className="mx-auto max-w-6xl space-y-5">
+         {/* Thẻ hồ sơ: ảnh bìa trung tính, ảnh đại diện đè lên mép, số liệu bên dưới */}
+         <div className={`overflow-hidden ${cardClass}`}>
+            <div className="h-28 bg-gradient-to-r from-slate-100 via-slate-50 to-slate-200 md:h-36" aria-hidden="true" />
+            <div className="px-5 pb-5 md:px-8">
+               <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                  <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:gap-5">
+                     <div className="-mt-12 shrink-0 rounded-full border-4 border-white bg-white md:-mt-14">
+                        {avatar("h-24 w-24 md:h-28 md:w-28", "text-3xl")}
+                     </div>
+                     <div className="min-w-0 pb-1">
+                        <h1 className="truncate text-xl font-bold text-slate-900 md:text-2xl">{form.name}</h1>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-slate-500">
+                           <span className="inline-flex items-center gap-1.5"><Mail className="h-3.5 w-3.5" />{currentUser.email}</span>
+                           {form.hometown && <span className="inline-flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5" />{form.hometown}</span>}
+                        </div>
+                     </div>
                   </div>
-                  <div className="min-w-0">
-                     <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-300">Trung tâm tài khoản</p>
-                     <h1 className="mt-2 truncate text-2xl font-black tracking-tight text-white md:text-3xl">{form.name}</h1>
-                     <p className="mt-1 truncate text-sm text-slate-300">{currentUser.email}</p>
-                  </div>
+                  {!isEditing && (
+                     <button type="button" onClick={() => setIsEditing(true)} className="inline-flex w-fit items-center gap-2 rounded-lg border border-slate-200 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                        <Pencil className="h-4 w-4" />Chỉnh sửa hồ sơ
+                     </button>
+                  )}
                </div>
-               <div className="w-full rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur md:w-64">
-                  <div className="flex items-center justify-between text-xs font-bold"><span>Mức độ hoàn thiện hồ sơ</span><span className="text-emerald-300">{profileCompletion}%</span></div>
-                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-emerald-400 transition-all" style={{ width: `${profileCompletion}%` }} /></div>
-                  <p className="mt-2 text-xs leading-5 text-slate-300">Hồ sơ đầy đủ giúp bạn quản lý CV và nhận tư vấn phù hợp hơn.</p>
-               </div>
+
+               <dl className="mt-6 grid grid-cols-2 border-t border-slate-100 pt-5 md:grid-cols-4">
+                  {stats.map(({ label, value, href }, index) => {
+                     const body = (
+                        <>
+                           <dt className="mt-1 text-xs text-slate-500">{label}</dt>
+                           <dd className="text-xl font-semibold text-slate-900">{value}</dd>
+                        </>
+                     );
+                     const cellClass = `flex flex-col-reverse items-center py-2 text-center ${index % 2 === 1 ? "border-l border-slate-100" : ""} ${index === 2 ? "md:border-l" : ""}`;
+                     return href
+                        ? <Link key={label} href={href} className={`${cellClass} rounded-lg hover:bg-slate-50`}>{body}</Link>
+                        : <div key={label} className={cellClass}>{body}</div>;
+                  })}
+               </dl>
             </div>
          </div>
 
-         <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
-            {[
-               { label: "CV của tôi", value: counts.cvs, href: "/cv-cua-toi", icon: FileText, tone: "text-violet-600 bg-violet-50" },
-               { label: "Việc làm đã lưu", value: counts.savedJobs, href: "/viec-lam-da-luu", icon: Bookmark, tone: "text-rose-600 bg-rose-50" },
-            ].map(({ label, value, href, icon: Icon, tone }) => (
-               <Link key={label} href={href} className="group flex flex-col items-start gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:flex-row sm:items-center sm:gap-4 sm:p-4">
-                  <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl sm:h-11 sm:w-11 ${tone}`}><Icon className="h-5 w-5" /></span>
-                  <span><strong className="block text-xl font-black text-slate-900">{value}</strong><span className="text-xs font-semibold leading-4 text-slate-600 group-hover:text-slate-800">{label}</span></span>
-               </Link>
-            ))}
-         </div>
+         {feedback && (
+            <div role={feedback.kind === "error" ? "alert" : "status"} aria-live="polite" className={`flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${feedbackClass}`}>
+               <span>{feedback.message}</span>
+               <button type="button" onClick={() => setFeedback(null)} aria-label="Đóng thông báo"><X className="h-4 w-4" /></button>
+            </div>
+         )}
 
-         {feedback && <div role={feedback.kind === "error" ? "alert" : "status"} aria-live="polite" className={`flex items-start justify-between gap-3 rounded-2xl border px-4 py-3 text-sm font-semibold ${feedbackClass}`}><span>{feedback.message}</span><button type="button" onClick={() => setFeedback(null)} aria-label="Đóng thông báo"><X className="h-4 w-4" /></button></div>}
-
-         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(300px,0.8fr)]">
-            <form onSubmit={handleSaveProfile} className="self-start rounded-[26px] border border-slate-200 bg-white p-5 shadow-sm md:p-7">
-               <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div><h2 className="text-lg font-black text-slate-900">Thông tin cá nhân</h2><p className="mt-1 text-sm text-slate-600">Họ tên, ảnh và các thông tin dưới đây chỉ lưu trên trình duyệt này, chưa đồng bộ lên máy chủ.</p></div>
-                  {!isEditing ? <button type="button" onClick={() => setIsEditing(true)} className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700 hover:bg-emerald-100"><Pencil className="h-4 w-4" />Chỉnh sửa</button> : <div className="flex gap-2"><button type="button" onClick={handleCancelEdit} className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold text-slate-600 hover:bg-slate-50">Hủy</button><button type="submit" disabled={!isDirty || isProcessingAvatar} className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"><Save className="h-4 w-4" />Lưu thay đổi</button></div>}
+         <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(300px,1fr)]">
+            <form onSubmit={handleSaveProfile} className={`self-start p-5 md:p-6 ${cardClass}`}>
+               <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-base font-semibold text-slate-900">Thông tin cá nhân</h2>
+                  {isEditing && (
+                     <div className="flex gap-2">
+                        <button type="button" onClick={handleCancelEdit} className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50">Hủy</button>
+                        <button type="submit" disabled={!isDirty || isProcessingAvatar} className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"><Save className="h-4 w-4" />Lưu thay đổi</button>
+                     </div>
+                  )}
                </div>
+               <p className="mt-1 text-[13px] text-slate-500">Họ tên, ảnh và các thông tin dưới đây chỉ lưu trên trình duyệt này, chưa đồng bộ lên máy chủ.</p>
 
-               <div className="mt-6 flex flex-wrap items-center gap-4 rounded-2xl bg-slate-50 p-4">
-                  {form.avatarDataUrl ? <img src={form.avatarDataUrl} alt="Ảnh đại diện" className="h-16 w-16 rounded-2xl object-cover" /> : <div className="grid h-16 w-16 place-items-center rounded-2xl bg-emerald-700 text-xl font-black text-white">{userInitial}</div>}
-                  <div className="min-w-0 flex-1"><p className="text-sm font-black text-slate-800">Ảnh đại diện</p><p className="mt-1 text-xs leading-5 text-slate-500">JPG, PNG hoặc WebP, tối đa 5 MB. Ảnh được thu nhỏ về 512 px.</p></div>
-                  {isEditing && <div className="flex gap-2"><input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={handleAvatarChange} /><button type="button" disabled={isProcessingAvatar} onClick={() => avatarInputRef.current?.click()} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-50"><Upload className="h-4 w-4" />{isProcessingAvatar ? "Đang xử lý" : "Thay ảnh"}</button>{form.avatarDataUrl && <button type="button" onClick={() => updateField("avatarDataUrl", "")} className="rounded-xl border border-rose-200 bg-white p-2 text-rose-600 hover:bg-rose-50" aria-label="Xóa ảnh đại diện"><Trash2 className="h-4 w-4" /></button>}</div>}
-               </div>
+               {isEditing && (
+                  <div className="mt-5 flex flex-wrap items-center gap-4 rounded-xl border border-slate-100 p-3">
+                     {avatar("h-12 w-12", "text-lg")}
+                     <p className="min-w-0 flex-1 text-xs leading-5 text-slate-500">JPG, PNG hoặc WebP, tối đa 5 MB. Ảnh được thu nhỏ về 512 px.</p>
+                     <input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={handleAvatarChange} />
+                     <div className="flex gap-2">
+                        <button type="button" disabled={isProcessingAvatar} onClick={() => avatarInputRef.current?.click()} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"><Upload className="h-3.5 w-3.5" />{isProcessingAvatar ? "Đang xử lý" : "Thay ảnh"}</button>
+                        {form.avatarDataUrl && <button type="button" onClick={() => updateField("avatarDataUrl", "")} className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-50 hover:text-rose-600" aria-label="Xóa ảnh đại diện"><Trash2 className="h-3.5 w-3.5" /></button>}
+                     </div>
+                  </div>
+               )}
 
-               <fieldset disabled={!isEditing} className="mt-6 grid gap-4 md:grid-cols-2 disabled:opacity-75">
-                  <label className="text-sm font-bold text-slate-700">Họ và tên<input name="name" autoComplete="name" required value={form.name} onChange={(event) => updateField("name", event.target.value)} maxLength={80} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 disabled:bg-slate-50" /></label>
-                  <label className="text-sm font-bold text-slate-700">Email đăng nhập<span className="mt-2 flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-500"><Mail className="h-4 w-4" />{currentUser.email}</span><span className="mt-1 block text-xs font-medium text-slate-500">Hiện chưa hỗ trợ đổi email đăng nhập.</span></label>
-                  <label className="text-sm font-bold text-slate-700">Số điện thoại<input name="phone" autoComplete="tel" type="tel" value={form.phone} onChange={(event) => updateField("phone", event.target.value)} placeholder={isEditing ? "Ví dụ: 0912345678" : "Chưa cập nhật"} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 disabled:bg-slate-50" /></label>
-                  <label className="text-sm font-bold text-slate-700">Tỉnh/thành<select name="hometown" value={form.hometown} onChange={(event) => updateField("hometown", event.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-emerald-500 disabled:bg-slate-50"><option value="">Chưa cập nhật</option>{hometownOptions.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
-                  <label className="text-sm font-bold text-slate-700">Giới tính<select name="gender" value={form.gender} onChange={(event) => updateField("gender", event.target.value as ProfileForm["gender"])} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-emerald-500 disabled:bg-slate-50"><option value="">Chưa cập nhật</option><option value="Nam">Nam</option><option value="Nữ">Nữ</option><option value="Khác">Khác</option></select></label>
-                  <label className="text-sm font-bold text-slate-700">Độ tuổi<input name="age" autoComplete="off" type="number" min={16} max={80} value={form.age} onChange={(event) => updateField("age", event.target.value)} placeholder="Chưa cập nhật" className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-emerald-500 disabled:bg-slate-50" /></label>
+               <fieldset disabled={!isEditing} className="mt-4 divide-y divide-slate-100">
+                  {([
+                     ["Họ và tên", <input key="name" name="name" autoComplete="name" required value={form.name} onChange={(event) => updateField("name", event.target.value)} maxLength={80} className={inputClass} />],
+                     ["Email đăng nhập", <span key="email" className="block py-2 text-sm text-slate-500">{currentUser.email} <span className="text-xs text-slate-400">· chưa hỗ trợ đổi</span></span>],
+                     ["Số điện thoại", <input key="phone" name="phone" autoComplete="tel" type="tel" value={form.phone} onChange={(event) => updateField("phone", event.target.value)} placeholder={isEditing ? "Ví dụ: 0912345678" : "Chưa cập nhật"} className={inputClass} />],
+                     ["Tỉnh/thành", <select key="hometown" name="hometown" value={form.hometown} onChange={(event) => updateField("hometown", event.target.value)} className={`${inputClass} disabled:appearance-none`}><option value="">Chưa cập nhật</option>{hometownOptions.map((item) => <option key={item} value={item}>{item}</option>)}</select>],
+                     ["Giới tính", <select key="gender" name="gender" value={form.gender} onChange={(event) => updateField("gender", event.target.value as ProfileForm["gender"])} className={`${inputClass} disabled:appearance-none`}><option value="">Chưa cập nhật</option><option value="Nam">Nam</option><option value="Nữ">Nữ</option><option value="Khác">Khác</option></select>],
+                     ["Độ tuổi", <input key="age" name="age" autoComplete="off" type="number" min={16} max={80} value={form.age} onChange={(event) => updateField("age", event.target.value)} placeholder="Chưa cập nhật" className={inputClass} />],
+                  ] as const).map(([label, control]) => (
+                     <label key={label} className="grid items-center gap-1 py-1.5 sm:grid-cols-[160px_1fr] sm:gap-4">
+                        <span className="text-[13px] text-slate-500">{label}</span>
+                        {control}
+                     </label>
+                  ))}
                </fieldset>
             </form>
 
-            <div className="space-y-6">
-               <div className="rounded-[26px] border border-slate-200 bg-white p-5 shadow-sm">
-                  <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-700"><ShieldCheck className="h-5 w-5" /></span><div><h2 className="text-base font-black text-slate-900">Tài khoản & đăng nhập</h2><p className="text-xs text-slate-500">Trạng thái tài khoản và phiên hiện tại</p></div></div>
-                  <dl className="mt-5 space-y-3.5 text-sm">
-                     <div className="flex justify-between gap-4"><dt className="shrink-0 text-slate-600">Trạng thái</dt><dd className="inline-flex items-center gap-1.5 font-bold text-emerald-700"><span className="h-2 w-2 rounded-full bg-emerald-500" />Đang hoạt động</dd></div>
-                     <div className="flex justify-between gap-4"><dt className="shrink-0 text-slate-600">Đăng nhập bằng</dt><dd className="text-right font-bold text-slate-800">{currentUser.authProvider === "GOOGLE" ? "Google" : "Email & mật khẩu"}</dd></div>
-                     <div className="flex justify-between gap-4"><dt className="shrink-0 text-slate-600">Ngày tham gia</dt><dd className="text-right font-semibold text-slate-800">{joinedAt === undefined ? "Đang tải..." : joinedAt ? formatDate(joinedAt) : "Không xác định"}</dd></div>
-                     <div className="flex justify-between gap-4"><dt className="shrink-0 text-slate-600">Lần đăng nhập này</dt><dd className="text-right font-semibold text-slate-800">{formatDateTime(currentUser.lastLoginAt)}</dd></div>
-                     {sessionInfo.expiresAt && <div className="flex justify-between gap-4"><dt className="shrink-0 text-slate-600">Tự đăng xuất lúc</dt><dd className="text-right font-semibold text-slate-800">{formatDateTime(sessionInfo.expiresAt)}</dd></div>}
+            <div className="space-y-5">
+               <div className={`p-5 ${cardClass}`}>
+                  <h2 className="text-base font-semibold text-slate-900">Tài khoản & đăng nhập</h2>
+                  <dl className="mt-4 divide-y divide-slate-100 text-[13px]">
+                     {[
+                        ["Trạng thái", <span key="s" className="inline-flex items-center gap-1.5 text-slate-800"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />Đang hoạt động</span>],
+                        ["Đăng nhập bằng", currentUser.authProvider === "GOOGLE" ? "Google" : "Email & mật khẩu"],
+                        ["Lần đăng nhập này", formatDateTime(currentUser.lastLoginAt)],
+                        ...(sessionInfo.expiresAt ? [["Tự đăng xuất lúc", formatDateTime(sessionInfo.expiresAt)]] : []),
+                        ["Mật khẩu", <span key="p" className="text-slate-400">Sắp hỗ trợ đổi</span>],
+                     ].map(([label, value]) => (
+                        <div key={String(label)} className="flex justify-between gap-4 py-2.5">
+                           <dt className="shrink-0 text-slate-500">{label}</dt>
+                           <dd className="text-right text-slate-800">{value}</dd>
+                        </div>
+                     ))}
                   </dl>
-                  <p className="mt-5 rounded-xl bg-slate-50 p-3 text-xs leading-5 text-slate-600">Đổi mật khẩu và xoá tài khoản sẽ sớm được hỗ trợ.</p>
                </div>
 
-               <div className="rounded-[26px] border border-slate-200 bg-white p-5 shadow-sm">
-                  <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-sky-50 text-sky-600"><Download className="h-5 w-5" /></span><div><h2 className="text-base font-black text-slate-900">Dữ liệu trên thiết bị</h2><p className="text-xs text-slate-500">Xuất hoặc xoá dữ liệu lưu trong trình duyệt</p></div></div>
-                  <div className="mt-5 space-y-2">
-                     <button type="button" onClick={handleExportData} className="flex w-full items-center justify-between rounded-xl border border-slate-200 px-3.5 py-3 text-left text-sm font-bold text-slate-700 hover:bg-slate-50"><span className="inline-flex items-center gap-2"><Download className="h-4 w-4" />Tải dữ liệu của tôi</span><span className="text-xs font-medium text-slate-500">File .json</span></button>
-                     <button type="button" onClick={handleClearDeviceData} className="flex w-full items-center gap-2 rounded-xl border border-slate-200 px-3.5 py-3 text-left text-sm font-bold text-slate-700 hover:bg-slate-50"><Trash2 className="h-4 w-4" />Xóa dữ liệu tạm trên thiết bị</button>
-                     <button type="button" onClick={handleLogout} className="flex w-full items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-left text-sm font-bold text-rose-700 hover:bg-rose-100"><LogOut className="h-4 w-4" />Đăng xuất trên thiết bị này</button>
+               <div className={`p-5 ${cardClass}`}>
+                  <h2 className="text-base font-semibold text-slate-900">Dữ liệu trên thiết bị</h2>
+                  <div className="mt-3 divide-y divide-slate-100 text-[13px]">
+                     <button type="button" onClick={handleExportData} className="flex w-full items-center justify-between py-2.5 text-left text-slate-700 hover:text-slate-900">
+                        <span className="inline-flex items-center gap-2"><Download className="h-4 w-4 text-slate-400" />Tải dữ liệu của tôi</span>
+                        <span className="text-xs text-slate-400">.json</span>
+                     </button>
+                     <button type="button" onClick={handleClearDeviceData} className="flex w-full items-center gap-2 py-2.5 text-left text-slate-700 hover:text-slate-900">
+                        <Trash2 className="h-4 w-4 text-slate-400" />Xóa dữ liệu tạm trên thiết bị
+                     </button>
+                     <button type="button" onClick={handleLogout} className="flex w-full items-center gap-2 py-2.5 text-left text-rose-600 hover:text-rose-700">
+                        <LogOut className="h-4 w-4" />Đăng xuất trên thiết bị này
+                     </button>
                   </div>
                </div>
-
             </div>
          </div>
       </section>

@@ -4,14 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Bot, CheckCircle2, Eye, FileUp, Layers, X, XCircle } from "lucide-react";
 import CvPreview from "./preview/CvPreview";
+import ScaledPage from "./preview/ScaledPage";
 import { templateGallery } from "./cvTemplateSamples";
 import { readAuthUser } from "../../utils/auth";
-
-/** Khổ A4 ở 96 dpi: mẫu CV được vẽ ở kích thước này rồi thu nhỏ cho vừa khung. */
-const PAGE_WIDTH = 794;
-const PAGE_HEIGHT = 1123;
-/** Ảnh thu nhỏ chỉ cắt phần trên của trang, nơi có nội dung */
-const THUMBNAIL_HEIGHT = PAGE_HEIGHT * 0.72;
 
 type GalleryItem = (typeof templateGallery)[number];
 
@@ -90,7 +85,6 @@ export default function CvTemplatesPage() {
                      </button>
                      <div className="flex flex-1 flex-col px-2 pb-2 pt-4">
                         <div className="flex items-center gap-2">
-                           <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: template.color }} aria-hidden="true" />
                            <h3 className="text-base font-black text-slate-900">{template.name}</h3>
                         </div>
                         <p className="mb-4 mt-1.5 text-sm leading-relaxed text-slate-700">{template.desc}</p>
@@ -154,31 +148,6 @@ export default function CvTemplatesPage() {
             onClose={() => setPreviewIndex(null)}
             onNavigate={setPreviewIndex}
          />
-      </div>
-   );
-}
-
-/** Vẽ mẫu CV ở khổ A4 rồi thu nhỏ theo chiều rộng khung chứa. */
-function ScaledPage({ cv }: { cv: GalleryItem["sample"] }) {
-   const frameRef = useRef<HTMLDivElement>(null);
-   const [scale, setScale] = useState(0.3);
-
-   useEffect(() => {
-      const frame = frameRef.current;
-      if (!frame) return;
-      const observer = new ResizeObserver(([entry]) => setScale(entry.contentRect.width / PAGE_WIDTH));
-      observer.observe(frame);
-      return () => observer.disconnect();
-   }, []);
-
-   return (
-      <div ref={frameRef} className="relative w-full overflow-hidden" style={{ height: THUMBNAIL_HEIGHT * scale }} aria-hidden="true">
-         <div
-            className="cv-preview pointer-events-none absolute left-0 top-0 origin-top-left bg-white"
-            style={{ width: PAGE_WIDTH, minHeight: PAGE_HEIGHT, transform: `scale(${scale})` }}
-         >
-            <CvPreview cvData={cv} />
-         </div>
       </div>
    );
 }

@@ -29,7 +29,7 @@ export function HomeTools() {
             <p className="mb-8 mt-3 max-w-md text-[15px] leading-relaxed text-slate-700">
                Miễn phí, không cần cài đặt: tính lương Gross ⇄ Net theo quy định 2026, xem mặt bằng lương và việc làm theo mức lương mong muốn.
             </p>
-            <Link href="/tien-ich" className="mt-auto inline-flex w-fit items-center gap-1.5 rounded-full bg-emerald-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-800">
+            <Link href="/tien-ich" className="mt-auto inline-flex w-fit items-center gap-1.5 rounded-full bg-emerald-800 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700">
                Mở trang tiện ích <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
          </div>
@@ -65,7 +65,7 @@ export function HowItWorks() {
                <li key={title} className="flex gap-4">
                   <span className="relative grid h-14 w-14 shrink-0 place-items-center rounded-full border-2 border-dashed border-emerald-700 text-emerald-800">
                      <Icon className="h-6 w-6" aria-hidden="true" />
-                     <span className="absolute -right-1 -top-1 grid h-6 w-6 place-items-center rounded-full bg-emerald-900 text-[12px] font-black text-white">{index + 1}</span>
+                     <span className="absolute -right-1 -top-1 grid h-6 w-6 place-items-center rounded-full bg-emerald-800 text-[12px] font-black text-white">{index + 1}</span>
                   </span>
                   <div>
                      <h3 className="text-base font-black text-slate-900">{title}</h3>
@@ -81,14 +81,14 @@ export function HowItWorks() {
 /** Chỉ hiện với khách chưa đăng nhập. */
 export function SignUpCta() {
    return (
-      <section className="flex flex-col gap-5 rounded-[28px] bg-emerald-900 px-5 py-8 sm:px-10 md:flex-row md:items-center md:justify-between">
+      <section className="flex flex-col gap-5 rounded-[28px] bg-emerald-800 px-5 py-8 sm:px-10 md:flex-row md:items-center md:justify-between">
          <div className="max-w-2xl">
             <h2 className="text-2xl font-black tracking-tight text-white">Lưu việc, quản lý CV ở một chỗ</h2>
             <p className="mt-2 text-[15px] leading-relaxed text-emerald-100">
                Tài khoản miễn phí giúp bạn lưu tin tuyển dụng, tạo nhiều phiên bản CV và hỏi trợ lý AI về định hướng nghề nghiệp.
             </p>
          </div>
-         <Link href="/dang-ky" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-emerald-900 hover:bg-emerald-50">
+         <Link href="/dang-ky" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-emerald-800 hover:bg-emerald-50">
             Tạo tài khoản <ArrowRight className="h-4 w-4" aria-hidden="true" />
          </Link>
       </section>

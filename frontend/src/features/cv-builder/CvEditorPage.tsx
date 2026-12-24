@@ -1,50 +1,59 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import "./cv-builder.css";
 import { CvProvider, useCvContext } from "./CvContext";
 import CvEditorShell from "./CvEditorShell";
 import AiReviewPanel from "./editor/AiReviewPanel";
-import CvForm from "./editor/CvForm";
-import EditorHeader from "./editor/EditorHeader";
-import EditorSidebar from "./editor/EditorSidebar";
+import AppearancePanel from "./editor/AppearancePanel";
+import CvForm, { type SectionId } from "./editor/CvForm";
+import EditorToolbar from "./editor/EditorToolbar";
+import Tabs from "./editor/Tabs";
 import { useAiReview } from "./editor/useAiReview";
 import { useCvDocument } from "./editor/useCvDocument";
 import CvPreview from "./preview/CvPreview";
 
+type EditTab = "content" | "design";
+type ResultTab = "preview" | "ai";
+/** Dưới xl chỉ đủ chỗ cho một cột, người dùng chuyển giữa hai cột này. */
+type View = "edit" | "result";
+
 function CvEditorContent() {
-  const { cvData } = useCvContext();
+  const { cvData, isDirty } = useCvContext();
   const doc = useCvDocument();
   const ai = useAiReview();
-  const [isPreviewVisible, setIsPreviewVisible] = useState(false);
-  const [isAiReviewVisible, setIsAiReviewVisible] = useState(false);
-
-  const previewRef = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    previewRef.current?.style.setProperty("--cv-accent", cvData.color);
-  }, [cvData.color]);
+  const [editTab, setEditTab] = useState<EditTab>("content");
+  const [resultTab, setResultTab] = useState<ResultTab>("preview");
+  const [view, setView] = useState<View>("edit");
+  const [openSections, setOpenSections] = useState<SectionId[]>(["info"]);
+  // Tăng mỗi khi huỷ, để lần chấm đang chờ lưu CV không chạy tiếp
+  const aiRunRef = useRef(0);
 
   const currentCvId = () => (doc.selectedCvId ? Number(doc.selectedCvId) : undefined);
 
-  // Dưới xl khung xem trước / AI nằm dưới form dài; vừa mở thì cuộn tới để người dùng thấy ngay
-  const sidePanelRef = useRef<HTMLDivElement>(null);
-  const sidePanelOpen = isPreviewVisible || isAiReviewVisible;
-  useEffect(() => {
-    if (!sidePanelOpen || window.matchMedia("(min-width: 1280px)").matches) return;
-    sidePanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [sidePanelOpen]);
+  const showView = (next: View) => {
+    setView(next);
+    if (!window.matchMedia("(min-width: 1280px)").matches) window.scrollTo({ top: 0 });
+  };
 
-  const handleToggleAiReview = async () => {
-    setIsPreviewVisible(false);
-    if (isAiReviewVisible) {
-      ai.stop();
-      setIsAiReviewVisible(false);
-      return;
-    }
-    setIsAiReviewVisible(true);
+  const stopAi = () => {
+    aiRunRef.current += 1;
+    ai.stop();
+  };
+
+  const clearAi = () => {
+    aiRunRef.current += 1;
+    ai.reset();
+  };
+
+  const handleAiScore = async () => {
+    const run = ++aiRunRef.current;
+    setResultTab("ai");
+    showView("result");
     ai.prepare();
     // Lưu trước khi chấm để AI đọc đúng nội dung mới nhất trong DB
     const saveResult = await doc.save();
+    if (run !== aiRunRef.current) return;
     if (saveResult) {
       ai.score(cvData, typeof saveResult === "number" ? saveResult : currentCvId(), true);
     } else {
@@ -52,68 +61,105 @@ function CvEditorContent() {
     }
   };
 
-  const handleTogglePreview = () => {
-    ai.stop();
-    setIsAiReviewVisible(false);
-    setIsPreviewVisible((visible) => !visible);
+  const toggleSection = (id: SectionId) =>
+    setOpenSections((open) => (open.includes(id) ? open.filter((x) => x !== id) : [...open, id]));
+
+  const handleSelectCv = (id: number) => {
+    if (doc.selectCv(id)) clearAi();
   };
 
   const handleCreateNew = () => {
     if (!doc.createNew()) return;
-    ai.stop();
-    setIsPreviewVisible(false);
-    setIsAiReviewVisible(false);
+    clearAi();
+    setEditTab("content");
+    setOpenSections(["info"]);
+    setResultTab("preview");
+    showView("edit");
   };
 
-
   return (
-    <div className="min-h-screen bg-slate-50/50 text-slate-900 rounded-[28px]">
-      {/* Application navigation is provided by CvEditorShell. */}
-      <div className="w-full p-2 sm:p-4 lg:p-6 transition-all duration-500 ease-in-out">
-        <div className="w-full max-w-none">
-          <EditorHeader
-            savedCvs={doc.savedCvs}
-            selectedCvId={doc.selectedCvId}
-            onSelectCv={doc.selectCv}
-            onCreateNew={handleCreateNew}
+    <div className="text-slate-900">
+      <h1 className="sr-only">Trình chỉnh sửa CV</h1>
+
+      <div className="sticky top-0 z-30 space-y-2 bg-slate-100 pb-3">
+        <EditorToolbar
+          savedCvs={doc.savedCvs}
+          selectedCvId={doc.selectedCvId}
+          onSelectCv={handleSelectCv}
+          onCreateNew={handleCreateNew}
+          isDirty={isDirty}
+          saveStatus={doc.saveStatus}
+          onSave={() => void doc.save()}
+          isUploading={doc.isUploading}
+          uploadPercent={doc.uploadProgress.progress}
+          onUploadPdf={doc.importPdf}
+          isAiBusy={ai.isBusy}
+          aiPercent={ai.progress.progress}
+          onAiScore={handleAiScore}
+        />
+        <div className="grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-white p-1 xl:hidden" role="group" aria-label="Chuyển giữa sửa và xem trước">
+          {([["edit", "Sửa"], ["result", "Xem trước"]] as const).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={view === id}
+              onClick={() => showView(id)}
+              className={`rounded-lg py-2 text-[13.5px] font-bold ${view === id ? "bg-slate-900 text-white" : "text-slate-600"}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 items-start gap-3 xl:grid-cols-2">
+        <div className={`${view === "edit" ? "block" : "hidden"} min-w-0 rounded-2xl border border-slate-200 bg-white px-4 sm:px-6 xl:block`}>
+          <Tabs
+            idPrefix="cv-edit"
+            label="Phần đang sửa"
+            tabs={[{ id: "content", label: "Nội dung" }, { id: "design", label: "Giao diện" }]}
+            value={editTab}
+            onChange={setEditTab}
           />
+          <div id="cv-edit-panel" role="tabpanel" aria-labelledby={`cv-edit-tab-${editTab}`}>
+            {editTab === "content" ? (
+              <CvForm openSections={openSections} onToggleSection={toggleSection} onSubmit={(e) => void doc.save(e)} />
+            ) : (
+              <AppearancePanel />
+            )}
+          </div>
+        </div>
 
-          <div className={`grid grid-cols-1 ${sidePanelOpen ? "xl:grid-cols-[minmax(0,1fr)_minmax(420px,560px)]" : ""} gap-6 items-start`}>
-            <div className="flex flex-col 2xl:flex-row gap-6">
-              <EditorSidebar
-                isUploading={doc.isUploading}
-                uploadProgress={doc.uploadProgress}
-                onUploadPdf={doc.importPdf}
-                isAiReviewVisible={isAiReviewVisible}
-                isAiBusy={ai.isBusy}
-                aiProgress={ai.progress}
-                onToggleAiReview={handleToggleAiReview}
-                isPreviewVisible={isPreviewVisible}
-                onTogglePreview={handleTogglePreview}
-                saveStatus={doc.saveStatus}
-                isExistingCv={Boolean(doc.selectedCvId)}
-                onSave={() => void doc.save()}
-              />
-              <CvForm onSubmit={(e) => void doc.save(e)} />
-            </div>
-
-            {sidePanelOpen && (
-              <div ref={sidePanelRef} className="w-full h-fit flex flex-col scroll-mt-4 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto" aria-label={isPreviewVisible ? "Xem trước CV" : "AI Nhận xét"} role="region">
-                {isPreviewVisible && (
-                  <div ref={previewRef} className="cv-preview bg-white rounded-[24px] shadow-[0_20px_60px_rgba(0,0,0,0.08)] border border-slate-100 overflow-hidden min-h-[850px] print:shadow-none print:border-none origin-top transition-transform h-fit">
-                    <CvPreview cvData={cvData} />
-                  </div>
-                )}
-                {isAiReviewVisible && (
-                  <AiReviewPanel
-                    feedback={ai.feedback}
-                    isLoading={ai.isLoading}
-                    isStreaming={ai.isStreaming}
-                    progress={ai.progress}
-                    onRescore={() => ai.score(cvData, currentCvId())}
-                  />
-                )}
+        <div className={`${view === "result" ? "flex" : "hidden"} min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white xl:sticky xl:top-[72px] xl:flex xl:h-[calc(var(--cv-vh)*100-84px)]`}>
+          <div className="px-4 sm:px-6">
+            <Tabs
+              idPrefix="cv-result"
+              label="Kết quả"
+              tabs={[{ id: "preview", label: "Xem trước" }, { id: "ai", label: "AI nhận xét", busy: ai.isBusy }]}
+              value={resultTab}
+              onChange={setResultTab}
+            />
+          </div>
+          <div id="cv-result-panel" role="tabpanel" aria-labelledby={`cv-result-tab-${resultTab}`} className="min-h-0 flex-1 xl:overflow-y-auto">
+            {resultTab === "preview" ? (
+              <div className="min-h-full bg-slate-50 p-3 sm:p-5">
+                <div
+                  className="cv-preview mx-auto min-h-[850px] max-w-[820px] overflow-x-auto border border-slate-200 bg-white shadow-sm print:border-none print:shadow-none"
+                  style={{ "--cv-accent": cvData.color } as CSSProperties}
+                >
+                  <CvPreview cvData={cvData} />
+                </div>
               </div>
+            ) : (
+              <AiReviewPanel
+                feedback={ai.feedback}
+                isLoading={ai.isLoading}
+                isStreaming={ai.isStreaming}
+                progress={ai.progress}
+                onScore={handleAiScore}
+                onRescore={() => ai.score(cvData, currentCvId())}
+                onStop={stopAi}
+              />
             )}
           </div>
         </div>

@@ -42,7 +42,7 @@ export default function WhyJobPilot({ insights, totalCompanies }: Props) {
             <ul className="mt-10 grid grid-cols-3 gap-4">
                {stats.map(({ icon: Icon, value, label }) => (
                   <li key={label} className="flex flex-col items-center text-center sm:items-start sm:text-left">
-                     <span className="grid h-12 w-12 place-items-center rounded-full bg-emerald-900 text-white">
+                     <span className="grid h-12 w-12 place-items-center rounded-full bg-emerald-800 text-white">
                         <Icon className="h-5 w-5" aria-hidden="true" />
                      </span>
                      <span className="mt-3 text-2xl font-black text-slate-900 sm:text-3xl">{value}</span>
@@ -54,8 +54,8 @@ export default function WhyJobPilot({ insights, totalCompanies }: Props) {
 
          <ul className="space-y-4">
             {reasons.map(({ icon: Icon, title, desc }) => (
-               <li key={title} className="flex gap-4 rounded-3xl bg-emerald-900 p-4 text-white sm:p-5">
-                  <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-white text-emerald-900">
+               <li key={title} className="flex gap-4 rounded-3xl bg-emerald-800 p-4 text-white sm:p-5">
+                  <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-white text-emerald-800">
                      <Icon className="h-8 w-8" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">

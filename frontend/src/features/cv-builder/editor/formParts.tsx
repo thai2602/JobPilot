@@ -1,28 +1,51 @@
 import type React from "react";
-import type { LucideIcon } from "lucide-react";
-import { Plus, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
 import { useCvContext, type CvData } from "../CvContext";
 
-export const inputCls = "w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-[13.5px] font-medium text-slate-900 outline-none transition-all focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10 focus:bg-white placeholder:text-slate-500";
-export const labelCls = "block text-[12.5px] font-bold text-slate-700 mb-1.5";
-export const itemLabelCls = "block text-[12px] font-bold text-slate-500 uppercase";
-const addBtnCls = "px-3.5 py-2 text-[12.5px] font-bold text-violet-700 bg-violet-50 rounded-xl hover:bg-violet-100 hover:scale-105 transition-all cursor-pointer flex items-center gap-1.5 active:scale-95";
-const removeBtnCls = "absolute top-3 right-3 p-1.5 text-slate-500 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer";
-const cardCls = "border border-slate-100 rounded-[16px] p-4 bg-white shadow-sm relative group hover:border-violet-200 transition-colors";
+export const inputCls = "w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-[13.5px] font-medium text-slate-900 outline-none transition-colors placeholder:text-slate-500 focus:border-[#0f4c51] focus:ring-2 focus:ring-[#0f4c51]/15";
+/** Ô nhập và ô chọn không viền, dùng trong hàng gộp của `ItemList columns` (viền nằm ở cả hàng). */
+export const bareInputCls = "w-full min-w-0 flex-1 rounded-l-lg bg-transparent px-3 py-2.5 text-[13.5px] font-medium text-slate-900 outline-none placeholder:text-slate-500";
+export const bareSelectCls = "shrink-0 cursor-pointer rounded border-l border-slate-200 bg-transparent py-1 pl-1.5 text-[12.5px] font-medium text-slate-600 outline-none focus-visible:bg-slate-100";
+const labelCls = "mb-1.5 block text-[12.5px] font-semibold text-slate-600";
+const addBtnCls = "mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 px-3.5 py-2 text-[13px] font-bold text-slate-800 transition-colors hover:bg-slate-50";
 
-/** Textarea tự giãn chiều cao theo nội dung. */
+/** Textarea tự giãn chiều cao theo nội dung, kể cả khi nội dung được nạp sẵn. */
 export function AutoGrowTextarea({ onValueChange, className, ...props }: Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "onChange"> & {
   onValueChange: (value: string) => void;
 }) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+
+  const fit = useCallback(() => {
+    const el = ref.current;
+    // Đang bị ẩn (cột còn lại trên màn hẹp) thì không đo được
+    if (!el || !el.offsetParent) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
+  }, []);
+
+  useLayoutEffect(fit, [fit, props.value]);
+
+  // Đổi bề rộng (hiện lại, đổi cỡ cửa sổ) thì chữ xuống dòng khác đi
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let width = el.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (el.clientWidth === width) return;
+      width = el.clientWidth;
+      fit();
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [fit]);
+
   return (
     <textarea
       {...props}
-      className={`${inputCls} resize-none leading-relaxed overflow-hidden ${className ?? ""}`}
-      onChange={(e) => {
-        onValueChange(e.target.value);
-        e.target.style.height = "auto";
-        e.target.style.height = `${e.target.scrollHeight}px`;
-      }}
+      ref={ref}
+      className={`${inputCls} resize-none overflow-hidden leading-relaxed ${className ?? ""}`}
+      onChange={(e) => onValueChange(e.target.value)}
     />
   );
 }
@@ -50,59 +73,102 @@ export function useCvList<K extends ListKey>(key: K, blank: () => ItemOf<K>) {
   };
 }
 
-/** Khung chung cho một mục dạng danh sách: tiêu đề, nút thêm, các thẻ, và trạng thái trống. */
-export function ListSection<T>({ icon: Icon, iconClass, title, addLabel, emptyText, items, onAdd, onRemove, layout = "stack", renderItem }: {
-  icon: LucideIcon;
-  iconClass: string;
+/** Một mục gập mở được của biểu mẫu. `count` là số phần tử của mục dạng danh sách. */
+export function FormSection({ id, title, count, open, onToggle, children }: {
+  id: string;
   title: string;
+  count?: number;
+  open: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}) {
+  const Icon = open ? ChevronUp : count === 0 ? Plus : ChevronDown;
+
+  return (
+    <section className="border-b border-slate-200 last:border-b-0">
+      <h2>
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-controls={`cv-section-${id}`}
+          className="flex w-full cursor-pointer items-center justify-between gap-3 py-4 text-left text-[15px] font-bold text-slate-900"
+        >
+          {title}
+          <span className="flex items-center gap-2 text-[13px] font-medium text-slate-500">
+            {count ? count : null}
+            <Icon className="h-4 w-4" aria-hidden="true" />
+          </span>
+        </button>
+      </h2>
+      {open && <div id={`cv-section-${id}`} className="pb-5">{children}</div>}
+    </section>
+  );
+}
+
+/** Danh sách phần tử của một mục. `inline` dành cho phần tử chỉ có một hàng ô nhập, `columns` xếp các hàng ngắn thành hai cột. */
+export function ItemList<T>({ items, itemName, addLabel, emptyText, inline = false, columns = false, onAdd, onRemove, renderItem }: {
+  items: T[];
+  itemName: string;
   addLabel: string;
   emptyText: string;
-  items: T[];
+  inline?: boolean;
+  columns?: boolean;
   onAdd: () => void;
   onRemove: (index: number) => void;
-  layout?: "stack" | "grid";
   renderItem: (item: T, index: number) => React.ReactNode;
 }) {
-  const empty = (
-    <div className="text-center py-10 bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl text-slate-500 text-[14px] font-medium">
-      {emptyText}
-    </div>
+  const removeButton = (index: number) => (
+    <button
+      type="button"
+      onClick={() => onRemove(index)}
+      aria-label={`Xóa ${itemName.toLowerCase()} ${index + 1}`}
+      title="Xóa"
+      className="shrink-0 cursor-pointer rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
+    >
+      <Trash2 className="h-4 w-4" />
+    </button>
   );
 
   return (
-    <section className="mb-10 group">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
-        <div className="flex items-center gap-3">
-          <div className={`p-2.5 bg-transparent border rounded-[14px] transition-colors ${iconClass}`}><Icon className="w-5 h-5" /></div>
-          <h2 className="text-xl font-extrabold text-slate-800">{title}</h2>
-        </div>
-        <button type="button" className={addBtnCls} onClick={onAdd}>
-          <Plus className="w-4 h-4" /> {addLabel}
-        </button>
-      </div>
-
-      <div className={layout === "grid" ? "grid grid-cols-1 sm:grid-cols-2 gap-4" : "flex flex-col gap-4"}>
+    <>
+      {items.length === 0 && <p className="text-[13.5px] text-slate-500">{emptyText}</p>}
+      <div className={columns ? "grid grid-cols-1 gap-2 sm:grid-cols-2" : inline ? "space-y-2" : "space-y-3"}>
         {items.map((item, index) => (
-          // Các mục không có id ổn định; dùng index như bản cũ
-          <div key={index} className={cardCls}>
-            <button type="button" className={removeBtnCls} onClick={() => onRemove(index)} title="Xóa">
-              <Trash2 className="w-4 h-4" />
-            </button>
-            {renderItem(item, index)}
-          </div>
+          // Các mục không có id ổn định; dùng index
+          columns ? (
+            <div key={index} className="flex min-w-0 items-center gap-1 rounded-lg border border-slate-200 bg-white pr-1 transition-colors focus-within:border-[#0f4c51] focus-within:ring-2 focus-within:ring-[#0f4c51]/15">
+              {renderItem(item, index)}
+              {removeButton(index)}
+            </div>
+          ) : inline ? (
+            <div key={index} className="flex items-center gap-2">
+              {renderItem(item, index)}
+              {removeButton(index)}
+            </div>
+          ) : (
+            <div key={index} className="rounded-xl border border-slate-200 p-4">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <p className="text-[13px] font-bold text-slate-900">{itemName} {index + 1}</p>
+                {removeButton(index)}
+              </div>
+              {renderItem(item, index)}
+            </div>
+          )
         ))}
-        {layout === "stack" && items.length === 0 && empty}
       </div>
-      {layout === "grid" && items.length === 0 && empty}
-    </section>
+      <button type="button" className={addBtnCls} onClick={onAdd}>
+        <Plus className="h-4 w-4" aria-hidden="true" /> {addLabel}
+      </button>
+    </>
   );
 }
 
 export function Field({ label, children, className = "" }: { label: string; children: React.ReactNode; className?: string }) {
   return (
-    <div className={`space-y-1.5 ${className}`}>
-      <label className={itemLabelCls}>{label}</label>
+    <label className={`block ${className}`}>
+      <span className={labelCls}>{label}</span>
       {children}
-    </div>
+    </label>
   );
 }

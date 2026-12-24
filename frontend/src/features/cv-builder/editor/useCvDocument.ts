@@ -71,16 +71,18 @@ export function useCvDocument() {
     markClean();
   }, [markClean, savedCvs, setCvData, urlCvId]);
 
-  const selectCv = (nextId: number) => {
-    if (nextId === selectedCvId) return;
-    if (dirtyRef.current && !window.confirm(`${UNSAVED_CHANGES} Bạn có chắc muốn mở CV khác?`)) return;
+  /** @returns true nếu đã chuyển sang CV khác. */
+  const selectCv = (nextId: number): boolean => {
+    if (nextId === selectedCvId) return false;
+    if (dirtyRef.current && !window.confirm(`${UNSAVED_CHANGES} Bạn có chắc muốn mở CV khác?`)) return false;
     const selected = savedCvs.find((cv) => cv.id === nextId);
-    if (!selected) return;
+    if (!selected) return false;
     hydratedUrlCvIdRef.current = String(nextId);
     setSelectedCvId(nextId);
     setCvData(mapSavedCvToEditorData(selected));
     markClean();
     router.replace(`/cv-cua-toi/chinh-sua/${nextId}`);
+    return true;
   };
 
   /** @returns id của CV vừa lưu (hoặc true nếu chưa biết id), false nếu lưu thất bại. */

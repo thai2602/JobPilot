@@ -1,91 +1,83 @@
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { RefreshCw, Sparkles } from "lucide-react";
+import { RefreshCw, Sparkles, Square } from "lucide-react";
 import { TaskProgress, type StagedProgress } from "./progress";
 
 const markdownComponents: Components = {
-  h1: ({ children }) => <h1 className="text-2xl font-extrabold text-slate-900 mb-4 mt-2 pb-2 border-b border-slate-200">{children}</h1>,
-  h2: ({ children }) => <h2 className="text-lg font-extrabold text-slate-800 mb-3 mt-6">{children}</h2>,
-  h3: ({ children }) => <h3 className="text-[15px] font-bold text-slate-700 mb-2 mt-4">{children}</h3>,
-  p: ({ children }) => <p className="text-[14.5px] text-slate-700 leading-[1.85] mb-3 font-medium">{children}</p>,
-  ul: ({ children }) => <ul className="list-disc pl-5 mb-3 space-y-1.5">{children}</ul>,
-  ol: ({ children }) => <ol className="list-decimal pl-5 mb-3 space-y-1.5">{children}</ol>,
-  li: ({ children }) => <li className="text-[14px] text-slate-700 leading-[1.75] font-medium">{children}</li>,
+  h1: ({ children }) => <h1 className="mb-4 mt-2 border-b border-slate-200 pb-2 text-xl font-extrabold text-slate-900">{children}</h1>,
+  h2: ({ children }) => <h2 className="mb-3 mt-6 text-[17px] font-extrabold text-slate-900">{children}</h2>,
+  h3: ({ children }) => <h3 className="mb-2 mt-4 text-[15px] font-bold text-slate-800">{children}</h3>,
+  p: ({ children }) => <p className="mb-3 text-[14px] leading-[1.8] text-slate-700">{children}</p>,
+  ul: ({ children }) => <ul className="mb-3 list-disc space-y-1.5 pl-5">{children}</ul>,
+  ol: ({ children }) => <ol className="mb-3 list-decimal space-y-1.5 pl-5">{children}</ol>,
+  li: ({ children }) => <li className="text-[14px] leading-[1.75] text-slate-700">{children}</li>,
   strong: ({ children }) => <strong className="font-bold text-slate-900">{children}</strong>,
   em: ({ children }) => <em className="italic text-slate-600">{children}</em>,
-  blockquote: ({ children }) => <blockquote className="border-l-4 border-emerald-400 pl-4 py-1 my-3 bg-emerald-50 rounded-r-xl text-slate-600 italic">{children}</blockquote>,
-  code: ({ children }) => <code className="bg-slate-100 text-emerald-700 px-1.5 py-0.5 rounded text-[13px] font-mono">{children}</code>,
-  hr: () => <hr className="border-slate-200 my-5" />,
+  blockquote: ({ children }) => <blockquote className="my-3 border-l-2 border-slate-300 pl-4 italic text-slate-600">{children}</blockquote>,
+  code: ({ children }) => <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[13px] text-slate-800">{children}</code>,
+  hr: () => <hr className="my-5 border-slate-200" />,
 };
+
+const actionBtn = "flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-3.5 py-2 text-[13px] font-bold text-slate-800 transition-colors hover:bg-slate-50";
 
 type Props = {
   feedback: string;
   isLoading: boolean;
   isStreaming: boolean;
   progress: StagedProgress;
+  /** Chấm lần đầu (lưu CV rồi mới chấm). */
+  onScore: () => void;
   onRescore: () => void;
+  onStop: () => void;
 };
 
-export default function AiReviewPanel({ feedback, isLoading, isStreaming, progress, onRescore }: Props) {
-  return (
-    <div className="bg-white rounded-[24px] shadow-[0_20px_60px_rgba(0,0,0,0.08)] border border-slate-100 overflow-hidden flex flex-col min-h-[600px] h-fit">
-      <div className="bg-emerald-700 px-6 py-5 flex justify-between items-center text-white shrink-0 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-white via-transparent to-transparent"></div>
-        <div className="flex items-center gap-4 relative z-10">
-          <div className="w-12 h-12 bg-white/20 rounded-[14px] flex items-center justify-center backdrop-blur-md shadow-inner">
-            <Sparkles className="w-6 h-6 text-emerald-50" />
-          </div>
-          <div>
-            <h3 className="font-extrabold text-[17px] tracking-tight">Trợ lý AI</h3>
-            <p className="text-[13px] text-emerald-100 font-semibold mt-0.5">Phân tích & Tối ưu CV</p>
-          </div>
-        </div>
-        <button
-          onClick={onRescore}
-          disabled={isLoading || isStreaming}
-          className="relative z-10 flex items-center gap-2 px-4 py-2 bg-white/20 hover:bg-white/30 rounded-xl text-sm font-bold transition-colors disabled:opacity-50"
-        >
-          <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
-          Chấm lại
+export default function AiReviewPanel({ feedback, isLoading, isStreaming, progress, onScore, onRescore, onStop }: Props) {
+  const busy = isLoading || isStreaming;
+
+  if (!busy && !feedback) {
+    return (
+      <div className="flex flex-col items-center gap-4 px-6 py-24 text-center">
+        <p className="max-w-xs text-[14px] leading-relaxed text-slate-600">
+          AI đọc CV của bạn, chỉ ra điểm mạnh, điểm yếu và cách sửa. CV được lưu trước khi chấm.
+        </p>
+        <button type="button" onClick={onScore} className={actionBtn}>
+          <Sparkles className="h-4 w-4" aria-hidden="true" />
+          AI chấm điểm
         </button>
       </div>
-      <div className="p-6 lg:p-8 bg-slate-50 relative">
-        {progress.progress > 0 && (
-          <div className="mb-6 rounded-2xl border border-emerald-100 bg-white px-4 py-3 shadow-sm">
-            <TaskProgress
-              value={progress.progress}
-              label={progress.progress === 100 ? "Hoàn tất chấm điểm CV" : "Tiến độ phân tích của AI"}
-              tone="emerald"
-            />
-          </div>
-        )}
-        {isLoading ? (
-          <div className="flex flex-col items-center justify-center h-full text-emerald-700 gap-5">
-            <div className="relative">
-              <div className="w-14 h-14 border-4 border-emerald-500/20 rounded-full"></div>
-              <div className="w-14 h-14 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin absolute inset-0"></div>
-            </div>
-            <span className="text-[15px] font-bold animate-pulse tracking-wide">AI đang phân tích độ chuyên nghiệp... {Math.max(1, progress.progress)}%</span>
-          </div>
+    );
+  }
+
+  return (
+    <div className="px-4 py-4 sm:px-6">
+      <div className="mb-4 flex justify-end">
+        {busy ? (
+          <button type="button" onClick={onStop} className={actionBtn}>
+            <Square className="h-3.5 w-3.5" aria-hidden="true" />
+            Dừng
+          </button>
         ) : (
-          <div className="ai-markdown-body">
-            {feedback ? (
-              <>
-                <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
-                  {feedback}
-                </ReactMarkdown>
-                {isStreaming && (
-                  <span className="inline-block w-2 h-4 ml-1 align-middle bg-emerald-500 animate-pulse rounded-sm"></span>
-                )}
-              </>
-            ) : (
-              <p className="text-slate-500 italic text-[14px] text-center pt-10">
-                Chưa có nhận xét nào. Nhấn <strong>AI Chấm điểm CV</strong> để bắt đầu.
-              </p>
-            )}
-          </div>
+          <button type="button" onClick={onRescore} className={actionBtn}>
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            Chấm lại
+          </button>
         )}
       </div>
+      {progress.progress > 0 && (
+        <div className="mb-5">
+          <TaskProgress value={progress.progress} label={progress.progress === 100 ? "Đã chấm xong" : "AI đang phân tích"} />
+        </div>
+      )}
+      {isLoading ? (
+        <p className="py-10 text-center text-[14px] text-slate-500">AI đang đọc CV của bạn...</p>
+      ) : (
+        <div className="ai-markdown-body">
+          <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+            {feedback}
+          </ReactMarkdown>
+          {isStreaming && <span className="ml-1 inline-block h-4 w-2 animate-pulse rounded-sm bg-[#0f4c51] align-middle" />}
+        </div>
+      )}
     </div>
   );
 }

@@ -181,10 +181,10 @@ export default function GlobalSavedTray() {
             <div
                className="saved-tray-toggle flex items-center justify-center transition-all duration-300"
             >
-               <div className="absolute inset-0 rounded-full bg-rose-500/20 saved-tray-pulse-ring pointer-events-none" />
+               <div className="absolute inset-0 rounded-full bg-[#0f4c51]/20 saved-tray-pulse-ring pointer-events-none" />
                <button
                   onClick={() => setShowTray(true)}
-                  className="group relative flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-rose-500 to-pink-600 text-white shadow-[0_10px_35px_rgba(244,63,94,0.28)] transition-all duration-300 hover:scale-105"
+                  className="group relative flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#0f4c51] text-white shadow-[0_10px_35px_rgba(15,76,81,0.28)] transition-all duration-300 hover:scale-105"
                   title="Thông tin cá nhân & Đã lưu"
                >
                   <div className="absolute inset-0 bg-white/10 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
@@ -211,7 +211,7 @@ export default function GlobalSavedTray() {
                >
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
                      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                        <div style={{ width: 40, height: 40, borderRadius: 16, background: "linear-gradient(135deg, #fda4af, #ec4899)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 10px 24px rgba(244,63,94,0.22)" }}>
+                        <div style={{ width: 40, height: 40, borderRadius: 16, background: "#0f4c51", display: "flex", alignItems: "center", justifyContent: "center" }}>
                            <Heart style={{ width: 18, height: 18, color: "#fff" }} />
                         </div>
                         <div>
@@ -266,7 +266,7 @@ export default function GlobalSavedTray() {
                                     </div>
                                     <button
                                        onClick={() => removeSavedJob(item.id)}
-                                       style={{ position: "absolute", top: 8, right: 8, width: 28, height: 28, borderRadius: 8, border: "1px solid #fecaca", background: "#fff1f2", color: "#be123c", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
+                                       style={{ position: "absolute", top: 8, right: 8, width: 28, height: 28, borderRadius: 8, border: "1px solid #e2e8f0", background: "#fff", color: "#475569", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
                                        title="Xóa mục đã lưu"
                                     >
                                        <Trash2 style={{ width: 13, height: 13 }} />

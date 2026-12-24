@@ -68,7 +68,7 @@ export default function FeaturedCompanies({ status, companies, total }: {
          )}
 
          <div className="mt-6 flex items-center justify-between gap-3">
-            <Link href="/cong-ty" className="rounded-full bg-emerald-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-800">
+            <Link href="/cong-ty" className="rounded-full bg-emerald-800 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700">
                {total ? `Xem ${total.toLocaleString("vi-VN")} doanh nghiệp` : "Xem danh bạ công ty"}
             </Link>
             {companies.length > 1 && (

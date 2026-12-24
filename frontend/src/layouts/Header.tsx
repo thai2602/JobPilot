@@ -220,8 +220,8 @@ export default function Header() {
                               <Link
                                  href={link.href}
                                  className={`px-3.5 py-2 text-sm font-semibold leading-5 transition-colors rounded-full whitespace-nowrap ${isActive
-                                    ? "bg-emerald-700 text-white shadow-sm"
-                                    : "text-emerald-800 hover:text-emerald-900 hover:bg-emerald-100"
+                                    ? "bg-[#0f4c51] text-white shadow-sm"
+                                    : "text-[#0f4c51] hover:bg-[#0f4c51]/10"
                                     }`}
                               >
                                  {link.label}
@@ -244,16 +244,16 @@ export default function Header() {
                            aria-haspopup="menu"
                            aria-controls="desktop-account-menu"
                            onKeyDown={(event) => handleAccountTriggerKeyDown(event, "desktop-account-menu")}
-                           className="flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/90 px-3 py-1.5 transition-colors hover:bg-emerald-100"
+                           className="flex items-center gap-2 rounded-full border border-slate-200 bg-white/90 px-3 py-1.5 transition-colors hover:bg-slate-100"
                         >
                            {currentUser.avatarDataUrl ? (
                               <img
                                  src={currentUser.avatarDataUrl}
                                  alt="Avatar"
-                                 className="h-8 w-8 rounded-full border border-emerald-200 object-cover"
+                                 className="h-8 w-8 rounded-full border border-slate-200 object-cover"
                               />
                            ) : (
-                              <div className="grid h-8 w-8 place-items-center rounded-full bg-emerald-700 text-sm font-bold text-white">
+                              <div className="grid h-8 w-8 place-items-center rounded-full bg-[#0f4c51] text-sm font-bold text-white">
                                  {userInitial}
                               </div>
                            )}
@@ -261,7 +261,7 @@ export default function Header() {
                               <p className="max-w-[150px] truncate text-sm font-bold text-slate-900">{currentUser.name}</p>
                               <p className="max-w-[150px] truncate text-[11px] font-medium text-slate-500">{currentUser.email}</p>
                            </div>
-                           <ChevronDown className={`h-4 w-4 text-emerald-700 transition-transform ${profileMenuOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+                           <ChevronDown className={`h-4 w-4 text-[#0f4c51] transition-transform ${profileMenuOpen ? "rotate-180" : ""}`} aria-hidden="true" />
                         </button>
 
                         {profileMenuOpen && (
@@ -269,28 +269,28 @@ export default function Header() {
                               <Link
                                  href="/ho-so-nguoi-dung"
                                  role="menuitem"
-                                 className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-emerald-50 hover:text-emerald-800"
+                                 className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0f4c51]"
                               >
                                  Trung tâm tài khoản
                               </Link>
                               <Link
                                  href="/cv-cua-toi"
                                  role="menuitem"
-                                 className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-emerald-50 hover:text-emerald-800"
+                                 className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0f4c51]"
                               >
                                  CV của tôi
                               </Link>
                               <Link
                                  href="/viec-lam-da-luu"
                                  role="menuitem"
-                                 className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-emerald-50 hover:text-emerald-800"
+                                 className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0f4c51]"
                               >
                                  Việc làm đã lưu
                               </Link>
                               <Link
                                  href="/cv-editor"
                                  role="menuitem"
-                                 className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-emerald-50 hover:text-emerald-800"
+                                 className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0f4c51]"
                               >
                                  Chỉnh sửa CV
                               </Link>
@@ -351,8 +351,8 @@ export default function Header() {
                               href={link.href}
                               onClick={() => setMobileOpen(false)}
                               className={`px-3 py-3 text-sm font-semibold rounded-lg ${isActive
-                                 ? "text-emerald-700 bg-emerald-50"
-                                 : "text-slate-700 hover:text-emerald-800 hover:bg-emerald-50"
+                                 ? "text-[#0f4c51] bg-[#0f4c51]/10"
+                                 : "text-slate-700 hover:text-[#0f4c51] hover:bg-slate-100"
                                  }`}
                            >
                               {link.label}
@@ -371,16 +371,16 @@ export default function Header() {
                               aria-haspopup="menu"
                               aria-controls="mobile-account-menu"
                               onKeyDown={(event) => handleAccountTriggerKeyDown(event, "mobile-account-menu")}
-                              className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-3 py-2"
+                              className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2"
                            >
                               {currentUser.avatarDataUrl ? (
                                  <img
                                     src={currentUser.avatarDataUrl}
                                     alt="Avatar"
-                                    className="h-9 w-9 rounded-full border border-emerald-200 object-cover"
+                                    className="h-9 w-9 rounded-full border border-slate-200 object-cover"
                                  />
                               ) : (
-                                 <div className="grid h-9 w-9 place-items-center rounded-full bg-emerald-700 text-sm font-bold text-white">
+                                 <div className="grid h-9 w-9 place-items-center rounded-full bg-[#0f4c51] text-sm font-bold text-white">
                                     {userInitial}
                                  </div>
                               )}
@@ -388,7 +388,7 @@ export default function Header() {
                                  <p className="truncate text-sm font-bold text-slate-900">{currentUser.name}</p>
                                  <p className="truncate text-[11px] font-medium text-slate-500">{currentUser.email}</p>
                               </div>
-                              <ChevronDown className={`ml-auto h-4 w-4 text-emerald-700 transition-transform ${profileMenuOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+                              <ChevronDown className={`ml-auto h-4 w-4 text-[#0f4c51] transition-transform ${profileMenuOpen ? "rotate-180" : ""}`} aria-hidden="true" />
                            </button>
 
                            {profileMenuOpen && (
@@ -397,7 +397,7 @@ export default function Header() {
                                     href="/ho-so-nguoi-dung"
                                     role="menuitem"
                                     onClick={() => setMobileOpen(false)}
-                                    className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-emerald-50 hover:text-emerald-800"
+                                    className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0f4c51]"
                                  >
                                     Trung tâm tài khoản
                                  </Link>
@@ -405,7 +405,7 @@ export default function Header() {
                                     href="/cv-cua-toi"
                                     role="menuitem"
                                     onClick={() => setMobileOpen(false)}
-                                    className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-emerald-50 hover:text-emerald-800"
+                                    className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0f4c51]"
                                  >
                                     CV của tôi
                                  </Link>
@@ -413,7 +413,7 @@ export default function Header() {
                                     href="/viec-lam-da-luu"
                                     role="menuitem"
                                     onClick={() => setMobileOpen(false)}
-                                    className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-emerald-50 hover:text-emerald-800"
+                                    className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0f4c51]"
                                  >
                                     Việc làm đã lưu
                                  </Link>
@@ -421,7 +421,7 @@ export default function Header() {
                                     href="/cv-editor"
                                     role="menuitem"
                                     onClick={() => setMobileOpen(false)}
-                                    className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-emerald-50 hover:text-emerald-800"
+                                    className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0f4c51]"
                                  >
                                     Chỉnh sửa CV
                                  </Link>

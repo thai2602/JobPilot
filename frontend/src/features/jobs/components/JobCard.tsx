@@ -115,7 +115,7 @@ export default function JobCard({ job, saved, saving, onOpen, onToggleSaved }: P
                   onClick={stop(onOpen)}
                   className={expired
                      ? "px-5 py-3 bg-white text-slate-700 font-extrabold text-[13.5px] rounded-xl border border-slate-300 hover:bg-slate-100 transition-colors cursor-pointer"
-                     : "px-5 py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[13.5px] rounded-xl transition-all shadow-md active:scale-95 cursor-pointer"}
+                     : "px-5 py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-[13.5px] rounded-xl transition-all shadow-md active:scale-95 cursor-pointer"}
                >
                   Xem chi tiết
                </button>

@@ -31,7 +31,7 @@ export const defaultCvData: CvData = {
    phone: "",
    location: "",
    summary: "",
-   color: "#10b981",
+   color: "#111827",
    template: "chuan",
    skills: [],
    experiences: [],

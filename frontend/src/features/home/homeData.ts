@@ -75,7 +75,7 @@ export type SalaryPoint = {
    color: string;
 };
 
-const chartColors = ["#059669", "#0284c7", "#7c3aed", "#ea580c", "#f59e0b"];
+const chartColors = ["#1b656b", "#0284c7", "#7c3aed", "#ea580c", "#f59e0b"];
 
 /** Lương theo triệu đồng; API có thể trả theo đồng hoặc theo triệu. */
 const salaryInMillions = (job: Pick<ApiJob, "salaryMin" | "salaryMax">): number[] =>

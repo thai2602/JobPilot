@@ -260,7 +260,8 @@
   right: 24px !important;
   bottom: 94px !important;
   width: min(390px, calc(100vw - 32px)) !important;
-  height: min(590px, calc(80vh - 120px)) !important;
+  /* Navbar dính trên cùng kết thúc ở ~88px; panel đáy ở 94px → chừa ~12px dưới navbar */
+  height: min(600px, calc(100vh - 200px)) !important;
   z-index: 1100 !important;
 }
 
@@ -297,7 +298,7 @@
     right: 16px !important;
     bottom: 82px !important;
     width: calc(100vw - 32px) !important;
-    height: calc(100vh - 120px) !important;
+    height: calc(100vh - 182px) !important; /* đáy 82px + navbar ~88px + 12px */
     max-height: 520px !important;
     border-radius: 20px !important;
   }

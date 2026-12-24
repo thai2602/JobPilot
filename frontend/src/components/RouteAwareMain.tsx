@@ -2,11 +2,20 @@
 
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { isAuthRoute, isCvEditorRoute } from "../utils/routes";
+import { isAuthRoute, isCvEditorRoute, isHandbookRoute } from "../utils/routes";
 
 export default function RouteAwareMain({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const editorWorkspace = isCvEditorRoute(pathname) || isAuthRoute(pathname);
+
+  // Cẩm nang và CV của tôi: nền xám phủ hết chiều ngang để tấm nội dung trắng nổi lên.
+  if (isHandbookRoute(pathname) || pathname === "/cv-cua-toi") {
+    return (
+      <main className="-mt-24 w-full flex-grow bg-slate-100 !pt-24">
+        <div className="mx-auto w-full max-w-[1200px] px-4 py-8 md:px-6 md:py-10">{children}</div>
+      </main>
+    );
+  }
 
   return (
     <main className={editorWorkspace
