@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { MessageSquare, X, Send, Bot, User, Loader2, Sparkles, Trash2, ArrowUpRight } from "lucide-react";
 import ReactMarkdown from "react-markdown";
+import { repairJobLinks } from "../utils/chatMarkdown";
 import remarkGfm from "remark-gfm";
 import { chatApi, streamChat } from "../services/chatbotApi";
 import { readAuthUser, subscribeAuthUserChange, type AuthUser } from "../utils/auth";
@@ -347,7 +348,7 @@ export default function FloatingChatbot() {
                           )
                         }}
                       >
-                        {msg.content || t("failed")}
+                        {repairJobLinks(msg.content || t("failed"))}
                       </ReactMarkdown>
                     </div>
                   ) : msg.isStreaming ? (
