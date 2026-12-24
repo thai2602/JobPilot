@@ -1,20 +1,7 @@
 'use client';
 
 import Link from "next/link";
-import {
-  Bookmark,
-  Briefcase,
-  Building2,
-  CalendarClock,
-  Clock3,
-  ExternalLink,
-  Loader2,
-  LogIn,
-  MapPin,
-  RefreshCw,
-  Trash2,
-  Wallet,
-} from "lucide-react";
+import { Loader2, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { savedJobsApi, type ApiSavedJob } from "../../services/savedJobsApi";
 import { readAuthUser, subscribeAuthUserChange } from "../../utils/auth";
@@ -162,17 +149,11 @@ const writeCachedSavedJobs = (items: SavedJobItem[]) => {
 };
 
 const formatSavedDate = (value?: string): string => {
-  if (!value) return "Chưa xác định thời gian";
+  if (!value) return "";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
 
-  return new Intl.DateTimeFormat("vi-VN", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(date);
+  return new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }).format(date);
 };
 
 const getJobHref = (item: SavedJobItem): string => {
@@ -180,18 +161,18 @@ const getJobHref = (item: SavedJobItem): string => {
   return slug ? `/tim-viec/${slug}` : "/tim-viec";
 };
 
-function LoadingCards() {
+const primaryBtn = "inline-flex items-center justify-center gap-2 rounded-xl bg-[#0f4c51] px-5 py-2.5 text-[14px] font-bold text-white transition-colors hover:bg-[#0b3a3e]";
+const outlineBtn = "inline-flex h-10 shrink-0 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-[13.5px] font-bold text-slate-900 transition-colors hover:bg-slate-50";
+
+function LoadingRows() {
   return (
-    <div className="grid gap-5 md:grid-cols-2" aria-label="Đang tải việc làm đã lưu">
-      {[0, 1, 2, 3].map((item) => (
-        <div key={item} className="animate-pulse rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="h-11 w-11 rounded-2xl bg-slate-100" />
-          <div className="mt-5 h-5 w-2/3 rounded bg-slate-100" />
-          <div className="mt-3 h-4 w-1/2 rounded bg-slate-100" />
-          <div className="mt-6 flex gap-2">
-            <div className="h-7 w-24 rounded-full bg-slate-100" />
-            <div className="h-7 w-28 rounded-full bg-slate-100" />
-          </div>
+    <div className="mt-6 divide-y divide-slate-200" role="status">
+      <span className="sr-only">Đang tải việc làm đã lưu</span>
+      {[0, 1, 2].map((item) => (
+        <div key={item} className="animate-pulse py-5">
+          <div className="h-4 w-2/3 rounded bg-slate-100" />
+          <div className="mt-3 h-3.5 w-1/3 rounded bg-slate-100" />
+          <div className="mt-3 h-3.5 w-1/2 rounded bg-slate-100" />
         </div>
       ))}
     </div>
@@ -303,194 +284,102 @@ export default function SavedJobsPage() {
   const showInitialLoading = (authState === "checking" || loading) && savedJobs.length === 0;
 
   return (
-    <section className="space-y-7" aria-busy={loading}>
-      <div className="overflow-hidden rounded-[32px] border border-emerald-100 bg-gradient-to-br from-emerald-50 via-white to-cyan-50 px-6 py-9 text-slate-900 shadow-[0_24px_60px_-36px_rgba(15,76,81,0.35)] md:px-10 md:py-11">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-          <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/80 px-3.5 py-2 text-xs font-bold text-emerald-700 shadow-sm">
-              <Bookmark className="h-4 w-4" />
-              Không bỏ lỡ cơ hội phù hợp
-            </span>
-            <h1 className="mt-5 text-3xl font-black tracking-tight text-slate-950 md:text-4xl">Việc làm đã lưu</h1>
-            <p className="mt-3 text-sm leading-7 text-slate-600 md:text-base">
-              Xem lại các vị trí bạn quan tâm, so sánh thông tin và tham khảo mức lương, yêu cầu công việc.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-stretch gap-3 sm:flex-nowrap lg:justify-end">
-            <div className="min-w-28 rounded-2xl border border-emerald-200 bg-white/85 px-5 py-3 text-center shadow-sm backdrop-blur-sm">
-              <p className="text-2xl font-black text-slate-950">{savedJobs.length}</p>
-              <p className="text-xs font-semibold text-slate-500">vị trí đã lưu</p>
-            </div>
-            <Link
-              href="/tim-viec"
-              className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-5 text-sm font-black text-white shadow-sm transition hover:bg-emerald-800"
-            >
-              Tìm thêm việc
-              <Briefcase className="h-4 w-4" />
-            </Link>
-          </div>
+    <section className="rounded-[32px] bg-white px-5 py-8 shadow-sm ring-1 ring-slate-200/70 sm:px-8 md:px-12 md:py-12" aria-busy={loading}>
+      <header className="flex flex-col gap-5 border-b border-slate-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-3xl font-black tracking-tight text-slate-950">Việc làm đã lưu</h1>
+          <p className="mt-2 text-[15px] text-slate-600">
+            {showInitialLoading ? "Các tin bạn đã đánh dấu." : `${savedJobs.length} việc đã lưu.`}
+          </p>
         </div>
-      </div>
+        <Link href="/tim-viec" className={primaryBtn}>Tìm thêm việc</Link>
+      </header>
 
       {authState === "guest" && (
-        <div className="flex flex-col gap-4 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-sm font-black text-amber-950">Danh sách đang được lưu trên thiết bị này</p>
-            <p className="mt-1 text-sm leading-6 text-amber-800">
-              Đăng nhập để đồng bộ việc làm giữa các phiên và lưu dữ liệu trên tài khoản của bạn.
-            </p>
-          </div>
-          <Link
-            href="/dang-nhap?next=%2Fviec-lam-da-luu"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-900 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-amber-800"
-          >
-            <LogIn className="h-4 w-4" />
+        <p className="mt-6 rounded-xl bg-slate-50 px-4 py-3 text-[14px] leading-6 text-slate-600">
+          Danh sách đang được lưu trên thiết bị này.{" "}
+          <Link href="/dang-nhap?next=%2Fviec-lam-da-luu" className="font-bold text-[#0f4c51] underline underline-offset-2">
             Đăng nhập
-          </Link>
-        </div>
+          </Link>{" "}
+          để đồng bộ với tài khoản.
+        </p>
       )}
 
       {loading && savedJobs.length > 0 && (
-        <div role="status" className="flex items-center gap-2 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">
-          <Loader2 className="h-4 w-4 animate-spin" />
-          Đang đồng bộ danh sách với tài khoản của bạn…
-        </div>
+        <p role="status" className="mt-6 flex items-center gap-2 text-[13.5px] font-medium text-slate-500">
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          Đang đồng bộ với tài khoản của bạn…
+        </p>
       )}
 
       {loadError && savedJobs.length > 0 && (
-        <div role="alert" className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm font-semibold leading-6 text-amber-900">{loadError} Đang hiển thị dữ liệu gần nhất trên thiết bị.</p>
-          <button
-            type="button"
-            onClick={retry}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-amber-300 bg-white px-3.5 py-2 text-sm font-bold text-amber-900 transition hover:bg-amber-100"
-          >
-            <RefreshCw className="h-4 w-4" />
-            Thử lại
-          </button>
+        <div role="alert" className="mt-6 flex flex-col gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[14px] font-medium leading-6 text-rose-700">{loadError} Đang hiển thị dữ liệu gần nhất trên thiết bị.</p>
+          <button type="button" onClick={retry} className={outlineBtn}>Thử lại</button>
         </div>
       )}
 
       {actionError && (
-        <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm font-semibold text-rose-800">
-          {actionError}
-        </div>
+        <p role="alert" className="mt-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-[14px] font-medium text-rose-700">{actionError}</p>
       )}
 
       <p className="sr-only" aria-live="polite">{announcement}</p>
 
       {showInitialLoading ? (
-        <LoadingCards />
+        <LoadingRows />
       ) : loadError && savedJobs.length === 0 ? (
-        <div className="rounded-[28px] border border-rose-200 bg-rose-50 px-6 py-12 text-center">
-          <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-white text-rose-600 shadow-sm">
-            <RefreshCw className="h-6 w-6" />
-          </div>
-          <h2 className="mt-4 text-xl font-black text-slate-950">Chưa thể tải danh sách đã lưu</h2>
-          <p className="mx-auto mt-2 max-w-xl text-sm leading-7 text-slate-600">{loadError}</p>
-          <button
-            type="button"
-            onClick={retry}
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white transition hover:bg-slate-800"
-          >
-            <RefreshCw className="h-4 w-4" />
-            Thử tải lại
-          </button>
+        <div role="alert" className="py-20 text-center">
+          <p className="text-[17px] font-bold text-slate-950">Chưa thể tải danh sách đã lưu</p>
+          <p className="mx-auto mt-2 max-w-xl text-[14px] leading-6 text-rose-700">{loadError}</p>
+          <button type="button" onClick={retry} className={`${primaryBtn} mt-5`}>Thử tải lại</button>
         </div>
       ) : savedJobs.length === 0 ? (
-        <div className="rounded-[28px] border border-dashed border-slate-300 bg-slate-50 px-6 py-14 text-center">
-          <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-white text-slate-500 shadow-sm">
-            <Bookmark className="h-7 w-7" />
-          </div>
-          <h2 className="mt-5 text-xl font-black text-slate-950">Bạn chưa lưu công việc nào</h2>
-          <p className="mx-auto mt-2 max-w-lg text-sm leading-7 text-slate-600">
-            Nhấn biểu tượng lưu tại một tin tuyển dụng để quay lại xem lại sau.
-          </p>
-          <Link
-            href="/tim-viec"
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-black text-white transition hover:bg-emerald-800"
-          >
-            Khám phá việc làm
-            <ExternalLink className="h-4 w-4" />
-          </Link>
+        <div className="py-20 text-center">
+          <p className="text-[17px] font-bold text-slate-950">Bạn chưa lưu công việc nào</p>
+          <p className="mt-2 text-[14px] text-slate-600">Bấm biểu tượng lưu ở một tin tuyển dụng để xem lại sau.</p>
+          <Link href="/tim-viec" className={`${primaryBtn} mt-5`}>Khám phá việc làm</Link>
         </div>
       ) : (
-        <div className="grid gap-5 md:grid-cols-2">
+        <ul className="mt-2 divide-y divide-slate-200">
           {savedJobs.map((item) => {
             const jobHref = getJobHref(item);
-            const isRemoving = removingId === item.id;
-            const companyInitial = item.company.charAt(0).toUpperCase() || "C";
+            const title = toVietnameseJobTitle(item.title);
+            const savedDate = formatSavedDate(item.savedAt);
+            const details = [item.place, item.type].filter(Boolean).join(" · ");
 
             return (
-              <article
-                key={item.id}
-                className="group flex flex-col rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-lg md:p-6"
-              >
-                <div className="flex items-start gap-4">
-                  <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-emerald-100 to-teal-50 text-base font-black text-emerald-800 ring-1 ring-emerald-200">
-                    {companyInitial}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <Link href={jobHref} className="text-lg font-black leading-7 text-slate-950 transition group-hover:text-emerald-800">
-                      {toVietnameseJobTitle(item.title)}
-                    </Link>
-                    <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-slate-600">
-                      <Building2 className="h-4 w-4 shrink-0" />
-                      <span className="truncate">{item.company}</span>
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {item.place && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700">
-                      <MapPin className="h-3.5 w-3.5 text-emerald-700" />
-                      {item.place}
-                    </span>
-                  )}
-                  {item.salary && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700">
-                      <Wallet className="h-3.5 w-3.5 text-emerald-700" />
-                      {item.salary}
-                    </span>
-                  )}
-                  {item.type && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700">
-                      <Clock3 className="h-3.5 w-3.5 text-emerald-700" />
-                      {item.type}
-                    </span>
-                  )}
-                </div>
-
-                <div className="mt-auto flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-                    <CalendarClock className="h-4 w-4" />
-                    Đã lưu: {formatSavedDate(item.savedAt)}
+              <li key={item.id} className="flex flex-col gap-3 py-5 md:flex-row md:items-center md:gap-6">
+                <div className="min-w-0 flex-1">
+                  <h2 className="text-[17px] font-bold leading-6 text-slate-950">
+                    <Link href={jobHref} className="transition-colors hover:text-[#0f4c51] hover:underline">{title}</Link>
+                  </h2>
+                  <p className="mt-1 text-[14px] text-slate-700">{item.company}</p>
+                  <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13.5px] text-slate-500">
+                    {item.salary && <span className="font-bold text-[#0f4c51]">{item.salary}</span>}
+                    {details && <span>{details}</span>}
                   </p>
-                  <div className="flex items-center gap-2">
-                    <Link
-                      href={jobHref}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2.5 text-xs font-black text-white transition hover:bg-emerald-800 sm:flex-none"
-                    >
-                      Xem chi tiết
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => void handleRemove(item)}
-                      disabled={Boolean(removingId)}
-                      aria-label={`Bỏ lưu ${item.title}`}
-                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-700 transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {isRemoving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-                    </button>
-                  </div>
                 </div>
-              </article>
+
+                <div className="flex items-center gap-2 md:shrink-0">
+                  {savedDate && <span className="mr-auto text-[12.5px] text-slate-500 md:mr-3">Lưu {savedDate}</span>}
+                  <Link href={jobHref} className={`${outlineBtn} ${savedDate ? "" : "mr-auto md:mr-0"}`}>Xem chi tiết</Link>
+                  <button
+                    type="button"
+                    onClick={() => void handleRemove(item)}
+                    disabled={Boolean(removingId)}
+                    aria-label={`Bỏ lưu ${title}`}
+                    title="Bỏ lưu"
+                    className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-xl text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950 disabled:cursor-wait disabled:opacity-50"
+                  >
+                    {removingId === item.id
+                      ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      : <Trash2 className="h-4 w-4" aria-hidden="true" />}
+                  </button>
+                </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
     </section>
   );
