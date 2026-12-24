@@ -6,7 +6,6 @@
 | [engineering-standards.md](engineering-standards.md) | Tiêu chuẩn kỹ thuật dùng để đánh giá hệ thống |
 | [db-erd.png](db-erd.png) | Sơ đồ ERD cơ sở dữ liệu |
 | [diagrams/](diagrams) | Sơ đồ draw.io: kiến trúc, API, crawler, RAG, trích xuất CV, thống kê lương |
-| [bai-thu-hoach/](bai-thu-hoach) | Bài thu hoạch: các chương Markdown và script tạo file `.docx` |
 | `private/` | Tài liệu nội bộ, **không đưa lên git** |
 
 ## Trong `private/`

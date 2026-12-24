@@ -33,7 +33,6 @@
 
 ## Liên kết hữu ích
 
-- **Báo cáo đồ án:** [docs/bai-thu-hoach](bai-thu-hoach) (bản nháp)
 - **Sơ đồ ERD cơ sở dữ liệu:** [docs/db-erd.png](db-erd.png)
 
 ## Mục lục
