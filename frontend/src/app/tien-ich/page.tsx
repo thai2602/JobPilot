@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import UtilitiesPage from "../../features/utilities/UtilitiesPage";
 
-export const metadata: Metadata = {
-  title: "Công cụ tiện ích | JobPilot",
-  description: "Tính lương Gross – Net, so sánh mức lương theo ngành và cấp bậc.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return { title: t("toolsTitle"), description: t("toolsDescription") };
+}
 
 export default function Page() {
   return <UtilitiesPage />;

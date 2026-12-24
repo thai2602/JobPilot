@@ -1,4 +1,5 @@
 import { API_URL } from "../config/env";
+import { getUiLocale, serviceMessage } from "../i18n/serviceMessages";
 import { clearAuthUser } from "../utils/auth";
 
 export type ApiResponseType = "auto" | "json" | "text" | "void";
@@ -80,6 +81,10 @@ export async function apiRequest<T = void>(path: string, options: ApiRequestOpti
   if (token && !headers.has("Authorization")) {
     headers.set("Authorization", `Bearer ${token}`);
   }
+  // Máy chủ trả thông báo lỗi theo header này
+  if (!headers.has("Accept-Language")) {
+    headers.set("Accept-Language", getUiLocale());
+  }
   if (json !== undefined && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
@@ -96,7 +101,7 @@ export async function apiRequest<T = void>(path: string, options: ApiRequestOpti
       throw error;
     }
     throw new ApiError(
-      `Không thể kết nối backend tại ${API_URL}. Hãy kiểm tra kết nối và thử lại.`,
+      serviceMessage("unreachable").replace("{url}", API_URL),
       0,
       error,
     );
@@ -107,7 +112,7 @@ export async function apiRequest<T = void>(path: string, options: ApiRequestOpti
     if (auth && token && response.status === 401) {
       clearAuthUser();
     }
-    const fallback = `Yêu cầu thất bại (${response.status}).`;
+    const fallback = `${serviceMessage("requestFailed")} (${response.status}).`;
     const { message, details } = extractErrorMessage(raw, fallback);
     throw new ApiError(message, response.status, details);
   }
@@ -120,7 +125,7 @@ export async function apiRequest<T = void>(path: string, options: ApiRequestOpti
     try {
       return JSON.parse(raw) as T;
     } catch (error) {
-      throw new ApiError("Backend trả về dữ liệu JSON không hợp lệ.", response.status, {
+      throw new ApiError(serviceMessage("invalidJson"), response.status, {
         raw,
         cause: error,
       });

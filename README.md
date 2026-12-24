@@ -33,9 +33,10 @@
 
 ## Useful Links
 
-- **Project report:** [docs/bai-thu-hoach](docs/bai-thu-hoach) (draft, in Vietnamese)
+- **Module guides:** [backend/README.md](backend/README.md) · [frontend/README.md](frontend/README.md) (in Vietnamese)
+- **Docker Compose and VPS deployment plan:** [DOCKER.md](DOCKER.md) (in Vietnamese)
 - **Database ERD:** [docs/db-erd.png](docs/db-erd.png)
-- **Vietnamese README:** [Original Vietnamese version](pri_docs/README.vi.md)
+- **Vietnamese README:** [Original Vietnamese version](docs/README.vi.md)
 
 ## Table of Contents
 
@@ -175,7 +176,7 @@ RAG_HISTORICAL_RUN_ON_START=true
 | React | 18.2 | Component-based user interfaces |
 | TypeScript | 5.2 | Static typing |
 | TailwindCSS | 3.4 | Utility-first styling |
-| Firebase | 12.x | Google authentication |
+| Google Identity Services | — | Google Sign-In (loaded from Google) |
 | Lucide React | 0.300 | Icons |
 | Recharts | 3.8 | Charts and data visualization |
 | React Markdown | 10.x | Markdown rendering for the chatbot |
@@ -234,7 +235,7 @@ jobpilot/
 │   ├── src/hooks/                    # Reusable custom hooks
 │   └── src/utils/                    # Shared frontend utilities
 ├── docs/                             # Project documentation and ERD
-├── docker-compose.yml                # ParadeDB/PostgreSQL service
+├── docker-compose.yml                # ParadeDB, backend and frontend (see DOCKER.md)
 ├── .env.example                      # Reference template for environment variables
 └── README.md
 ```

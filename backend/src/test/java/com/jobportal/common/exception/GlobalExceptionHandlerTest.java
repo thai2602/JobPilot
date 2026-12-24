@@ -1,5 +1,8 @@
 package com.jobportal.common.exception;
 
+import java.util.Locale;
+import org.springframework.web.servlet.i18n.AcceptHeaderLocaleResolver;
+import org.springframework.context.support.ResourceBundleMessageSource;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -34,8 +37,16 @@ class GlobalExceptionHandlerTest {
 
     @BeforeEach
     void setUp() {
+        ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
+        messages.setBasename("messages");
+        messages.setDefaultEncoding("UTF-8");
+        messages.setFallbackToSystemLocale(false);
+        AcceptHeaderLocaleResolver locales = new AcceptHeaderLocaleResolver();
+        locales.setDefaultLocale(Locale.forLanguageTag("vi"));
+
         mockMvc = MockMvcBuilders.standaloneSetup(new ThrowingController())
-                .setControllerAdvice(new GlobalExceptionHandler())
+                .setControllerAdvice(new GlobalExceptionHandler(messages))
+                .setLocaleResolver(locales)
                 .build();
     }
 
@@ -90,14 +101,14 @@ class GlobalExceptionHandlerTest {
         mockMvc.perform(get("/test/rse-no-reason"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401))
-                .andExpect(jsonPath("$.message").value(GlobalExceptionHandler.defaultMessage(HttpStatus.UNAUTHORIZED)));
+                .andExpect(jsonPath("$.message").value("Bạn cần đăng nhập để tiếp tục"));
     }
 
     @Test
     void accessDeniedIs403() throws Exception {
         mockMvc.perform(get("/test/forbidden"))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.message").value(GlobalExceptionHandler.defaultMessage(HttpStatus.FORBIDDEN)));
+                .andExpect(jsonPath("$.message").value("Bạn không có quyền thực hiện thao tác này"));
     }
 
     @Test
@@ -112,7 +123,7 @@ class GlobalExceptionHandlerTest {
         mockMvc.perform(get("/test/boom"))
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.status").value(500))
-                .andExpect(jsonPath("$.message").value(GlobalExceptionHandler.INTERNAL_ERROR))
+                .andExpect(jsonPath("$.message").value("Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau."))
                 .andExpect(content().string(not(containsString(SECRET))))
                 .andExpect(content().string(not(containsString("IllegalStateException"))))
                 .andExpect(content().string(not(containsString("at com.jobportal"))));

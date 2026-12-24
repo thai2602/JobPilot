@@ -53,7 +53,7 @@ public class CvService {
     public UserCvResponse createCv(Long ownerId, UserCvRequestDTO dto) {
         UserCv cv = new UserCv();
         User user = userRepository.findById(ownerId)
-                .orElseThrow(() -> new UnauthorizedException("Bạn cần đăng nhập để tiếp tục"));
+                .orElseThrow(() -> new UnauthorizedException("error.unauthorized"));
         cv.setUser(user);
         return cvMapper.toResponse(applyDtoAndSave(cv, dto));
     }
@@ -73,13 +73,13 @@ public class CvService {
 
     private UserCv findOwnedCv(Long id, Long ownerId) {
         return userCvRepository.findByIdAndUserIdAndIsDeletedFalse(id, ownerId)
-                .orElseThrow(() -> new NotFoundException("CV not found"));
+                .orElseThrow(() -> new NotFoundException("cv.notFound"));
     }
 
     private UserCv applyDtoAndSave(UserCv cv, UserCvRequestDTO dto) {
         if (dto.getTemplateId() != null) {
             CvTemplate template = cvTemplateRepository.findById(dto.getTemplateId())
-                    .orElseThrow(() -> new BadRequestException("Template không tồn tại"));
+                    .orElseThrow(() -> new BadRequestException("cv.templateNotFound"));
             cv.setTemplate(template);
         }
 

@@ -17,25 +17,25 @@ public class UserCvRequestDTO {
 
     private Long templateId;
 
-    @NotBlank(message = "Tên CV là bắt buộc")
-    @Size(max = 255, message = "Tên CV tối đa 255 ký tự")
+    @NotBlank(message = "{cv.name.required}")
+    @Size(max = 255, message = "{cv.name.tooLong}")
     private String cvName;
 
-    @Size(max = 255, message = "Họ tên tối đa 255 ký tự")
+    @Size(max = 255, message = "{cv.fullName.tooLong}")
     private String fullName;
 
-    @Size(max = 255, message = "Chức danh tối đa 255 ký tự")
+    @Size(max = 255, message = "{cv.jobTitle.tooLong}")
     private String jobTitle;
 
     private String summary;
 
-    @Size(max = 20, message = "Số điện thoại tối đa 20 ký tự")
+    @Size(max = 20, message = "{cv.phone.tooLong}")
     private String phone;
 
-    @Size(max = 255, message = "Email tối đa 255 ký tự")
+    @Size(max = 255, message = "{cv.email.tooLong}")
     private String email;
 
-    @Size(max = 255, message = "Địa chỉ tối đa 255 ký tự")
+    @Size(max = 255, message = "{cv.location.tooLong}")
     private String location;
 
     private String avatarUrl;
@@ -43,47 +43,47 @@ public class UserCvRequestDTO {
     private Map<String, Object> settings;
     private String fileUrl;
 
-    @Size(max = MAX_ITEMS, message = "Quá nhiều kỹ năng")
+    @Size(max = MAX_ITEMS, message = "{cv.skills.tooMany}")
     private List<@Valid SkillDTO> skills;
 
-    @Size(max = MAX_ITEMS, message = "Quá nhiều kinh nghiệm")
+    @Size(max = MAX_ITEMS, message = "{cv.experiences.tooMany}")
     private List<@Valid ExperienceDTO> experiences;
 
-    @Size(max = MAX_ITEMS, message = "Quá nhiều dự án")
+    @Size(max = MAX_ITEMS, message = "{cv.projects.tooMany}")
     private List<@Valid ProjectDTO> projects;
 
-    @Size(max = MAX_ITEMS, message = "Quá nhiều mục học vấn")
+    @Size(max = MAX_ITEMS, message = "{cv.educations.tooMany}")
     private List<@Valid EducationDTO> educations;
 
-    @Size(max = MAX_ITEMS, message = "Quá nhiều mục đính kèm")
+    @Size(max = MAX_ITEMS, message = "{cv.attachments.tooMany}")
     private List<@Valid AttachmentDTO> attachments;
 
-    @Size(max = MAX_ITEMS, message = "Quá nhiều liên kết mạng xã hội")
+    @Size(max = MAX_ITEMS, message = "{cv.socials.tooMany}")
     private List<@Valid SocialDTO> socials;
 
     @Data
     public static class SkillDTO {
         private Long skillId;
 
-        @Size(max = 150, message = "Tên kỹ năng tối đa 150 ký tự")
+        @Size(max = 150, message = "{cv.skillName.tooLong}")
         private String skillName;
 
-        @Size(max = 50, message = "Cấp độ kỹ năng tối đa 50 ký tự")
+        @Size(max = 50, message = "{cv.skillLevel.tooLong}")
         private String level;
     }
 
     @Data
     public static class ExperienceDTO {
-        @Size(max = 255, message = "Tên công ty tối đa 255 ký tự")
+        @Size(max = 255, message = "{cv.company.tooLong}")
         private String company;
 
-        @Size(max = 255, message = "Vị trí tối đa 255 ký tự")
+        @Size(max = 255, message = "{cv.position.tooLong}")
         private String position;
 
-        @Size(max = 20, message = "Ngày bắt đầu tối đa 20 ký tự")
+        @Size(max = 20, message = "{cv.startDate.tooLong}")
         private String startDate;
 
-        @Size(max = 20, message = "Ngày kết thúc tối đa 20 ký tự")
+        @Size(max = 20, message = "{cv.endDate.tooLong}")
         private String endDate;
 
         private String description;
@@ -92,7 +92,7 @@ public class UserCvRequestDTO {
 
     @Data
     public static class ProjectDTO {
-        @Size(max = 255, message = "Tên dự án tối đa 255 ký tự")
+        @Size(max = 255, message = "{cv.projectName.tooLong}")
         private String name;
 
         private String description;
@@ -102,31 +102,31 @@ public class UserCvRequestDTO {
 
     @Data
     public static class EducationDTO {
-        @Size(max = 255, message = "Tên trường tối đa 255 ký tự")
+        @Size(max = 255, message = "{cv.school.tooLong}")
         private String school;
 
-        @Size(max = 255, message = "Chuyên ngành tối đa 255 ký tự")
+        @Size(max = 255, message = "{cv.major.tooLong}")
         private String major;
 
-        @Size(max = 20, message = "Ngày bắt đầu tối đa 20 ký tự")
+        @Size(max = 20, message = "{cv.startDate.tooLong}")
         private String startDate;
 
-        @Size(max = 20, message = "Ngày kết thúc tối đa 20 ký tự")
+        @Size(max = 20, message = "{cv.endDate.tooLong}")
         private String endDate;
     }
 
     @Data
     public static class AttachmentDTO {
-        @Size(max = 50, message = "Loại mục đính kèm tối đa 50 ký tự")
+        @Size(max = 50, message = "{cv.attachmentType.tooLong}")
         private String type;
 
-        @Size(max = 255, message = "Tên mục đính kèm tối đa 255 ký tự")
+        @Size(max = 255, message = "{cv.attachmentName.tooLong}")
         private String name;
 
-        @Size(max = 255, message = "Tổ chức tối đa 255 ký tự")
+        @Size(max = 255, message = "{cv.organization.tooLong}")
         private String organization;
 
-        @Size(max = 50, message = "Năm/cấp độ tối đa 50 ký tự")
+        @Size(max = 50, message = "{cv.yearOrLevel.tooLong}")
         private String yearOrLevel;
 
         private String description;
@@ -134,7 +134,7 @@ public class UserCvRequestDTO {
 
     @Data
     public static class SocialDTO {
-        @Size(max = 50, message = "Nền tảng tối đa 50 ký tự")
+        @Size(max = 50, message = "{cv.platform.tooLong}")
         private String platform;
 
         private String url;

@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useRef, useState, ReactNode } from "react";
 
+import type { CvLanguage } from "./preview/sheetText";
+
 export interface Skill        { skillName: string; level: string }
 export interface Experience   { company: string; position: string; startDate: string; endDate: string; description: string }
 export interface Education    { school: string; major: string; startDate: string; endDate: string }
@@ -16,6 +18,8 @@ export interface CvData {
    summary: string;
    color: string;
    template?: string;
+   /** Ngôn ngữ tiêu đề trên tờ CV; CV mới chưa chọn thì theo ngôn ngữ giao diện. */
+   language?: CvLanguage;
    skills: Skill[];
    experiences: Experience[];
    educations: Education[];
@@ -31,7 +35,7 @@ export const defaultCvData: CvData = {
    phone: "",
    location: "",
    summary: "",
-   color: "#10b981",
+   color: "#111827",
    template: "chuan",
    skills: [],
    experiences: [],

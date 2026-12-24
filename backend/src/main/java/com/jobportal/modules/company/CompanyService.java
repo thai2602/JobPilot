@@ -128,7 +128,7 @@ public class CompanyService {
                         company,
                         jobRepository.findOpenByCompanyIds(List.of(company.getId()), LocalDateTime.now()),
                         countVisibleJobs(List.of(company.getId())).getOrDefault(company.getId(), 0L)))
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy công ty"));
+                .orElseThrow(() -> new NotFoundException("company.notFound"));
     }
 
     private List<CompanyResponse> toResponses(List<Company> companies) {

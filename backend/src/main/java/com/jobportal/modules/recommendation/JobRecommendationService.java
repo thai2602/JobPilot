@@ -41,13 +41,13 @@ public class JobRecommendationService {
     @Transactional(readOnly = true)
     public JobRecommendationResult recommendForCv(Long cvId, Long userId, int requestedLimit) {
         UserCv cv = userCvRepository.findById(cvId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy CV."));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "cv.notFound"));
 
         if (Boolean.TRUE.equals(cv.getIsDeleted())) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy CV.");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "cv.notFound");
         }
         if (cv.getUser() == null || !cv.getUser().getId().equals(userId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền sử dụng CV này.");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "cv.forbidden");
         }
 
         List<Job> candidates = loadOpenJobs();

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import AuthenticatedRoute from "../../components/AuthenticatedRoute";
 import CvEditorPage from "../../features/cv-builder/CvEditorPage";
 
-export const metadata: Metadata = {
-  title: "Chỉnh sửa CV | JobPilot",
-  description: "Tạo, chỉnh sửa, xem trước và tối ưu CV trong không gian CV Studio của JobPilot.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return { title: t("editorTitle"), description: t("editorDescription") };
+}
 
 export default function Page() {
   return <AuthenticatedRoute><CvEditorPage /></AuthenticatedRoute>;

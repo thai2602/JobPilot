@@ -1,37 +1,27 @@
-import { Briefcase, Code, FileText, Sparkles } from "lucide-react";
+import { Briefcase, Code, FileText, Sparkles, type LucideIcon } from "lucide-react";
 import type { ApiUserCv, ExtractedCv, SaveCvPayload } from "../../../services/cvApi";
 import { defaultCvData, type CvData } from "../CvContext";
+import { toCvLanguage, type CvLanguage } from "../preview/sheetText";
 
-export const TEMPLATE_OPTIONS = [
-  { id: "chuan", name: "CV Chuẩn Mực", color: "#10b981", desc: "Thanh lịch, cổ điển, phù hợp mọi ngành", icon: FileText },
-  { id: "cong-nghe", name: "CV Tech Pro", color: "#6366f1", desc: "Hiện đại, tối ưu cho IT & Kỹ thuật", icon: Code },
-  { id: "sang-tao", name: "CV Sáng Tạo", color: "#f43f5e", desc: "Phá cách, dành cho Marketing & Design", icon: Sparkles },
-  { id: "quan-ly", name: "CV Executive", color: "#f59e0b", desc: "Sang trọng, tôn vinh số liệu lãnh đạo", icon: Briefcase },
+export type TemplateId = "chuan" | "cong-nghe" | "sang-tao" | "quan-ly";
+
+/** Tên và mô tả của mẫu nằm ở bản dịch `cvOptions.template.<id>`. */
+export const TEMPLATE_OPTIONS: Array<{ id: TemplateId; color: string; icon: LucideIcon }> = [
+  { id: "chuan", color: "#111827", icon: FileText },
+  { id: "cong-nghe", color: "#111827", icon: Code },
+  { id: "sang-tao", color: "#111827", icon: Sparkles },
+  { id: "quan-ly", color: "#111827", icon: Briefcase },
 ];
 
+// Chỉ để lại màu trầm cho tờ CV; CV cũ dùng màu khác vẫn hiển thị đúng màu của nó
 export const ACCENT_COLORS = [
-  { hex: "#2563eb", name: "Deep Blue" },
-  { hex: "#1d4ed8", name: "Royal Blue" },
-  { hex: "#0ea5e9", name: "Sky Blue" },
-  { hex: "#06b6d4", name: "Cyan" },
-  { hex: "#10b981", name: "Emerald Green" },
-  { hex: "#22c55e", name: "Lime Green" },
-  { hex: "#84cc16", name: "Olive Green" },
-  { hex: "#6366f1", name: "Indigo Purple" },
-  { hex: "#8b5cf6", name: "Violet" },
-  { hex: "#a855f7", name: "Purple" },
-  { hex: "#d946ef", name: "Magenta" },
-  { hex: "#ec4899", name: "Pink" },
-  { hex: "#f43f5e", name: "Rose Red" },
-  { hex: "#ef4444", name: "Red" },
-  { hex: "#f97316", name: "Orange" },
-  { hex: "#f59e0b", name: "Amber" },
-  { hex: "#eab308", name: "Yellow" },
-  { hex: "#14b8a6", name: "Teal" },
-  { hex: "#64748b", name: "Slate Gray" },
-  { hex: "#6b7280", name: "Cool Gray" },
-  { hex: "#111827", name: "Dark Black" },
-];
+  { hex: "#111827", key: "black" },
+  { hex: "#475569", key: "gray" },
+  { hex: "#0f4c51", key: "brand" },
+  { hex: "#1e3a8a", key: "navy" },
+  { hex: "#7f1d1d", key: "wine" },
+  { hex: "#78350f", key: "brown" },
+] as const;
 
 /** CV cũ chưa lưu template thì suy ra từ màu chủ đạo. */
 const getTemplateFromColor = (color: string) => {
@@ -44,7 +34,7 @@ const getTemplateFromColor = (color: string) => {
 export const emptyCvData = (): CvData => ({ ...defaultCvData });
 
 export const mapSavedCvToEditorData = (cv: ApiUserCv): CvData => {
-  const color = cv.settings?.themeColor || "#10b981";
+  const color = cv.settings?.themeColor || "#111827";
   return {
     fullName: cv.fullName || "",
     jobTitle: cv.jobTitle || "",
@@ -54,6 +44,8 @@ export const mapSavedCvToEditorData = (cv: ApiUserCv): CvData => {
     summary: cv.summary || "",
     color,
     template: cv.settings?.template || getTemplateFromColor(color),
+    // CV lưu trước khi có lựa chọn này đều là CV tiếng Việt
+    language: toCvLanguage(cv.settings?.language),
     skills: (cv.skills || []).map((skill) => ({
       skillName: skill.skillName || "",
       level: skill.level || "Intermediate",
@@ -137,15 +129,15 @@ export const mergeExtractedCv = (prev: CvData, d: ExtractedCv): CvData => ({
     : prev.socials,
 });
 
-export const buildSavePayload = (cvData: CvData): SaveCvPayload => ({
-  cvName: cvData.fullName ? `${cvData.fullName} - CV` : "CV của tôi",
+export const buildSavePayload = (cvData: CvData, defaults: { name: string; language: CvLanguage }): SaveCvPayload => ({
+  cvName: cvData.fullName ? `${cvData.fullName} - CV` : defaults.name,
   fullName: cvData.fullName,
   jobTitle: cvData.jobTitle,
   email: cvData.email,
   phone: cvData.phone,
   location: cvData.location,
   summary: cvData.summary,
-  settings: { themeColor: cvData.color, template: cvData.template || "chuan" },
+  settings: { themeColor: cvData.color, template: cvData.template || "chuan", language: cvData.language ?? defaults.language },
   cvData: { skills: cvData.skills, color: cvData.color, template: cvData.template || "chuan" },
   skills: cvData.skills.map((s) => ({ skillName: s.skillName, level: s.level })),
   experiences: cvData.experiences,
@@ -164,3 +156,18 @@ export const hasCvContent = (cvData: CvData): boolean =>
   || cvData.experiences.length > 0
   || cvData.projects.length > 0
   || cvData.educations.length > 0;
+
+/** Số mục của CV đã có dữ liệu. */
+export const getCompletion = (cvData: CvData) => {
+  const filled = [
+    Boolean(cvData.fullName.trim() && cvData.email.trim()),
+    cvData.skills.some((item) => item.skillName.trim()),
+    cvData.experiences.some((item) => item.company.trim() || item.position.trim()),
+    cvData.educations.some((item) => item.school.trim() || item.major.trim()),
+    cvData.projects.some((item) => item.name.trim()),
+    (cvData.attachments || []).some((item) => item.name.trim()),
+    (cvData.socials || []).some((item) => item.url.trim()),
+  ];
+  const count = filled.filter(Boolean).length;
+  return { count, total: filled.length, percent: Math.round((count / filled.length) * 100) };
+};

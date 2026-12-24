@@ -19,7 +19,7 @@
   border-radius: 28px;
   background:
     radial-gradient(circle at 8% 2%, rgba(45, 212, 191, 0.18), transparent 34%),
-    linear-gradient(135deg, #071c27 0%, #0b3340 54%, #0d594f 100%);
+    linear-gradient(135deg, #071c27 0%, #0b3340 54%, #0b3a3e 100%);
   box-shadow: 0 28px 70px -38px rgba(4, 47, 46, 0.85);
   color: #fff;
   isolation: isolate;
@@ -52,7 +52,7 @@
   right: 24%;
   width: 310px;
   height: 310px;
-  background: rgba(52, 211, 153, 0.12);
+  background: rgba(87, 154, 159, 0.12);
 }
 
 .heroGlowTwo {
@@ -87,7 +87,7 @@
 }
 
 .heroEyebrow {
-  color: #a7f3d0;
+  color: #bcd8da;
 }
 
 .heroEyebrow svg,
@@ -107,7 +107,7 @@
 }
 
 .heroTitle span {
-  color: #6ee7b7;
+  color: #8dbcc0;
 }
 
 .heroDescription {
@@ -132,7 +132,7 @@
 }
 
 .heroSearch:focus-within {
-  border-color: #6ee7b7;
+  border-color: #8dbcc0;
   box-shadow: 0 0 0 3px rgba(110, 231, 183, 0.34), 0 18px 48px rgba(2, 8, 23, 0.24);
 }
 
@@ -155,7 +155,7 @@
 .searchIcon {
   width: 19px;
   height: 19px;
-  color: #0f766e;
+  color: #0f4c51;
 }
 
 .clearSearch {
@@ -189,17 +189,17 @@
   padding: 0 18px;
   border: 0;
   border-radius: 12px;
-  background: #047857;
+  background: #0f4c51;
   color: #fff;
   font-size: 13px;
   font-weight: 800;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 8px 22px rgba(5, 150, 105, 0.25);
+  box-shadow: 0 8px 22px rgba(27, 101, 107, 0.25);
 }
 
 .searchSubmit:hover {
-  background: #047857;
+  background: #0f4c51;
 }
 
 .searchSubmit svg {
@@ -276,7 +276,7 @@
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 999px;
   background: rgba(15, 23, 42, 0.55);
-  color: #d1fae5;
+  color: #dcebec;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.05em;
@@ -347,7 +347,7 @@
 }
 
 .bannerDotActive::after {
-  background: #6ee7b7;
+  background: #8dbcc0;
 }
 
 .carouselToggle {
@@ -358,14 +358,14 @@
   border: 1px solid rgba(255, 255, 255, 0.24);
   border-radius: 10px;
   background: rgba(15, 23, 42, 0.56);
-  color: #d1fae5;
+  color: #dcebec;
   font-size: 11px;
   cursor: pointer;
   backdrop-filter: blur(10px);
 }
 
 .carouselToggle:hover {
-  background: rgba(5, 150, 105, 0.72);
+  background: rgba(27, 101, 107, 0.72);
 }
 
 .selectedJob {
@@ -374,23 +374,23 @@
   gap: 16px;
   align-items: center;
   padding: 18px 20px;
-  border: 1px solid #a7f3d0;
+  border: 1px solid #bcd8da;
   border-radius: 18px;
-  background: linear-gradient(135deg, #ecfdf5, #fff);
-  box-shadow: 0 16px 40px -30px rgba(5, 150, 105, 0.75);
+  background: linear-gradient(135deg, #f0f7f7, #fff);
+  box-shadow: 0 16px 40px -30px rgba(27, 101, 107, 0.75);
 }
 
 .selectedJob > img {
   width: 56px;
   height: 56px;
-  border: 1px solid #d1fae5;
+  border: 1px solid #dcebec;
   border-radius: 15px;
   background: #fff;
   object-fit: cover;
 }
 
 .selectedJob span {
-  color: #047857;
+  color: #0f4c51;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -413,7 +413,7 @@
   width: 38px;
   height: 38px;
   place-items: center;
-  border: 1px solid #d1fae5;
+  border: 1px solid #dcebec;
   border-radius: 11px;
   background: #fff;
   color: #475569;
@@ -441,7 +441,7 @@
 }
 
 .sectionEyebrow {
-  color: #047857;
+  color: #0f4c51;
 }
 
 .directoryHeader h2 {
@@ -472,14 +472,14 @@
 }
 
 .sortControl:focus-within {
-  border-color: #10b981;
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+  border-color: #2f7d83;
+  box-shadow: 0 0 0 3px rgba(47, 125, 131, 0.16);
 }
 
 .sortControl > svg {
   width: 16px;
   height: 16px;
-  color: #047857;
+  color: #0f4c51;
 }
 
 .sortControl span {
@@ -522,16 +522,16 @@
 }
 
 .companyCard:hover {
-  border-color: #6ee7b7;
-  box-shadow: 0 26px 58px -32px rgba(5, 150, 105, 0.55);
+  border-color: #8dbcc0;
+  box-shadow: 0 26px 58px -32px rgba(27, 101, 107, 0.55);
   transform: translateY(-4px);
 }
 
 .companyCard:focus-visible {
-  border-color: #059669;
-  outline: 3px solid rgba(5, 150, 105, 0.34);
+  border-color: #1b656b;
+  outline: 3px solid rgba(27, 101, 107, 0.34);
   outline-offset: 3px;
-  box-shadow: 0 26px 58px -32px rgba(5, 150, 105, 0.55);
+  box-shadow: 0 26px 58px -32px rgba(27, 101, 107, 0.55);
   transform: translateY(-2px);
 }
 
@@ -543,7 +543,7 @@
 .loadMoreButton:focus-visible,
 .emptyState button:focus-visible,
 .selectedJob > button:focus-visible {
-  outline: 3px solid rgba(16, 185, 129, 0.35);
+  outline: 3px solid rgba(47, 125, 131, 0.35);
   outline-offset: 2px;
 }
 
@@ -664,7 +664,7 @@
   width: 16px;
   height: 16px;
   flex: 0 0 16px;
-  color: #047857;
+  color: #0f4c51;
 }
 
 .companyIdentity p {
@@ -741,8 +741,8 @@
   overflow: hidden;
   padding: 5px 8px;
   border-radius: 8px;
-  background: #ecfdf5;
-  color: #047857;
+  background: #f0f7f7;
+  color: #0f4c51;
   font-size: 11px;
   font-weight: 750;
   text-overflow: ellipsis;
@@ -782,7 +782,7 @@
 .cardAction svg {
   width: 14px;
   height: 14px;
-  color: #047857;
+  color: #0f4c51;
   transition: transform 200ms ease;
 }
 
@@ -848,8 +848,8 @@
   height: 54px;
   place-items: center;
   border-radius: 16px;
-  background: #d1fae5;
-  color: #047857;
+  background: #dcebec;
+  color: #0f4c51;
 }
 
 .emptyState svg {
@@ -874,7 +874,7 @@
   padding: 10px 16px;
   border: 0;
   border-radius: 10px;
-  background: #047857;
+  background: #0f4c51;
   color: #fff;
   font-size: 12px;
   font-weight: 800;
@@ -894,19 +894,19 @@
   justify-content: center;
   gap: 8px;
   padding: 0 20px;
-  border: 1px solid #a7f3d0;
+  border: 1px solid #bcd8da;
   border-radius: 13px;
   background: #fff;
-  color: #047857;
+  color: #0f4c51;
   font-size: 12px;
   font-weight: 850;
   cursor: pointer;
-  box-shadow: 0 14px 32px -24px rgba(5, 150, 105, 0.8);
+  box-shadow: 0 14px 32px -24px rgba(27, 101, 107, 0.8);
 }
 
 .loadMoreButton:hover:not(:disabled) {
-  border-color: #059669;
-  background: #ecfdf5;
+  border-color: #1b656b;
+  background: #f0f7f7;
   transform: translateY(-2px);
 }
 
@@ -934,7 +934,7 @@
 .endState svg {
   width: 15px;
   height: 15px;
-  color: #047857;
+  color: #0f4c51;
 }
 
 @keyframes skeletonPulse {

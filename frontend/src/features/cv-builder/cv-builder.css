@@ -89,10 +89,16 @@
   scrollbar-width: thin;
 }
 
+/* 1vh tính theo bên trong khung bị zoom, để các khối dính cao đúng bằng màn hình. */
+.cv-editor-workspace-shell {
+  --cv-vh: 1vh;
+}
+
 /* Preserve mobile touch sizes, then make the desktop editor 10% denser while
    compensating its box so the workspace still spans the full viewport. */
 @media (min-width: 1024px) {
   .cv-editor-workspace-shell {
+    --cv-vh: 1.111111vh;
     min-height: 111.111111vh;
     zoom: 0.9;
   }

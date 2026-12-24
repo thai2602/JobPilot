@@ -1,0 +1,86 @@
+<mxfile host="app.diagrams.net" agent="Claude" version="24.0.0">
+  <diagram id="jobpilot-rag-sync" name="Dong bo vector tang dan">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1350" pageHeight="1350" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="trig" value="&lt;b&gt;IncrementalRagSyncService.synchronize()&lt;/b&gt;&lt;br&gt;gọi sau crawler pipeline (sync-rag) hoặc khi khởi động (rag.incremental.run-on-start)&lt;br&gt;Mặc định tắt: rag.incremental.enabled=false" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="300" y="20" width="400" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="d1" value="Đang có lần đồng bộ khác?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="350" y="125" width="300" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="skip" value="Bỏ qua" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="760" y="140" width="130" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s1" value="Ghi bản ghi rag_sync_runs (RUNNING)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="300" y="235" width="400" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s2" value="&lt;b&gt;loadJobs()&lt;/b&gt;: public.jobs nối public.companies — tin chưa xóa, trạng thái PUBLISHED/ACTIVE/OPEN, chưa hết hạn&lt;br&gt;mỗi tin → SourceDocument: văn bản có cấu trúc + metadata + &lt;b&gt;SHA-256 content hash&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="300" y="315" width="400" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="d2" value="Bảng nguồn không có,&lt;br&gt;hoặc rỗng (allow-empty-source = false)?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="330" y="440" width="340" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="stop" value="&lt;b&gt;Dừng (FAILED)&lt;/b&gt;&lt;br&gt;ném lỗi, không xóa kho vector để tránh mất dữ liệu" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="760" y="455" width="230" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="d3" value="rag_index_state (job) đã READY&lt;br&gt;với cùng source version?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="330" y="575" width="340" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="rebuild" value="&lt;b&gt;Xây lại từ đầu&lt;/b&gt;&lt;br&gt;xóa toàn bộ vector cũ, đặt trạng thái IMPORTING (coi như chưa có hash nào)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="20" y="595" width="240" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" value="&lt;b&gt;So sánh hash&lt;/b&gt; từng tin với kho vector:&lt;br&gt;chưa có → &lt;b&gt;thêm&lt;/b&gt; · khác → &lt;b&gt;cập nhật&lt;/b&gt; · giống → &lt;b&gt;bỏ qua&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="300" y="710" width="400" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="s4" value="&lt;b&gt;embedAndUpsert&lt;/b&gt;: chỉ các tin thay đổi, chia lô (batch-size 64, tối đa 500) → embeddingModel.embedAll → upsert vào rag_job_embeddings" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="300" y="815" width="400" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="d4" value="Cho phép xóa vector cũ?&lt;br&gt;(delete-stale bật và nguồn không rỗng)" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="330" y="925" width="340" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="s5" value="Xóa vector của tin không còn trong nguồn (đã hết hạn, bị xóa…)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="760" y="950" width="230" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="s6" value="&lt;b&gt;markJobStoreReady&lt;/b&gt;: rag_index_state = READY (row_count, source)&lt;br&gt;rag_sync_runs = COMPLETED (added / updated / unchanged / deleted)&lt;br&gt;Lỗi bất kỳ → FAILED + error_message" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f4ea;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="300" y="1060" width="400" height="85" as="geometry" />
+        </mxCell>
+
+        <!-- Kho du lieu -->
+        <mxCell id="srcdb" value="&lt;b&gt;public.jobs&lt;/b&gt;&lt;br&gt;public.companies" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="318" width="170" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="vecdb" value="&lt;b&gt;rag_job_embeddings&lt;/b&gt;&lt;br&gt;(pgvector + chỉ mục BM25)&lt;br&gt;kèm rag_index_state, rag_sync_runs" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="760" y="800" width="230" height="110" as="geometry" />
+        </mxCell>
+
+        <!-- Ghi chu kho lich su -->
+        <mxCell id="hist" value="&lt;b&gt;HistoricalJobRagSyncService&lt;/b&gt; chạy cùng quy trình, chỉ khác:&lt;br&gt;• nguồn: tin CLOSED hoặc đã hết hạn (loại DRAFT)&lt;br&gt;• đích: rag_historical_job_embeddings (store_name = historical_job)&lt;br&gt;• cấu hình riêng rag.historical.*; không có cron riêng, chỉ chạy khi khởi động (hoặc gọi tay), crawler pipeline không gọi nó&lt;br&gt;• tin chuyển trạng thái đang tuyển ↔ đã đóng sẽ được thêm vào kho mới và xóa khỏi kho cũ ở lần đồng bộ kế tiếp" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;align=left;spacingLeft=8;verticalAlign=top;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="1050" y="315" width="270" height="250" as="geometry" />
+        </mxCell>
+
+        <!-- Canh noi -->
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="trig" target="d1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" value="có" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="d1" target="skip"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" value="không" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="d1" target="s1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="s1" target="s2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="s2" target="d2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e6" value="có" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="d2" target="stop"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e7" value="không" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="d2" target="d3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8" value="không" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="d3" target="rebuild"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e9" value="có" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="d3" target="s3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="rebuild" target="s3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="s3" target="s4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="s4" target="d4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e13" value="có" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="d4" target="s5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e14" value="không" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="d4" target="s6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="s5" target="s6"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="r1" value="đọc" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="srcdb" target="s2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="w1" value="upsert" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="s4" target="vecdb"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

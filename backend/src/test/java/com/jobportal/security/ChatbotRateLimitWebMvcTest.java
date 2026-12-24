@@ -91,6 +91,19 @@ class ChatbotRateLimitWebMvcTest {
     }
 
     @Test
+    void chatbotMessagesFollowTheRequestLanguage() throws Exception {
+        chat(fromIp("10.0.9.1")).andExpect(status().isOk());
+        chat(fromIp("10.0.9.1")).andExpect(status().isOk());
+        chat(fromIp("10.0.9.1").header("Accept-Language", "en"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.message").value(containsString("too many requests")));
+
+        mockMvc.perform(chatRequest("{\"message\":\"" + "x".repeat(21) + "\"}").with(as(45L))
+                        .header("Accept-Language", "en"))
+                .andExpect(jsonPath("$.reply").value("The message is too long (maximum 20 characters)."));
+    }
+
+    @Test
     void allLlmEndpointsShareOneBudget() throws Exception {
         chat(fromIp("10.0.1.1")).andExpect(status().isOk());
         mockMvc.perform(post("/api/chatbot/audit").with(r -> { r.setRemoteAddr("10.0.1.1"); return r; })

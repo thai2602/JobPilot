@@ -50,14 +50,12 @@ export function useStagedProgress() {
 
 export type StagedProgress = ReturnType<typeof useStagedProgress>;
 
-export function TaskProgress({ value, label, tone }: { value: number; label: string; tone: "violet" | "emerald" }) {
+export function TaskProgress({ value, label }: { value: number; label: string }) {
   const normalizedValue = Math.max(1, Math.min(100, Math.round(value)));
-  const fillClass = tone === "violet" ? "bg-violet-600" : "bg-emerald-500";
-  const textClass = tone === "violet" ? "text-violet-700" : "text-emerald-700";
 
   return (
-    <div className="mt-2" aria-live="polite">
-      <div className={`mb-1 flex items-center justify-between text-[11px] font-bold ${textClass}`}>
+    <div aria-live="polite">
+      <div className="mb-1 flex items-center justify-between text-[11px] font-bold text-slate-600">
         <span>{label}</span>
         <span>{normalizedValue}%</span>
       </div>
@@ -67,12 +65,9 @@ export function TaskProgress({ value, label, tone }: { value: number; label: str
         aria-valuemin={1}
         aria-valuemax={100}
         aria-valuenow={normalizedValue}
-        className="h-2 overflow-hidden rounded-full bg-slate-100"
+        className="h-1.5 overflow-hidden rounded-full bg-slate-100"
       >
-        <div
-          className={`h-full rounded-full transition-[width] duration-300 ease-out ${fillClass}`}
-          style={{ width: `${normalizedValue}%` }}
-        />
+        <div className="h-full rounded-full bg-[#0f4c51] transition-[width] duration-300 ease-out" style={{ width: `${normalizedValue}%` }} />
       </div>
     </div>
   );

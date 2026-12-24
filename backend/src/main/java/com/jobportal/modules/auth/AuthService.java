@@ -43,7 +43,7 @@ public class AuthService {
     public void register(RegisterRequest request) {
         String normalizedEmail = request.getEmail().trim().toLowerCase(Locale.ROOT);
         if (userRepository.findByEmail(normalizedEmail).isPresent()) {
-            throw new BadRequestException("Email is already taken!");
+            throw new BadRequestException("auth.emailTaken");
         }
 
         Role candidateRole = roleRepository.findByName(CANDIDATE_ROLE)
@@ -68,7 +68,7 @@ public class AuthService {
                     new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword()));
             return issueToken(authentication);
         } catch (AuthenticationException ex) {
-            throw new UnauthorizedException("Sai email hoặc mật khẩu / Tài khoản chưa được đăng ký!");
+            throw new UnauthorizedException("auth.badCredentials");
         }
     }
 

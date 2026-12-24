@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import ArticlePage from "../../../features/blog/ArticlePage";
 import { findArticle, handbookArticles } from "../../../features/blog/handbookArticles";
@@ -9,11 +10,12 @@ export function generateStaticParams() {
    return handbookArticles.map((article) => ({ slug: article.slug }));
 }
 
-export function generateMetadata({ params }: Props): Metadata {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+   const t = await getTranslations("meta");
    const article = findArticle(params.slug);
-   if (!article) return { title: "Không tìm thấy bài viết | JobPilot" };
+   if (!article) return { title: t("articleNotFoundTitle") };
    return {
-      title: `${article.title} | Cẩm nang JobPilot`,
+      title: t("articleTitle", { title: article.title }),
       description: article.summary,
    };
 }

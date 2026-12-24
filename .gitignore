@@ -85,6 +85,7 @@ data/*
 evals/*
 backend/dev/*
 pri_docs/*
+docs/private/
 note.txt
 PROJECT_DESCRIPTION.md
 DEPLOYMENT.md

@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { AlertTriangle, Briefcase, CheckCircle2, Info } from "lucide-react";
 import { generateSlug } from "../../utils/slug";
 import CareerArticles from "./components/CareerArticles";
@@ -12,6 +13,7 @@ import { useJobsList } from "./useJobsList";
 
 export default function JobsPage() {
    const router = useRouter();
+   const t = useTranslations("jobs.list");
    const { jobs, filters, updateFilters, clearFilters, hasActiveFilters, loading, hasMore, loadMore, error, retry } = useJobsList();
    const actions = useJobActions();
    const { toast } = actions;
@@ -54,12 +56,15 @@ export default function JobsPage() {
                <div className="flex items-center justify-between bg-white border border-slate-100 rounded-2xl px-5 py-3.5 shadow-sm">
                   <p className="text-[13.5px] font-bold text-slate-600" role="status" aria-live="polite">
                      {isInitialLoad
-                        ? "Đang tải việc làm..."
-                        : <>Đang hiển thị <span className="text-slate-900 font-extrabold">{jobs.length}</span> vị trí</>}
+                        ? t("loading")
+                        : t.rich("showing", {
+                           count: jobs.length,
+                           num: (chunks) => <span className="text-slate-900 font-extrabold">{chunks}</span>,
+                        })}
                   </p>
                   {hasActiveFilters && (
                      <span className="text-[12px] font-bold bg-slate-100 text-slate-700 px-3 py-1 rounded-lg">
-                        Đang lọc
+                        {t("filtering")}
                      </span>
                   )}
                </div>
@@ -68,8 +73,8 @@ export default function JobsPage() {
                   <div className="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-2xl px-5 py-4">
                      <Info className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
                      <p className="text-[13.5px] text-amber-900 leading-relaxed">
-                        <span className="font-bold">Hiện chưa có tin còn hạn.</span>{" "}
-                        Các tin dưới đây đã hết hạn, được giữ lại để bạn tham khảo mức lương và yêu cầu công việc.
+                        <span className="font-bold">{t("noneOpen")}</span>{" "}
+                        {t("expiredNote")}
                      </p>
                   </div>
                )}
@@ -79,14 +84,14 @@ export default function JobsPage() {
                      <div role="alert" className="flex flex-col sm:flex-row items-start sm:items-center gap-4 bg-rose-50 border border-rose-100 rounded-2xl px-6 py-5">
                         <AlertTriangle className="w-6 h-6 text-rose-500 shrink-0" />
                         <div className="flex-1 space-y-1">
-                           <p className="text-[14px] font-extrabold text-rose-800">Không tải được danh sách việc làm</p>
+                           <p className="text-[14px] font-extrabold text-rose-800">{t("loadFailed")}</p>
                            <p className="text-[13px] text-rose-700">{error}</p>
                         </div>
                         <button
                            onClick={jobs.length ? loadMore : retry}
                            className="px-5 py-2.5 bg-white text-rose-700 border border-rose-200 hover:bg-rose-100 rounded-xl text-[13px] font-bold transition-all active:scale-95 cursor-pointer"
                         >
-                           Thử lại
+                           {t("retry")}
                         </button>
                      </div>
                   )}
@@ -94,16 +99,16 @@ export default function JobsPage() {
                   {!isInitialLoad && !error && jobs.length === 0 && (
                      <div className="text-center py-16 bg-white border border-slate-100 rounded-3xl space-y-4">
                         <Briefcase className="w-14 h-14 text-slate-300 mx-auto" aria-hidden="true" />
-                        <h3 className="text-lg font-extrabold text-slate-800">Không tìm thấy công việc phù hợp</h3>
+                        <h3 className="text-lg font-extrabold text-slate-800">{t("emptyTitle")}</h3>
                         <p className="text-slate-600 text-sm max-w-sm mx-auto leading-relaxed">
-                           Thử từ khoá khác hoặc bỏ bớt điều kiện lọc.
+                           {t("emptyHint")}
                         </p>
                         {hasActiveFilters && (
                            <button
                               onClick={clearFilters}
                               className="px-5 py-2.5 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 rounded-xl text-[13px] font-bold transition-all active:scale-95 cursor-pointer"
                            >
-                              Xóa bộ lọc
+                              {t("clearFilters")}
                            </button>
                         )}
                      </div>
@@ -126,18 +131,18 @@ export default function JobsPage() {
                            onClick={loadMore}
                            className="px-8 py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-[14px] rounded-xl active:scale-95 transition-all cursor-pointer shadow-md"
                         >
-                           Xem thêm công việc
+                           {t("loadMore")}
                         </button>
                      </div>
                   )}
                   {loading && (
                      <div className="text-center py-4 text-slate-600 font-bold text-sm animate-pulse">
-                        Đang tải công việc...
+                        {t("loadingMore")}
                      </div>
                   )}
                   {!loading && !hasMore && jobs.length > 0 && (
                      <p className="text-center py-4 text-slate-500 font-bold text-[12px]">
-                        Đã tải hết danh sách
+                        {t("end")}
                      </p>
                   )}
                </div>

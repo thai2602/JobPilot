@@ -2,7 +2,8 @@ import type { StaticImageData } from "next/image";
 import { companyAvatars } from "../companies/companyAssets";
 import type { ApiJob } from "../../services/jobsApi";
 import { cleanApiText } from "../../utils/content";
-import { formatSalaryRange } from "../../utils/salary";
+import type { useTranslations } from "next-intl";
+import type { JobText } from "../../i18n/useJobText";
 
 /** Job đã được chuẩn hoá để hiển thị trên các trang tìm việc. */
 export type Job = {
@@ -13,6 +14,11 @@ export type Job = {
    companyDescription: string;
    description: string;
    place: string;
+   /** Tên tỉnh thành chuẩn hoá, không phụ thuộc ngôn ngữ (dùng khi lưu tin) */
+   city: string;
+   salaryMin: number | null;
+   salaryMax: number | null;
+   jobType?: string;
    field: string;
    type: string;
    salary: string;
@@ -34,49 +40,12 @@ export type Job = {
    locationAddress?: string;
 };
 
-const formatDate = (value?: string): string | null => {
-   if (!value) return null;
-   const date = new Date(value);
-   return Number.isNaN(date.getTime()) ? null : date.toLocaleDateString("vi-VN");
-};
+export type JobsText = ReturnType<typeof useTranslations<"jobs">>;
 
-export const jobLevelLabels: Record<string, string> = {
-   NHAN_VIEN: "Nhân viên",
-   THUC_TAP_SINH: "Thực tập sinh",
-   TRUONG_NHOM: "Trưởng nhóm",
-   QUAN_LY_GIAM_SAT: "Quản lý/Giám sát",
-   TRUONG_PHO_PHONG: "Trưởng/Phó phòng",
-   GIAM_DOC: "Giám đốc",
-   PHO_GIAM_DOC: "Phó giám đốc",
-   TRUONG_CHI_NHANH: "Trưởng chi nhánh",
-};
-
-export const jobTypeOptions = [
-   { value: "FULL_TIME", label: "Toàn thời gian" },
-   { value: "PART_TIME", label: "Bán thời gian" },
-   { value: "INTERNSHIP", label: "Thực tập" },
-];
+/** Các hình thức làm việc có trong bộ lọc. */
+export const jobTypeFilters = ["FULL_TIME", "PART_TIME", "INTERNSHIP"] as const;
 
 export const locationOptions = ["Hà Nội", "Hồ Chí Minh", "Đà Nẵng", "Toàn Quốc"];
-
-export const jobTypeLabels: Record<string, string> = {
-   FULL_TIME: "Toàn thời gian",
-   PART_TIME: "Bán thời gian",
-   INTERNSHIP: "Thực tập",
-   CONTRACT: "Hợp đồng",
-   HYBRID: "Hybrid",
-   REMOTE: "Remote",
-};
-
-export const formatJobType = (value?: string): string => jobTypeLabels[value || ""] ?? "Đang cập nhật";
-
-export const formatExperience = (value?: string): string => {
-   const normalized = String(value ?? "").trim();
-   if (!normalized) return "Kinh nghiệm chưa cập nhật";
-   if (/không\s*yêu\s*cầu/i.test(normalized)) return "Không yêu cầu kinh nghiệm";
-   if (/(năm|tháng|kinh nghiệm)/i.test(normalized)) return normalized;
-   return `${normalized} năm kinh nghiệm`;
-};
 
 export const formatLocation = (city?: string, address?: string): string => {
    const source = `${city ?? ""} ${address ?? ""}`;
@@ -87,8 +56,9 @@ export const formatLocation = (city?: string, address?: string): string => {
    return cleanApiText(city) || "Việt Nam";
 };
 
-export const mapApiJob = (apiJob: ApiJob): Job => {
-   const place = formatLocation(apiJob.locationCity, apiJob.locationAddress);
+export const mapApiJob = (apiJob: ApiJob, text: JobText, t: JobsText): Job => {
+   const city = formatLocation(apiJob.locationCity, apiJob.locationAddress);
+   const deadline = text.date(apiJob.expiredAt);
    return {
       id: apiJob.id,
       title: apiJob.title,
@@ -98,20 +68,24 @@ export const mapApiJob = (apiJob: ApiJob): Job => {
       description: cleanApiText(apiJob.description),
       requirements: cleanApiText(apiJob.requirements),
       benefits: cleanApiText(apiJob.benefits),
-      place,
+      place: text.city(city),
+      city,
+      salaryMin: apiJob.salaryMin ?? null,
+      salaryMax: apiJob.salaryMax ?? null,
+      jobType: apiJob.jobType,
       locationAddress: apiJob.locationAddress,
-      field: cleanApiText(apiJob.industry) || "Nhóm ngành khác",
-      type: formatJobType(apiJob.jobType),
-      salary: formatSalaryRange(apiJob.salaryMin, apiJob.salaryMax),
+      field: cleanApiText(apiJob.industry) || t("mapping.otherField"),
+      type: text.jobType(apiJob.jobType),
+      salary: text.salary(apiJob.salaryMin, apiJob.salaryMax),
       // Địa điểm đã có chip riêng nên không lặp lại trong tag
       tags: [
-         apiJob.jobLevel ? (jobLevelLabels[apiJob.jobLevel] ?? apiJob.jobLevel) : null,
-         apiJob.experienceYears ? formatExperience(apiJob.experienceYears) : null,
+         apiJob.jobLevel ? text.jobLevel(apiJob.jobLevel) : null,
+         apiJob.experienceYears ? text.experience(apiJob.experienceYears, t("mapping.unknownExperience")) : null,
       ].filter((tag): tag is string => Boolean(tag)),
       hot: false,
-      posted: apiJob.expired ? `Hết hạn ${formatDate(apiJob.expiredAt) ?? ""}`.trim() : "Vừa cập nhật",
+      posted: apiJob.expired ? t("mapping.expiredOn", { date: deadline ?? "" }).trim() : t("mapping.justUpdated"),
       expired: Boolean(apiJob.expired),
-      deadline: formatDate(apiJob.expiredAt),
+      deadline,
       image: apiJob.company?.logoUrl || companyAvatars[0],
       companyUrl: `/cong-ty/${apiJob.company?.slug ?? ""}`,
       slug: apiJob.slug,

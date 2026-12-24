@@ -1,5 +1,7 @@
 package com.jobportal.modules.chatbot.controller;
 
+import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.context.MessageSource;
 import com.jobportal.modules.chatbot.config.ChatbotRateLimitProperties;
 import com.jobportal.modules.chatbot.rag.chains.AuditChain;
 import com.jobportal.modules.chatbot.rag.chains.RewriteChain;
@@ -43,9 +45,8 @@ public class ChatbotController {
     private final ContextAwareContentRetriever contentRetriever;
     private final CurrentUserService currentUserService;
     private final ChatbotRateLimitProperties limits;
+    private final MessageSource messages;
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
-
-    private static final String GENERIC_ERROR = "Đã xảy ra lỗi khi xử lý yêu cầu. Vui lòng thử lại sau.";
 
     // ──────────────────────────────────────────────────────────────────────────
     // 1. Blocking chat (JSON) — đơn giản, tương thích với client cũ
@@ -117,6 +118,8 @@ public class ChatbotController {
         }
         String memoryId = resolveMemoryId(request.getConversationId());
         Long ownerUserId = currentUserService.currentUserId().orElse(null);
+        // Lấy ngôn ngữ ở luồng của request: luồng chạy nền không có LocaleContext
+        String failedMessage = text("chat.failed");
 
         executor.submit(() -> {
             try {
@@ -148,7 +151,7 @@ public class ChatbotController {
                 log.error("SSE stream error for memoryId={}", memoryId, e);
                 try {
                     // Never stream internal exception messages to the client
-                    emitter.send(SseEmitter.event().name("error").data(GENERIC_ERROR));
+                    emitter.send(SseEmitter.event().name("error").data(failedMessage));
                 } catch (IOException ignored) {}
                 emitter.completeWithError(e);
             } finally {
@@ -218,11 +221,11 @@ public class ChatbotController {
     @PostMapping("/audit")
     public ResponseEntity<ChatResponse> auditCv(@RequestBody AuditRequest request) {
         if (request.getCvContent() == null || request.getCvContent().isBlank()) {
-            return ResponseEntity.badRequest().body(new ChatResponse("cvContent không được để trống."));
+            return ResponseEntity.badRequest().body(new ChatResponse(text("chat.cvContent.blank")));
         }
         if (request.getCvContent().length() > limits.getMaxDocumentLength()) {
             return ResponseEntity.badRequest().body(new ChatResponse(
-                    "cvContent quá dài (tối đa " + limits.getMaxDocumentLength() + " ký tự)."));
+                    text("chat.cvContent.tooLong", String.valueOf(limits.getMaxDocumentLength()))));
         }
         // Failures propagate to GlobalExceptionHandler (logged there, generic 500 body)
         return ResponseEntity.ok(new ChatResponse(auditChain.executeAudit(request.getCvContent())));
@@ -231,11 +234,11 @@ public class ChatbotController {
     @PostMapping("/rewrite")
     public ResponseEntity<ChatResponse> rewriteBullets(@RequestBody RewriteRequest request) {
         if (request.getBulletPoints() == null || request.getBulletPoints().isBlank()) {
-            return ResponseEntity.badRequest().body(new ChatResponse("bulletPoints không được để trống."));
+            return ResponseEntity.badRequest().body(new ChatResponse(text("chat.bulletPoints.blank")));
         }
         if (request.getBulletPoints().length() > limits.getMaxDocumentLength()) {
             return ResponseEntity.badRequest().body(new ChatResponse(
-                    "bulletPoints quá dài (tối đa " + limits.getMaxDocumentLength() + " ký tự)."));
+                    text("chat.bulletPoints.tooLong", String.valueOf(limits.getMaxDocumentLength()))));
         }
         return ResponseEntity.ok(new ChatResponse(rewriteChain.executeRewrite(request.getBulletPoints())));
     }
@@ -248,6 +251,8 @@ public class ChatbotController {
         String memoryId = resolveMemoryId(request.getConversationId());
         Long ownerUserId = currentUserService.currentUserId().orElse(null);
         try {
+            // Always bind the JWT user so CV tools can enforce ownership (null = anonymous → no CV access)
+            CvContextHolder.set(request.getActiveCvId(), ownerUserId);
             // 1. Retrieve RAG contexts
             Query query = Query.from(request.getMessage());
             ContextAwareContentRetriever.RetrievalResult retrieval = contentRetriever.retrieveWithTrace(query);
@@ -259,8 +264,6 @@ public class ChatbotController {
 
             // 2. Generate LLM answer
             String answer;
-            // Always bind the JWT user so CV tools can enforce ownership (null = anonymous → no CV access)
-            CvContextHolder.set(request.getActiveCvId(), ownerUserId);
             if (request.getActiveCvId() != null) {
                 answer = cvAiService.chatWithCv(memoryId, request.getMessage());
             } else {
@@ -301,12 +304,16 @@ public class ChatbotController {
     /** @return thông báo lỗi nếu tin nhắn rỗng hoặc quá dài, null nếu hợp lệ. */
     private String validateMessage(String message) {
         if (message == null || message.isBlank()) {
-            return "message không được để trống.";
+            return text("chat.message.blank");
         }
         if (message.length() > limits.getMaxMessageLength()) {
-            return "Tin nhắn quá dài (tối đa " + limits.getMaxMessageLength() + " ký tự).";
+            return text("chat.message.tooLong", String.valueOf(limits.getMaxMessageLength()));
         }
         return null;
+    }
+
+    private String text(String code, Object... args) {
+        return messages.getMessage(code, args, code, LocaleContextHolder.getLocale());
     }
 
     private static String userMemoryId(Long userId) {

@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { isCvEditorRoute } from "../utils/routes";
+import { isAuthRoute, isCvEditorRoute } from "../utils/routes";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import logoImg from "../assets/logo/Screenshot_2026-05-07_133557-removebg-preview.png";
 import { readAuthUser, subscribeAuthUserChange, type AuthUser } from "../utils/auth";
 
 export default function Footer() {
+   const t = useTranslations("footer");
+   const tNav = useTranslations("nav");
    const pathname = usePathname();
    const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
    const logoSrc = typeof logoImg === 'string' ? logoImg : (logoImg as any).src;
@@ -19,16 +22,16 @@ export default function Footer() {
 
    const accountLinks = currentUser
       ? [
-         { label: "Trung tâm tài khoản", href: "/ho-so-nguoi-dung" },
-         { label: "CV của tôi", href: "/cv-cua-toi" },
-         { label: "Việc làm đã lưu", href: "/viec-lam-da-luu" },
+         { label: tNav("accountCenter"), href: "/ho-so-nguoi-dung" },
+         { label: tNav("myCvs"), href: "/cv-cua-toi" },
+         { label: tNav("savedJobs"), href: "/viec-lam-da-luu" },
       ]
       : [
-         { label: "Đăng nhập", href: "/dang-nhap" },
-         { label: "Đăng ký", href: "/dang-ky" },
+         { label: tNav("login"), href: "/dang-nhap" },
+         { label: tNav("register"), href: "/dang-ky" },
       ];
 
-   if (isCvEditorRoute(pathname)) {
+   if (isCvEditorRoute(pathname) || isAuthRoute(pathname)) {
       return null;
    }
 
@@ -48,19 +51,19 @@ export default function Footer() {
                         <p className="text-base font-bold text-slate-900">JobPilot</p>
                      </div>
                      <p className="text-sm text-gray-600 leading-relaxed">
-                        Nền tảng tư vấn và kết nối việc làm, hỗ trợ ứng viên định hướng nghề nghiệp và tối ưu CV.
+                        {t("tagline")}
                      </p>
                   </div>
 
                   {/* Services */}
                   <div>
-                     <h4 className="text-sm font-semibold text-slate-900 mb-4">Công cụ</h4>
+                     <h4 className="text-sm font-semibold text-slate-900 mb-4">{t("tools")}</h4>
                      <ul className="flex flex-col gap-2.5">
                         {[
-                           { label: "Tìm việc", href: "/tim-viec" },
-                           { label: "CV mẫu", href: "/cv-mau" },
-                           { label: "Tiện ích lương", href: "/tien-ich" },
-                           { label: "Cẩm nang", href: "/cam-nang" },
+                           { label: tNav("findJobs"), href: "/tim-viec" },
+                           { label: tNav("cvTemplates"), href: "/cv-mau" },
+                           { label: t("salaryTools"), href: "/tien-ich" },
+                           { label: tNav("handbook"), href: "/cam-nang" },
                         ].map((item, i) => {
                            const isActive = pathname === item.href;
                            return (
@@ -82,7 +85,7 @@ export default function Footer() {
 
                   {/* Account */}
                   <div>
-                     <h4 className="text-sm font-semibold text-slate-900 mb-4">Tài khoản</h4>
+                     <h4 className="text-sm font-semibold text-slate-900 mb-4">{t("account")}</h4>
                      <ul className="flex flex-col gap-2.5">
                         {accountLinks.map((item) => {
                            const isActive = pathname === item.href;
@@ -105,12 +108,12 @@ export default function Footer() {
 
                   {/* Support */}
                   <div>
-                     <h4 className="text-sm font-semibold text-slate-900 mb-4">Hỗ trợ</h4>
+                     <h4 className="text-sm font-semibold text-slate-900 mb-4">{t("support")}</h4>
                      <ul className="flex flex-col gap-2.5">
                         {[
-                           { label: "Tư vấn nghề nghiệp", href: "/cam-nang" },
-                           { label: "Hướng dẫn viết CV", href: "/cv-mau" },
-                           { label: "Kinh nghiệm phỏng vấn", href: "/cam-nang/chuan-bi-phong-van-dau-tien" },
+                           { label: t("careerAdvice"), href: "/cam-nang" },
+                           { label: t("cvGuide"), href: "/cv-mau" },
+                           { label: t("interviewTips"), href: "/cam-nang/chuan-bi-phong-van-dau-tien" },
                         ].map((item, i) => {
                            const isActive = pathname === item.href;
                            return (

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { savedJobsApi } from "../../services/savedJobsApi";
 import { readAuthUser } from "../../utils/auth";
 import type { Job } from "./jobMapping";
@@ -7,7 +8,7 @@ const SAVED_JOBS_STORAGE_KEY = "jobpilot_saved_jobs";
 const DATA_UPDATED_EVENT = "jobpilot-data-updated";
 
 /** Bản ghi lưu trong localStorage; GlobalSavedTray và các trang khác cũng đọc chung khoá này. */
-type StoredJob = Omit<Job, "id"> & { id?: number | string; jobId?: number; serverId?: number; [key: string]: unknown };
+type StoredJob = Partial<Omit<Job, "id">> & { title: string; company: string; id?: number | string; jobId?: number; serverId?: number; [key: string]: unknown };
 
 export type Toast = { kind: "success" | "error"; message: string };
 
@@ -49,6 +50,7 @@ export const jobKey = (job: Job) => (job.id ? `job-${job.id}` : `${job.company}-
  * và giữa các tab qua sự kiện "storage" / "jobpilot-data-updated".
  */
 export function useJobActions() {
+   const t = useTranslations("jobs.actions");
    const [savedJobs, setSavedJobs] = useState<StoredJob[]>([]);
    const [hydrated, setHydrated] = useState(false);
    const [savingJobKey, setSavingJobKey] = useState<string | null>(null);
@@ -104,7 +106,7 @@ export function useJobActions() {
             const serverSavedId = getSavedRecordId(existing);
             if (readAuthUser() && serverSavedId) await savedJobsApi.remove(serverSavedId);
             setSavedJobs((current) => current.filter((item) => !sameJob(item, job)));
-            showToast(`Đã bỏ lưu công việc: ${job.title}.`);
+            showToast(t("removed", { title: job.title }));
             return;
          }
 
@@ -115,13 +117,17 @@ export function useJobActions() {
             serverId = saved.id;
             id = `api-saved-${saved.id}`;
          }
-         const newSavedJob: StoredJob = { ...job, id, serverId, jobId: job.id, savedAt: new Date().toLocaleString("vi-VN") };
+         // Lưu số liệu gốc để trang "đã lưu" hiển thị theo ngôn ngữ đang chọn
+         const { salary: _salary, ...rest } = job;
+         const newSavedJob: StoredJob = {
+            ...rest, id, serverId, jobId: job.id, place: job.city, type: job.jobType ?? "", savedAt: new Date().toISOString(),
+         };
          setSavedJobs((current) => [newSavedJob, ...current.filter((item) => !sameJob(item, job))]);
-         showToast(`Đã lưu công việc: ${job.title} tại ${job.company}.`);
+         showToast(t("saved", { title: job.title, company: job.company }));
       } catch (err) {
          console.error("Backend saved-job action failed:", err);
          showToast(
-            err instanceof Error ? `Không thể cập nhật việc làm đã lưu: ${err.message}` : "Không thể cập nhật việc làm đã lưu trên máy chủ.",
+            err instanceof Error ? t("updateFailed", { message: err.message }) : t("updateFailedServer"),
             "error",
          );
       } finally {

@@ -1,4 +1,6 @@
 import { ChevronRight, Search, Sparkles, X } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useJobText } from "../../../i18n/useJobText";
 import styles from "../CompaniesPage.module.css";
 import type { CompanyItem } from "../companyMapping";
 import CompanySpotlight from "./CompanySpotlight";
@@ -12,6 +14,9 @@ type Props = {
 };
 
 export default function CompaniesHero({ searchTerm, onSearchTermChange, onSearch, stats, spotlight }: Props) {
+   const t = useTranslations("companies.hero");
+   const text = useJobText();
+
    return (
       <section className={styles.hero} aria-labelledby="companies-hero-title">
          <div className={styles.heroGlowOne} />
@@ -20,13 +25,13 @@ export default function CompaniesHero({ searchTerm, onSearchTermChange, onSearch
             <div className={styles.heroCopy}>
                <span className={styles.heroEyebrow}>
                   <Sparkles aria-hidden="true" />
-                  Mạng lưới nhà tuyển dụng JobPilot
+                  {t("eyebrow")}
                </span>
                <h1 id="companies-hero-title" className={styles.heroTitle}>
-                  Tìm nơi bạn có thể <span>phát triển lâu dài.</span>
+                  {t.rich("title", { accent: (chunks) => <span>{chunks}</span> })}
                </h1>
                <p className={styles.heroDescription}>
-                  Khám phá văn hóa, môi trường làm việc và những vị trí đang tuyển từ các doanh nghiệp phù hợp với định hướng của bạn.
+                  {t("lead")}
                </p>
 
                <form
@@ -41,8 +46,8 @@ export default function CompaniesHero({ searchTerm, onSearchTermChange, onSearch
                   <input
                      value={searchTerm}
                      onChange={(event) => onSearchTermChange(event.target.value)}
-                     placeholder="Tên công ty, lĩnh vực hoặc địa điểm..."
-                     aria-label="Tìm kiếm công ty"
+                     placeholder={t("placeholder")}
+                     aria-label={t("searchLabel")}
                   />
                   {searchTerm && (
                      <button
@@ -52,29 +57,29 @@ export default function CompaniesHero({ searchTerm, onSearchTermChange, onSearch
                            onSearchTermChange("");
                            onSearch("");
                         }}
-                        aria-label="Xóa nội dung tìm kiếm"
+                        aria-label={t("clear")}
                      >
                         <X aria-hidden="true" />
                      </button>
                   )}
                   <button type="submit" className={styles.searchSubmit}>
-                     Tìm công ty
+                     {t("submit")}
                      <ChevronRight aria-hidden="true" />
                   </button>
                </form>
 
-               <div className={styles.heroStats} aria-label="Thống kê danh bạ công ty">
+               <div className={styles.heroStats} aria-label={t("stats")}>
                   <div>
-                     <strong>{stats.companies ? stats.companies.toLocaleString("vi-VN") : "—"}</strong>
-                     <span>doanh nghiệp</span>
+                     <strong>{stats.companies ? text.number(stats.companies) : "—"}</strong>
+                     <span>{t("statCompanies")}</span>
                   </div>
                   <div>
                      <strong>{stats.hiring || "—"}</strong>
-                     <span>công ty đang tuyển</span>
+                     <span>{t("statHiring")}</span>
                   </div>
                   <div>
                      <strong>{stats.fields || "—"}</strong>
-                     <span>lĩnh vực</span>
+                     <span>{t("statFields")}</span>
                   </div>
                </div>
             </div>

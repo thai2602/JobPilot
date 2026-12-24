@@ -1,240 +1,239 @@
 import type React from "react";
-import { Briefcase, Code, FolderGit2, GraduationCap, Mail, MapPin, Phone, Sparkles, User } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCvContext, type CvData } from "../CvContext";
-import { AutoGrowTextarea, Field, ListSection, inputCls, labelCls, useCvList } from "./formParts";
+import { getCompletion } from "./cvEditorData";
+import { AutoGrowTextarea, Field, FormSection, ItemList, bareInputCls, bareSelectCls, inputCls, useCvList } from "./formParts";
 
-function PersonalInfoSection() {
+export type SectionId = "info" | "skills" | "experiences" | "educations" | "projects" | "attachments" | "socials";
+
+type SectionProps = { open: boolean; onToggle: () => void };
+
+const grid = "grid grid-cols-1 gap-3 sm:grid-cols-2";
+const SKILL_LEVELS = ["Beginner", "Intermediate", "Advanced", "Expert"] as const;
+const ATTACHMENT_TYPES = ["CERTIFICATE", "AWARD", "SCHOLARSHIP", "OTHER"] as const;
+
+function PersonalInfoSection(section: SectionProps) {
+  const t = useTranslations("cvEditor.form.info");
   const { cvData, setCvData } = useCvContext();
   const set = (field: keyof CvData) =>
     (e: React.ChangeEvent<HTMLInputElement>) => setCvData((p) => ({ ...p, [field]: e.target.value }));
 
-  const iconInput = (Icon: typeof Mail, props: React.InputHTMLAttributes<HTMLInputElement>) => (
-    <div className="relative">
-      <Icon className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" />
-      <input className={`${inputCls} pl-11`} {...props} />
-    </div>
-  );
-
   return (
-    <section className="mb-8 group">
-      <div className="flex items-center gap-2.5 mb-5">
-        <div className="p-2 bg-violet-50 rounded-xl text-violet-600 group-hover:bg-violet-100 transition-colors"><User className="w-4 h-4" /></div>
-        <h2 className="text-lg font-extrabold text-slate-800">Thông tin cá nhân</h2>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div className="space-y-1.5 md:col-span-2">
-          <label className={labelCls}>Họ và tên</label>
-          <input className={inputCls} type="text" placeholder="Nguyễn Văn A" value={cvData.fullName} onChange={set("fullName")} />
-        </div>
-        <div className="space-y-1.5 md:col-span-2">
-          <label className={labelCls}>Vị trí / Nghề nghiệp</label>
+    <FormSection id="info" title={t("title")} {...section}>
+      <div className={grid}>
+        <Field label={t("fullName")} className="sm:col-span-2">
+          <input className={inputCls} type="text" placeholder={t("fullNamePlaceholder")} value={cvData.fullName} onChange={set("fullName")} />
+        </Field>
+        <Field label={t("jobTitle")} className="sm:col-span-2">
           <input className={inputCls} type="text" placeholder="Frontend Developer" value={cvData.jobTitle} onChange={set("jobTitle")} />
-        </div>
-        <div className="space-y-1.5 relative">
-          <label className={labelCls}>Email</label>
-          {iconInput(Mail, { type: "email", placeholder: "example@email.com", value: cvData.email, onChange: set("email") })}
-        </div>
-        <div className="space-y-1.5 relative">
-          <label className={labelCls}>Điện thoại</label>
-          {iconInput(Phone, { type: "tel", placeholder: "0901 234 567", value: cvData.phone, onChange: set("phone") })}
-        </div>
-        <div className="space-y-1.5 md:col-span-2 relative">
-          <label className={labelCls}>Địa chỉ</label>
-          {iconInput(MapPin, { type: "text", placeholder: "Hà Nội, Việt Nam", value: cvData.location, onChange: set("location") })}
-        </div>
-        <div className="space-y-1.5 md:col-span-2">
-          <label className={labelCls}>Tóm tắt bản thân</label>
+        </Field>
+        <Field label={t("email")}>
+          <input className={inputCls} type="email" placeholder="example@email.com" value={cvData.email} onChange={set("email")} />
+        </Field>
+        <Field label={t("phone")}>
+          <input className={inputCls} type="tel" placeholder="0901 234 567" value={cvData.phone} onChange={set("phone")} />
+        </Field>
+        <Field label={t("location")} className="sm:col-span-2">
+          <input className={inputCls} type="text" placeholder={t("locationPlaceholder")} value={cvData.location} onChange={set("location")} />
+        </Field>
+        <Field label={t("summary")} className="sm:col-span-2">
           <AutoGrowTextarea
-            className="min-h-[120px]"
+            className="min-h-[96px]"
             rows={3}
-            placeholder="Mô tả ngắn về bản thân, mục tiêu nghề nghiệp..."
+            placeholder={t("summaryPlaceholder")}
             value={cvData.summary}
             onValueChange={(summary) => setCvData((p) => ({ ...p, summary }))}
           />
-        </div>
+        </Field>
       </div>
-    </section>
+    </FormSection>
   );
 }
 
-function SkillsSection() {
+function SkillsSection(section: SectionProps) {
+  const t = useTranslations("cvEditor.form.skills");
   const { items, add, update, remove } = useCvList("skills", () => ({ skillName: "", level: "Intermediate" }));
   return (
-    <ListSection
-      icon={Code} iconClass="border-blue-100/40 text-blue-600"
-      title="Kỹ năng" addLabel="Thêm kỹ năng"
-      emptyText="Chưa có kỹ năng nào. Hãy thêm vài kỹ năng để làm nổi bật hồ sơ của bạn."
-      items={items} onAdd={add} onRemove={remove} layout="grid"
-      renderItem={(s, i) => (
-        <>
-          <input className={inputCls} placeholder="Tên kỹ năng (VD: React, Java...)" value={s.skillName}
-            onChange={(e) => update(i, "skillName", e.target.value)} />
-          <select className={`${inputCls} mt-3`} value={s.level} onChange={(e) => update(i, "level", e.target.value)}>
-            <option value="Beginner">Beginner (Mới học)</option>
-            <option value="Intermediate">Intermediate (Khá)</option>
-            <option value="Advanced">Advanced (Tốt)</option>
-            <option value="Expert">Expert (Chuyên gia)</option>
-          </select>
-        </>
-      )}
-    />
+    <FormSection id="skills" title={t("title")} count={items.length} {...section}>
+      <ItemList
+        columns
+        itemName={t("item")} addLabel={t("add")} emptyText={t("empty")}
+        items={items} onAdd={add} onRemove={remove}
+        renderItem={(s, i) => (
+          <>
+            <input className={bareInputCls} aria-label={t("nameLabel", { index: i + 1 })} placeholder={t("namePlaceholder")} value={s.skillName}
+              onChange={(e) => update(i, "skillName", e.target.value)} />
+            <select className={bareSelectCls} aria-label={t("levelLabel", { index: i + 1 })} value={s.level} onChange={(e) => update(i, "level", e.target.value)}>
+              {SKILL_LEVELS.map((level) => <option key={level} value={level}>{t(`level.${level}`)}</option>)}
+            </select>
+          </>
+        )}
+      />
+    </FormSection>
   );
 }
 
-function ExperienceSection() {
+function ExperienceSection(section: SectionProps) {
+  const t = useTranslations("cvEditor.form.experience");
   const { items, add, update, remove } = useCvList("experiences", () => ({ company: "", position: "", startDate: "", endDate: "", description: "" }));
   return (
-    <ListSection
-      icon={Briefcase} iconClass="border-emerald-100/40 text-emerald-700"
-      title="Kinh nghiệm làm việc" addLabel="Thêm kinh nghiệm"
-      emptyText="Chưa có kinh nghiệm làm việc nào được thêm vào."
-      items={items} onAdd={add} onRemove={remove}
-      renderItem={(x, i) => (
-        <>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Field label="Tên công ty"><input className={inputCls} placeholder="VD: FPT Software" value={x.company} onChange={(e) => update(i, "company", e.target.value)} /></Field>
-            <Field label="Vị trí"><input className={inputCls} placeholder="VD: Software Engineer" value={x.position} onChange={(e) => update(i, "position", e.target.value)} /></Field>
-            <Field label="Bắt đầu"><input className={inputCls} placeholder="VD: 06/2022" value={x.startDate} onChange={(e) => update(i, "startDate", e.target.value)} /></Field>
-            <Field label="Kết thúc"><input className={inputCls} placeholder="VD: Hiện tại" value={x.endDate} onChange={(e) => update(i, "endDate", e.target.value)} /></Field>
+    <FormSection id="experiences" title={t("title")} count={items.length} {...section}>
+      <ItemList
+        itemName={t("item")} addLabel={t("add")} emptyText={t("empty")}
+        items={items} onAdd={add} onRemove={remove}
+        renderItem={(x, i) => (
+          <div className={grid}>
+            <Field label={t("company")}><input className={inputCls} placeholder={t("companyPlaceholder")} value={x.company} onChange={(e) => update(i, "company", e.target.value)} /></Field>
+            <Field label={t("position")}><input className={inputCls} placeholder={t("positionPlaceholder")} value={x.position} onChange={(e) => update(i, "position", e.target.value)} /></Field>
+            <Field label={t("start")}><input className={inputCls} placeholder={t("startPlaceholder")} value={x.startDate} onChange={(e) => update(i, "startDate", e.target.value)} /></Field>
+            <Field label={t("end")}><input className={inputCls} placeholder={t("endPlaceholder")} value={x.endDate} onChange={(e) => update(i, "endDate", e.target.value)} /></Field>
+            <Field label={t("description")} className="sm:col-span-2">
+              <AutoGrowTextarea className="min-h-[88px]" rows={2} placeholder={t("descriptionPlaceholder")}
+                value={x.description} onValueChange={(v) => update(i, "description", v)} />
+            </Field>
           </div>
-          <Field label="Mô tả công việc" className="mt-4">
-            <AutoGrowTextarea className="min-h-[100px]" rows={2} placeholder="Mô tả chi tiết công việc và thành tựu đạt được..."
-              value={x.description} onValueChange={(v) => update(i, "description", v)} />
-          </Field>
-        </>
-      )}
-    />
+        )}
+      />
+    </FormSection>
   );
 }
 
-function EducationSection() {
+function EducationSection(section: SectionProps) {
+  const t = useTranslations("cvEditor.form.education");
   const { items, add, update, remove } = useCvList("educations", () => ({ school: "", major: "", startDate: "", endDate: "" }));
   return (
-    <ListSection
-      icon={GraduationCap} iconClass="border-amber-100/40 text-amber-600"
-      title="Học vấn" addLabel="Thêm học vấn"
-      emptyText="Chưa có thông tin học vấn."
-      items={items} onAdd={add} onRemove={remove}
-      renderItem={(x, i) => (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Field label="Tên trường"><input className={inputCls} placeholder="VD: ĐH Công nghệ Thông tin" value={x.school} onChange={(e) => update(i, "school", e.target.value)} /></Field>
-          <Field label="Chuyên ngành"><input className={inputCls} placeholder="VD: Khoa học máy tính" value={x.major} onChange={(e) => update(i, "major", e.target.value)} /></Field>
-          <Field label="Bắt đầu"><input className={inputCls} placeholder="Năm bắt đầu" value={x.startDate} onChange={(e) => update(i, "startDate", e.target.value)} /></Field>
-          <Field label="Kết thúc"><input className={inputCls} placeholder="Năm tốt nghiệp" value={x.endDate} onChange={(e) => update(i, "endDate", e.target.value)} /></Field>
-        </div>
-      )}
-    />
+    <FormSection id="educations" title={t("title")} count={items.length} {...section}>
+      <ItemList
+        itemName={t("item")} addLabel={t("add")} emptyText={t("empty")}
+        items={items} onAdd={add} onRemove={remove}
+        renderItem={(x, i) => (
+          <div className={grid}>
+            <Field label={t("school")}><input className={inputCls} placeholder={t("schoolPlaceholder")} value={x.school} onChange={(e) => update(i, "school", e.target.value)} /></Field>
+            <Field label={t("major")}><input className={inputCls} placeholder={t("majorPlaceholder")} value={x.major} onChange={(e) => update(i, "major", e.target.value)} /></Field>
+            <Field label={t("start")}><input className={inputCls} placeholder={t("startPlaceholder")} value={x.startDate} onChange={(e) => update(i, "startDate", e.target.value)} /></Field>
+            <Field label={t("end")}><input className={inputCls} placeholder={t("endPlaceholder")} value={x.endDate} onChange={(e) => update(i, "endDate", e.target.value)} /></Field>
+          </div>
+        )}
+      />
+    </FormSection>
   );
 }
 
-function ProjectsSection() {
+function ProjectsSection(section: SectionProps) {
+  const t = useTranslations("cvEditor.form.projects");
   const { items, add, update, remove } = useCvList("projects", () => ({ name: "", description: "", technologies: "", link: "" }));
   return (
-    <ListSection
-      icon={FolderGit2} iconClass="border-rose-100/40 text-rose-600"
-      title="Dự án cá nhân" addLabel="Thêm dự án"
-      emptyText="Các dự án thực tế sẽ làm CV của bạn nổi bật hơn."
-      items={items} onAdd={add} onRemove={remove}
-      renderItem={(x, i) => (
-        <>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Field label="Tên dự án"><input className={inputCls} placeholder="Tên dự án" value={x.name} onChange={(e) => update(i, "name", e.target.value)} /></Field>
-            <Field label="Link dự án"><input className={inputCls} placeholder="GitHub, Live URL..." value={x.link} onChange={(e) => update(i, "link", e.target.value)} /></Field>
-            <Field label="Công nghệ sử dụng" className="md:col-span-2">
-              <input className={inputCls} placeholder="VD: React, Spring Boot, MySQL" value={x.technologies} onChange={(e) => update(i, "technologies", e.target.value)} />
+    <FormSection id="projects" title={t("title")} count={items.length} {...section}>
+      <ItemList
+        itemName={t("item")} addLabel={t("add")} emptyText={t("empty")}
+        items={items} onAdd={add} onRemove={remove}
+        renderItem={(x, i) => (
+          <div className={grid}>
+            <Field label={t("name")}><input className={inputCls} placeholder={t("name")} value={x.name} onChange={(e) => update(i, "name", e.target.value)} /></Field>
+            <Field label={t("link")}><input className={inputCls} placeholder="GitHub, Live URL..." value={x.link} onChange={(e) => update(i, "link", e.target.value)} /></Field>
+            <Field label={t("tech")} className="sm:col-span-2">
+              <input className={inputCls} placeholder={t("techPlaceholder")} value={x.technologies} onChange={(e) => update(i, "technologies", e.target.value)} />
+            </Field>
+            <Field label={t("description")} className="sm:col-span-2">
+              <AutoGrowTextarea className="min-h-[72px]" rows={2} placeholder={t("descriptionPlaceholder")}
+                value={x.description} onValueChange={(v) => update(i, "description", v)} />
             </Field>
           </div>
-          <Field label="Mô tả dự án" className="mt-4">
-            <AutoGrowTextarea className="min-h-[80px]" rows={2} placeholder="Mô tả dự án và vai trò của bạn..."
-              value={x.description} onValueChange={(v) => update(i, "description", v)} />
-          </Field>
-        </>
-      )}
-    />
+        )}
+      />
+    </FormSection>
   );
 }
 
-function AttachmentsSection() {
+function AttachmentsSection(section: SectionProps) {
+  const t = useTranslations("cvEditor.form.attachments");
   const { items, add, update, remove } = useCvList("attachments", () => ({ type: "CERTIFICATE", name: "", organization: "", yearOrLevel: "", description: "" }));
   return (
-    <ListSection
-      icon={Sparkles} iconClass="border-amber-100/40 text-amber-600"
-      title="Chứng chỉ & Giải thưởng" addLabel="Thêm chứng chỉ"
-      emptyText="Chưa có chứng chỉ hay giải thưởng nào được thêm vào."
-      items={items} onAdd={add} onRemove={remove}
-      renderItem={(x, i) => (
-        <>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Field label="Loại">
+    <FormSection id="attachments" title={t("title")} count={items.length} {...section}>
+      <ItemList
+        itemName={t("item")} addLabel={t("add")} emptyText={t("empty")}
+        items={items} onAdd={add} onRemove={remove}
+        renderItem={(x, i) => (
+          <div className={grid}>
+            <Field label={t("type")}>
               <select className={inputCls} value={x.type} onChange={(e) => update(i, "type", e.target.value)}>
-                <option value="CERTIFICATE">CERTIFICATE (Chứng chỉ)</option>
-                <option value="AWARD">AWARD (Giải thưởng)</option>
-                <option value="SCHOLARSHIP">SCHOLARSHIP (Học bổng)</option>
-                <option value="OTHER">OTHER (Khác)</option>
+                {ATTACHMENT_TYPES.map((type) => <option key={type} value={type}>{t(`types.${type}`)}</option>)}
               </select>
             </Field>
-            <Field label="Tên chứng chỉ / giải thưởng"><input className={inputCls} placeholder="VD: JLPT N3, IELTS 7.5..." value={x.name} onChange={(e) => update(i, "name", e.target.value)} /></Field>
-            <Field label="Tổ chức cấp"><input className={inputCls} placeholder="VD: Japan Foundation, IDP..." value={x.organization} onChange={(e) => update(i, "organization", e.target.value)} /></Field>
-            <Field label="Năm / Cấp độ"><input className={inputCls} placeholder="VD: 2024, N3, 7.5..." value={x.yearOrLevel} onChange={(e) => update(i, "yearOrLevel", e.target.value)} /></Field>
+            <Field label={t("name")}><input className={inputCls} placeholder={t("namePlaceholder")} value={x.name} onChange={(e) => update(i, "name", e.target.value)} /></Field>
+            <Field label={t("organization")}><input className={inputCls} placeholder={t("organizationPlaceholder")} value={x.organization} onChange={(e) => update(i, "organization", e.target.value)} /></Field>
+            <Field label={t("year")}><input className={inputCls} placeholder={t("yearPlaceholder")} value={x.yearOrLevel} onChange={(e) => update(i, "yearOrLevel", e.target.value)} /></Field>
+            <Field label={t("description")} className="sm:col-span-2">
+              <AutoGrowTextarea className="min-h-[72px]" rows={2} placeholder={t("descriptionPlaceholder")}
+                value={x.description} onValueChange={(v) => update(i, "description", v)} />
+            </Field>
           </div>
-          <Field label="Mô tả ngắn gọn" className="mt-4">
-            <AutoGrowTextarea className="min-h-[80px]" rows={2} placeholder="Mô tả chi tiết giải thưởng hoặc chứng chỉ (nếu có)..."
-              value={x.description} onValueChange={(v) => update(i, "description", v)} />
-          </Field>
-        </>
-      )}
-    />
+        )}
+      />
+    </FormSection>
   );
 }
 
-function SocialsSection() {
+function SocialsSection(section: SectionProps) {
+  const t = useTranslations("cvEditor.form.socials");
   const { items, add, update, remove } = useCvList("socials", () => ({ platform: "LinkedIn", url: "" }));
   return (
-    <ListSection
-      icon={Mail} iconClass="border-sky-100/40 text-sky-600"
-      title="Mạng xã hội & Liên kết" addLabel="Thêm liên kết"
-      emptyText="Chưa có liên kết mạng xã hội nào được thêm vào."
-      items={items} onAdd={add} onRemove={remove}
-      renderItem={(x, i) => (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Field label="Nền tảng">
-            <select className={inputCls} value={x.platform} onChange={(e) => update(i, "platform", e.target.value)}>
+    <FormSection id="socials" title={t("title")} count={items.length} {...section}>
+      <ItemList
+        inline
+        itemName={t("item")} addLabel={t("add")} emptyText={t("empty")}
+        items={items} onAdd={add} onRemove={remove}
+        renderItem={(x, i) => (
+          <>
+            <select className={`${inputCls} !w-36 shrink-0`} aria-label={t("platformLabel", { index: i + 1 })} value={x.platform} onChange={(e) => update(i, "platform", e.target.value)}>
               <option value="LinkedIn">LinkedIn</option>
               <option value="GitHub">GitHub</option>
-              <option value="Portfolio">Portfolio (Trang cá nhân)</option>
+              <option value="Portfolio">Portfolio</option>
               <option value="Facebook">Facebook</option>
               <option value="Twitter">Twitter</option>
-              <option value="Other">Khác</option>
+              <option value="Other">{t("other")}</option>
             </select>
-          </Field>
-          <Field label="Đường dẫn liên kết (URL)">
-            <input className={inputCls} placeholder="VD: https://github.com/username..." value={x.url} onChange={(e) => update(i, "url", e.target.value)} />
-          </Field>
-        </div>
-      )}
-    />
+            <input className={inputCls} aria-label={t("urlLabel", { index: i + 1 })} placeholder="https://..." value={x.url} onChange={(e) => update(i, "url", e.target.value)} />
+          </>
+        )}
+      />
+    </FormSection>
   );
 }
 
-const Divider = () => <hr className="border-slate-100 mb-10" />;
+const SECTIONS: Array<[SectionId, (props: SectionProps) => JSX.Element]> = [
+  ["info", PersonalInfoSection],
+  ["skills", SkillsSection],
+  ["experiences", ExperienceSection],
+  ["educations", EducationSection],
+  ["projects", ProjectsSection],
+  ["attachments", AttachmentsSection],
+  ["socials", SocialsSection],
+];
 
-export default function CvForm({ onSubmit }: { onSubmit: (e: React.FormEvent) => void }) {
+type Props = {
+  openSections: SectionId[];
+  onToggleSection: (id: SectionId) => void;
+  onSubmit: (e: React.FormEvent) => void;
+};
+
+export default function CvForm({ openSections, onToggleSection, onSubmit }: Props) {
+  const { cvData } = useCvContext();
+  const { count, total, percent } = getCompletion(cvData);
+  const t = useTranslations("cvEditor.form");
+
   return (
-    <form className="flex-1 bg-white rounded-[20px] border border-slate-100 shadow-[0_8px_30px_rgba(0,0,0,0.04)] p-5 lg:p-7" onSubmit={onSubmit}>
-      <PersonalInfoSection />
-      <Divider />
-      <SkillsSection />
-      <Divider />
-      <ExperienceSection />
-      <Divider />
-      <EducationSection />
-      <Divider />
-      <ProjectsSection />
-      <Divider />
-      <AttachmentsSection />
-      <Divider />
-      <SocialsSection />
+    <form onSubmit={onSubmit} className="pb-2">
+      <div className="flex items-center gap-3 pt-4 text-[12.5px] font-medium text-slate-500">
+        <div role="progressbar" aria-label={t("progressLabel")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} className="h-1 flex-1 overflow-hidden rounded-full bg-slate-100">
+          <div className="h-full bg-[#0f4c51] transition-[width] duration-300" style={{ width: `${percent}%` }} />
+        </div>
+        {t("sectionCount", { count, total })}
+      </div>
+
+      {SECTIONS.map(([id, Section]) => (
+        <Section key={id} open={openSections.includes(id)} onToggle={() => onToggleSection(id)} />
+      ))}
     </form>
   );
 }

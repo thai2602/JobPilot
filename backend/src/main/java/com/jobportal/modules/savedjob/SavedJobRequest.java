@@ -6,7 +6,7 @@ import lombok.Data;
 
 @Data
 public class SavedJobRequest {
-    @NotNull(message = "jobId là bắt buộc")
-    @Positive(message = "jobId không hợp lệ")
+    @NotNull(message = "{savedJob.jobId.required}")
+    @Positive(message = "{savedJob.jobId.invalid}")
     private Long jobId;
 }

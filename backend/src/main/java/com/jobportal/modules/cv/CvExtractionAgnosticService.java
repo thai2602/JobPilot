@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
 @Service
 public class CvExtractionAgnosticService {
 
-    static final String EXTRACTION_FAILED = "Lỗi hệ thống khi trích xuất CV. Vui lòng thử lại sau.";
+    static final String EXTRACTION_FAILED = "cv.extract.failed";
 
     private final ChatLanguageModel chatLanguageModel;
     private final ObjectMapper objectMapper;
@@ -149,11 +149,11 @@ public class CvExtractionAgnosticService {
 
     private String parsePdfToText(MultipartFile file) {
         if (file == null || file.isEmpty()) {
-            throw new BadRequestException("Vui lòng chọn file PDF để trích xuất.");
+            throw new BadRequestException("cv.extract.noFile");
         }
         String filename = file.getOriginalFilename();
         if (filename != null && !filename.toLowerCase().endsWith(".pdf")) {
-            throw new BadRequestException("Chỉ hỗ trợ file PDF. File tải lên: " + filename);
+            throw new BadRequestException("cv.extract.notPdf", filename);
         }
         try {
             ApachePdfBoxDocumentParser parser = new ApachePdfBoxDocumentParser();
@@ -166,7 +166,7 @@ public class CvExtractionAgnosticService {
             return text;
         } catch (IllegalArgumentException e) {
             if (e.getMessage() != null && e.getMessage().contains("text cannot be null or blank")) {
-                throw new BadRequestException("Không thể trích xuất văn bản từ file PDF. File PDF này có thể là file ảnh/scan hoặc không có chữ. Vui lòng sử dụng file PDF có thể bôi đen chữ.");
+                throw new BadRequestException("cv.extract.noText");
             }
             throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, EXTRACTION_FAILED, e);
         } catch (IOException | RuntimeException e) {

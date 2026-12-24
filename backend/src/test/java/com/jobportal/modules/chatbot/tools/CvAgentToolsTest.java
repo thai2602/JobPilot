@@ -92,4 +92,30 @@ class CvAgentToolsTest {
         assertThat(tools.getUserCvs()).contains("CV ID: " + CV_OF_A);
         verify(cvService).getUserCvs(USER_A);
     }
+
+    @Test
+    void profileSaysNothingIsKnownWithoutLoginOrCv() {
+        CvContextHolder.set(CV_OF_B, null);
+        assertThat(tools.describeCurrentUser()).startsWith("USER_PROFILE: empty").contains("not logged in");
+        verifyNoInteractions(cvService, userCvRepository);
+
+        CvContextHolder.set(null, USER_A);
+        when(cvService.getUserCvs(USER_A)).thenReturn(List.of());
+        assertThat(tools.describeCurrentUser()).startsWith("USER_PROFILE: empty").contains("no saved CV");
+    }
+
+    @Test
+    void profileReadsTheOpenCvFirstThenTheNewestOnes() {
+        List<UserCv> cvs = java.util.stream.LongStream.rangeClosed(1, 4)
+                .mapToObj(id -> UserCv.builder().id(id).cvName("cv-" + id)
+                        .updatedAt(java.time.LocalDateTime.of(2026, 1, (int) id, 0, 0)).build())
+                .toList();
+        CvContextHolder.set(1L, USER_A);
+        when(cvService.getUserCvs(USER_A)).thenReturn(cvs);
+        when(userCvRepository.findByIdAndUserIdAndIsDeletedFalse(any(), any()))
+                .thenAnswer(call -> Optional.of(cvs.get(call.<Long>getArgument(0).intValue() - 1)));
+
+        assertThat(tools.describeCurrentUser()).startsWith("USER_PROFILE")
+                .containsSubsequence("CV name: cv-1", "CV name: cv-4", "CV name: cv-3", "not read: cv-2");
+    }
 }

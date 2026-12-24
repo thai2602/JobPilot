@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { useTranslations } from "next-intl";
+import { JOB_LEVELS, useJobText } from "../../../i18n/useJobText";
 import { Check, ChevronDown, SlidersHorizontal } from "lucide-react";
-import { jobLevelLabels, jobTypeOptions, locationOptions } from "../jobMapping";
+import { jobTypeFilters, locationOptions } from "../jobMapping";
 import type { JobFilters } from "../useJobsList";
 
 type Props = {
@@ -46,13 +48,15 @@ function FilterGroup({ title, options, selected, onSelect }: {
    );
 }
 
-const locationChoices = locationOptions.map((location) => ({ value: location, label: location }));
-const levelChoices = Object.entries(jobLevelLabels).map(([value, label]) => ({ value, label }));
-
 export default function JobFiltersPanel({ filters, onChange, onClear, hasActiveFilters }: Props) {
    // Chỉ dùng trên mobile; từ lg trở lên bộ lọc luôn mở
    const [open, setOpen] = useState(false);
    const activeCount = [filters.location, filters.jobType, filters.level].filter(Boolean).length;
+   const t = useTranslations("jobs.filters");
+   const text = useJobText();
+   const locationChoices = locationOptions.map((location) => ({ value: location, label: text.city(location) }));
+   const jobTypeChoices = jobTypeFilters.map((value) => ({ value, label: text.jobType(value) }));
+   const levelChoices = JOB_LEVELS.map((value) => ({ value, label: text.jobLevel(value) }));
 
    return (
       <aside className="bg-white border border-slate-100 rounded-3xl shadow-sm lg:sticky lg:top-24 z-10">
@@ -65,7 +69,7 @@ export default function JobFiltersPanel({ filters, onChange, onClear, hasActiveF
                className="flex items-center gap-2 text-[15px] font-black text-slate-900 cursor-pointer lg:cursor-default"
             >
                <SlidersHorizontal className="w-4.5 h-4.5 text-slate-500" aria-hidden="true" />
-               Bộ lọc
+               {t("title")}
                {activeCount > 0 && (
                   <span className="min-w-5 h-5 px-1.5 rounded-full bg-emerald-700 text-white text-[11px] font-bold inline-flex items-center justify-center">
                      {activeCount}
@@ -79,26 +83,26 @@ export default function JobFiltersPanel({ filters, onChange, onClear, hasActiveF
                   onClick={onClear}
                   className="text-[12px] font-extrabold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100/70 px-3 py-2 rounded-lg transition-colors cursor-pointer"
                >
-                  Xóa tất cả
+                  {t("clearAll")}
                </button>
             )}
          </div>
 
          <div id="job-filter-groups" className={`${open ? "block" : "hidden"} lg:block px-4 pb-5 lg:px-6 lg:pb-6 space-y-5 pt-4`}>
             <FilterGroup
-               title="Địa điểm làm việc"
+               title={t("location")}
                options={locationChoices}
                selected={filters.location}
                onSelect={(location) => onChange({ location })}
             />
             <FilterGroup
-               title="Hình thức làm việc"
-               options={jobTypeOptions}
+               title={t("jobType")}
+               options={jobTypeChoices}
                selected={filters.jobType}
                onSelect={(jobType) => onChange({ jobType })}
             />
             <FilterGroup
-               title="Cấp bậc yêu cầu"
+               title={t("level")}
                options={levelChoices}
                selected={filters.level}
                onSelect={(level) => onChange({ level })}

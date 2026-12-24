@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { BookOpen, Clock } from "lucide-react";
 import { handbookArticles, handbookCategories, readingMinutes } from "../../blog/handbookArticles";
 import { categoryStyles } from "../../blog/handbookStyles";
@@ -6,13 +7,15 @@ import { categoryStyles } from "../../blog/handbookStyles";
 const featured = handbookArticles.filter((article) => article.featured).slice(0, 3);
 
 export default function CareerArticles() {
+   const t = useTranslations("careerArticles");
+
    return (
       <section className="space-y-6">
          <div className="flex items-center justify-between flex-wrap gap-4">
             <h2 className="text-xl sm:text-2xl font-black text-slate-900 flex items-center gap-2.5">
-               <BookOpen className="w-6 h-6 text-slate-500" aria-hidden="true" /> Cẩm nang tìm việc
+               <BookOpen className="w-6 h-6 text-slate-500" aria-hidden="true" /> {t("title")}
             </h2>
-            <Link href="/cam-nang" className="text-[13px] font-extrabold text-emerald-700 hover:text-emerald-800 hover:underline">Xem tất cả bài viết</Link>
+            <Link href="/cam-nang" className="text-[13px] font-extrabold text-emerald-700 hover:text-emerald-800 hover:underline">{t("viewAll")}</Link>
          </div>
 
          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -34,7 +37,7 @@ export default function CareerArticles() {
                      <h3 className="mt-4 text-base font-black leading-snug text-slate-900 group-hover:text-emerald-800">{article.title}</h3>
                      <p className="mt-2 line-clamp-3 text-[13px] leading-relaxed text-slate-700">{article.summary}</p>
                      <span className="mt-auto flex items-center gap-1.5 pt-4 text-[12px] text-slate-600">
-                        <Clock className="h-3.5 w-3.5" aria-hidden="true" /> {readingMinutes(article)} phút đọc
+                        <Clock className="h-3.5 w-3.5" aria-hidden="true" /> {t("minutes", { count: readingMinutes(article) })}
                      </span>
                   </Link>
                );

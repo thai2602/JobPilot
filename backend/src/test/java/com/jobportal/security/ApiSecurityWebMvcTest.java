@@ -235,7 +235,7 @@ class ApiSecurityWebMvcTest {
         mockMvc.perform(get("/api/cvs/" + CV_OF_B).with(as(USER_A, "a@example.com")))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404))
-                .andExpect(jsonPath("$.message").value("CV not found"));
+                .andExpect(jsonPath("$.message").value("Không tìm thấy CV."));
     }
 
     @Test
@@ -264,6 +264,26 @@ class ApiSecurityWebMvcTest {
                         .contentType(MediaType.APPLICATION_JSON).content("{\"jobId\":100}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Bạn đã lưu công việc này rồi"));
+    }
+
+    @Test
+    void errorsFollowTheRequestLanguage() throws Exception {
+        when(savedJobRepository.existsByUserIdAndJobId(USER_A, 100L)).thenReturn(true);
+
+        mockMvc.perform(post("/api/saved-jobs").with(as(USER_A, "a@example.com")).header("Accept-Language", "en")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"jobId\":100}"))
+                .andExpect(jsonPath("$.message").value("You have already saved this job"));
+        mockMvc.perform(get("/api/cvs/" + CV_OF_B).with(as(USER_A, "a@example.com")).header("Accept-Language", "en-US"))
+                .andExpect(jsonPath("$.message").value("CV not found."));
+        // Kiểm tra dữ liệu đầu vào cũng theo ngôn ngữ đó
+        mockMvc.perform(post("/api/cvs").with(as(USER_A, "a@example.com")).header("Accept-Language", "en")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"cvName\":\"  \"}"))
+                .andExpect(jsonPath("$.fieldErrors.cvName").value("A CV name is required"))
+                .andExpect(jsonPath("$.message").value("A CV name is required"));
+        // Ngôn ngữ chưa hỗ trợ thì dùng tiếng Việt
+        mockMvc.perform(post("/api/cvs").with(as(USER_A, "a@example.com")).header("Accept-Language", "fr")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"cvName\":\"  \"}"))
+                .andExpect(jsonPath("$.fieldErrors.cvName").value("Tên CV là bắt buộc"));
     }
 
     @Test

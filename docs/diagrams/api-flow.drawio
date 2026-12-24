@@ -1,0 +1,103 @@
+<mxfile host="app.diagrams.net" agent="Claude" version="24.0.0">
+  <diagram id="jobpilot-api" name="Luong API">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1450" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ===== Luong xu ly mot request ===== -->
+        <mxCell id="client" value="&lt;b&gt;Client (Next.js)&lt;/b&gt;&lt;br&gt;fetch · header Authorization: Bearer &amp;lt;JWT&amp;gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="140" y="20" width="400" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="cors" value="&lt;b&gt;CORS&lt;/b&gt; — cho phép localhost, *.vercel.app, *.onrender.com" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="140" y="105" width="400" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="jwt" value="&lt;b&gt;JwtAuthenticationFilter&lt;/b&gt;&lt;br&gt;đọc Bearer token → kiểm tra hợp lệ → nạp người dùng vào SecurityContext&lt;br&gt;(stateless · CSRF tắt · token hạn 7 ngày)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="140" y="185" width="400" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="auth" value="Endpoint cần xác thực&lt;br&gt;mà chưa có người dùng?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="190" y="290" width="300" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="r401" value="&lt;b&gt;401 Unauthorized&lt;/b&gt;&lt;br&gt;(HttpStatusEntryPoint)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="620" y="310" width="160" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="rate" value="&lt;b&gt;ChatbotRateLimitInterceptor&lt;/b&gt;&lt;br&gt;chỉ áp dụng cho chat · stream · audit · rewrite · eval" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="140" y="425" width="400" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="r429" value="&lt;b&gt;429 Too Many Requests&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="620" y="427" width="160" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ctrl" value="&lt;b&gt;Controller&lt;/b&gt; (@RestController, /api/...)&lt;br&gt;nhận request · @Valid kiểm tra dữ liệu đầu vào" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="140" y="515" width="400" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="svc" value="&lt;b&gt;Service&lt;/b&gt;&lt;br&gt;logic nghiệp vụ · kiểm tra quyền sở hữu · gọi RAG/LLM khi cần" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="140" y="605" width="400" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="handler" value="&lt;b&gt;GlobalExceptionHandler&lt;/b&gt;&lt;br&gt;ApiErrorResponse (JSON)&lt;br&gt;400 / 401 / 404…" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="620" y="600" width="160" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="repo" value="&lt;b&gt;Repository&lt;/b&gt; — Spring Data JPA&lt;br&gt;(Specification cho bộ lọc · truy vấn riêng cho thống kê)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="140" y="700" width="400" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="db" value="&lt;b&gt;PostgreSQL&lt;/b&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="270" y="785" width="140" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- ===== Bang nhom API ===== -->
+        <mxCell id="panel" value="&lt;b&gt;Nhóm API — 9 controller, 34 endpoint&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#999999;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontSize=13;arcSize=2;" vertex="1" parent="1">
+          <mxGeometry x="830" y="20" width="580" height="830" as="geometry" />
+        </mxCell>
+        <mxCell id="p1" value="&lt;b&gt;/api/auth&lt;/b&gt;&lt;br&gt;POST register · login · google" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="845" y="60" width="550" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="p2" value="&lt;b&gt;/api/jobs&lt;/b&gt;&lt;br&gt;GET danh sách · /{id} · /slug/{slug} · /salary-insights · /salary-insights/jobs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="845" y="132" width="550" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="p3" value="&lt;b&gt;/api/companies&lt;/b&gt;&lt;br&gt;GET danh sách · /directory (lọc + đếm facet) · /{slug}" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="845" y="204" width="550" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="p4" value="&lt;b&gt;/api/chatbot&lt;/b&gt;&lt;br&gt;POST chat · stream (SSE) · audit · rewrite · eval — công khai&lt;br&gt;GET / DELETE history — cần JWT" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="845" y="276" width="550" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="p5" value="&lt;b&gt;/api/cvs&lt;/b&gt;&lt;br&gt;GET /templates — công khai&lt;br&gt;GET · POST · PUT · DELETE · POST /extract (PDF) — cần JWT, chỉ chủ sở hữu" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="845" y="358" width="550" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="p7" value="&lt;b&gt;/api/saved-jobs&lt;/b&gt;&lt;br&gt;GET · POST · DELETE /{id}" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="845" y="512" width="550" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="p8" value="&lt;b&gt;/api/recommendations&lt;/b&gt;&lt;br&gt;GET /jobs?cvId=… (gợi ý theo CV) · GET /context" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="845" y="584" width="550" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="p9" value="&lt;b&gt;/api/users&lt;/b&gt;&lt;br&gt;GET /me" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="845" y="656" width="550" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="lg1" value="Công khai (permitAll)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="845" y="740" width="170" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="lg2" value="Hỗn hợp (xem từng endpoint)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1030" y="740" width="170" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="lg3" value="Cần JWT (authenticated)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1215" y="740" width="170" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="lgnote" value="Mọi đường dẫn không nằm trong danh sách công khai đều mặc định yêu cầu xác thực (anyRequest().authenticated())." style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#ffffff;strokeColor=#999999;fontSize=10;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="845" y="790" width="550" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- ===== Canh noi ===== -->
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="client" target="cors"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="cors" target="jwt"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="jwt" target="auth"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e4" value="có" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="auth" target="r401"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e5" value="không (công khai hoặc đã xác thực)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="auth" target="rate"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e6" value="vượt&lt;br&gt;hạn mức" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="rate" target="r429"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="rate" target="ctrl"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="ctrl" target="svc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e9" value="ném&lt;br&gt;ngoại lệ" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="svc" target="handler"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="svc" target="repo"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e11" value="JDBC" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;startArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="repo" target="db"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e12" value="200 + JSON (DTO)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;fontSize=10;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="ctrl" target="client"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="100" y="545" /><mxPoint x="100" y="48" /></Array></mxGeometry></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

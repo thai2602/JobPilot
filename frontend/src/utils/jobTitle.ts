@@ -83,67 +83,13 @@ const exactTitleMap: Record<string, string> = {
    "Quality Assurance Coordinator": "Điều phối viên đảm bảo chất lượng",
 };
 
-const replacementRules: Array<[RegExp, string]> = [
-   [/\bFullstack\b/gi, "toàn diện"],
-   [/\bFrontend\b/gi, "giao diện"],
-   [/\bBackend\b/gi, "hệ thống"],
-   [/\bDeveloper\b/gi, "Lập trình viên"],
-   [/\bEngineer\b/gi, "Kỹ sư"],
-   [/\bManager\b/gi, "Quản lý"],
-   [/\bSpecialist\b/gi, "Chuyên viên"],
-   [/\bAnalyst\b/gi, "Chuyên viên phân tích"],
-   [/\bCoordinator\b/gi, "Điều phối viên"],
-   [/\bConsultant\b/gi, "Tư vấn viên"],
-   [/\bDesigner\b/gi, "Nhà thiết kế"],
-   [/\bArchitect\b/gi, "Kiến trúc sư"],
-   [/\bTechnician\b/gi, "Kỹ thuật viên"],
-   [/\bAdministrator\b/gi, "Quản trị viên"],
-   [/\bOfficer\b/gi, "Nhân viên"],
-   [/\bSupport\b/gi, "hỗ trợ"],
-   [/\bLead\b/gi, "Trưởng nhóm"],
-   [/\bOwner\b/gi, "Quản lý"],
-   [/\bResearcher\b/gi, "Nhà nghiên cứu"],
-   [/\bProgrammer\b/gi, "Lập trình viên"],
-   [/\bScientist\b/gi, "Nhà khoa học"],
-   [/\bExecutive\b/gi, "Chuyên viên"],
-   [/\bPlanner\b/gi, "Chuyên viên lập kế hoạch"],
-   [/\bSupervisor\b/gi, "Giám sát"],
-   [/\bStaff\b/gi, "Nhân viên"],
-   [/\bOperations\b/gi, "vận hành"],
-   [/\bMarketing\b/gi, "tiếp thị"],
-   [/\bSoftware\b/gi, "phần mềm"],
-   [/\bCloud\b/gi, "điện toán đám mây"],
-   [/\bData\b/gi, "dữ liệu"],
-   [/\bProduct\b/gi, "sản phẩm"],
-   [/\bCustomer\b/gi, "khách hàng"],
-   [/\bSuccess\b/gi, "thành công"],
-   [/\bGame\b/gi, "trò chơi"],
-   [/\bTravel\b/gi, "du lịch"],
-   [/\bEnergy\b/gi, "năng lượng"],
-   [/\bFashion\b/gi, "thời trang"],
-   [/\bMedical\b/gi, "y tế"],
-   [/\bClinical\b/gi, "lâm sàng"],
-];
-
+// Chỉ dịch khi trùng cả tên. Dịch từng từ làm sai tên nhà tuyển dụng đã viết
+// (vd. "Tech Lead" thành "Tech Trưởng nhóm"), nên các tên khác được giữ nguyên.
 export const toVietnameseJobTitle = (title: string): string => {
    const normalized = title.trim().replace(/\s+/g, " ");
    if (!normalized) {
       return title;
    }
 
-   const exact = exactTitleMap[normalized];
-   if (exact) {
-      return exact;
-   }
-
-   let localized = normalized;
-   replacementRules.forEach(([pattern, replacement]) => {
-      localized = localized.replace(pattern, replacement);
-   });
-
-   return localized
-      .replace(/\s{2,}/g, " ")
-      .replace(/\s+\//g, "/")
-      .replace(/\/+\s+/g, "/")
-      .trim();
+   return exactTitleMap[normalized] ?? normalized;
 };

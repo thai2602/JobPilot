@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { Bot, Send, Trash2, User, Loader2, Sparkles, X } from "lucide-react";
 import { chatApi, streamChat } from "../../services/chatbotApi";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { readAuthUser } from "../../utils/auth";
 
 interface Message {
@@ -11,22 +12,22 @@ interface Message {
   role: "user" | "assistant";
   content: string;
   isStreaming?: boolean;
+  failed?: boolean;
 }
 
 function uid() {
   return Math.random().toString(36).slice(2);
 }
 
-const SUGGESTIONS = [
-  "Phân tích CV của tôi theo tiêu chuẩn ATS",
-  "Gợi ý kỹ năng còn thiếu so với JD",
-  "Viết lại phần Summary chuyên nghiệp hơn",
-  "Tôi muốn xin việc Java Developer, CV phù hợp chưa?",
-  "Điểm mạnh và điểm yếu trong CV hiện tại",
-];
+const SUGGESTIONS = ["ats", "skills", "summary", "java", "strengths"] as const;
+/** Lỗi không kèm thông báo từ máy chủ: lưu mã, dịch lúc hiển thị. */
+const ERRORS = { "@interrupted": "interrupted", "@unreachable": "unreachable" } as const;
+const isKnownError = (value: string): value is keyof typeof ERRORS => value in ERRORS;
 
 export default function ChatbotPage() {
   const router = useRouter();
+  const t = useTranslations("chatPage");
+  const chat = useTranslations("chat");
   const [currentUser, setCurrentUser] = useState<any>(null);
 
   useEffect(() => {
@@ -94,11 +95,11 @@ export default function ChatbotPage() {
             cleanupRef.current = null;
           },
           (err) => {
-            setError(err || "Kết nối bị gián đoạn.");
+            setError(err || "@interrupted");
             setMessages(prev =>
               prev.map(m =>
                 m.id === aiMsg.id
-                  ? { ...m, content: m.content || "⚠️ Có lỗi xảy ra.", isStreaming: false }
+                  ? { ...m, failed: true, isStreaming: false }
                   : m
               )
             );
@@ -109,7 +110,7 @@ export default function ChatbotPage() {
 
         cleanupRef.current = cleanup;
       } catch (err) {
-        setError("Không thể kết nối tới chatbot.");
+        setError("@unreachable");
         setIsLoading(false);
       }
     },
@@ -153,18 +154,18 @@ export default function ChatbotPage() {
             <h1 className="font-semibold text-slate-800 text-base leading-tight">
               CV Assistant
             </h1>
-            <p className="text-xs text-slate-500">Phân tích & tư vấn CV bằng AI</p>
+            <p className="text-xs text-slate-500">{t("subtitle")}</p>
           </div>
         </div>
 
         {messages.length > 0 && (
           <button
             onClick={clearHistory}
-            title="Xoá lịch sử"
+            title={t("clearTitle")}
             className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-rose-500 transition-colors px-3 py-1.5 rounded-lg hover:bg-rose-50"
           >
             <Trash2 className="w-3.5 h-3.5" />
-            Xoá hội thoại
+            {t("clear")}
           </button>
         )}
       </div>
@@ -178,21 +179,21 @@ export default function ChatbotPage() {
             </div>
             <div>
               <h2 className="text-xl font-semibold text-slate-700 mb-1">
-                Xin chào! Tôi là CV Assistant
+                {t("greeting")}
               </h2>
               <p className="text-sm text-slate-500 max-w-sm">
-                Tôi có thể phân tích CV, đề xuất cải thiện và tư vấn theo tiêu chuẩn ATS.
+                {t("intro")}
               </p>
             </div>
 
             <div className="flex flex-wrap gap-2 justify-center max-w-lg">
-              {SUGGESTIONS.map((s) => (
+              {SUGGESTIONS.map((key) => (
                 <button
-                  key={s}
-                  onClick={() => sendMessage(s)}
+                  key={key}
+                  onClick={() => sendMessage(t(`suggestions.${key}`))}
                   className="text-xs px-3 py-2 rounded-xl border border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-800 text-slate-600 transition-all duration-200 shadow-sm"
                 >
-                  {s}
+                  {t(`suggestions.${key}`)}
                 </button>
               ))}
             </div>
@@ -223,12 +224,12 @@ export default function ChatbotPage() {
                   : "bg-white border border-slate-100 text-slate-700 shadow-sm rounded-tl-sm"
               }`}
             >
-              {msg.content
-                ? <span className="whitespace-pre-wrap">{msg.content}</span>
+              {msg.content || msg.failed
+                ? <span className="whitespace-pre-wrap">{msg.content || chat("failed")}</span>
                 : msg.isStreaming
                   ? <span className="flex items-center gap-1.5 text-slate-500">
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      <span className="text-xs">Đang xử lý...</span>
+                      <span className="text-xs">{t("working")}</span>
                     </span>
                   : null}
 
@@ -244,7 +245,7 @@ export default function ChatbotPage() {
 
       {error && (
         <div className="flex items-center justify-between text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-4 py-2.5 mb-2">
-          <span>{error}</span>
+          <span>{isKnownError(error) ? chat(ERRORS[error]) : error}</span>
           <button onClick={() => setError(null)}><X className="w-3.5 h-3.5" /></button>
         </div>
       )}
@@ -257,14 +258,14 @@ export default function ChatbotPage() {
             value={input}
             onChange={handleInputChange}
             onKeyDown={handleKeyDown}
-            placeholder="Nhập câu hỏi... (Enter để gửi, Shift+Enter xuống dòng)"
+            placeholder={t("placeholder")}
             disabled={isLoading}
             className="flex-1 resize-none bg-transparent text-sm text-slate-700 placeholder:text-slate-500 outline-none disabled:opacity-50 max-h-40 leading-relaxed"
             style={{ height: "24px" }}
           />
           <button
             onClick={() => sendMessage(input)}
-            aria-label="Gửi tin nhắn"
+            aria-label={chat("send")}
             disabled={!input.trim() || isLoading}
             className="w-8 h-8 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center flex-shrink-0 transition-colors shadow-sm"
           >
@@ -274,7 +275,7 @@ export default function ChatbotPage() {
           </button>
         </div>
         <p className="text-center text-[11px] text-slate-500 mt-2">
-          AI có thể mắc lỗi. Vui lòng kiểm tra thông tin quan trọng.
+          {t("disclaimer")}
         </p>
       </div>
     </div>

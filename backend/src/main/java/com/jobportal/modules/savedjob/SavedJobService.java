@@ -28,7 +28,7 @@ public class SavedJobService {
     @Transactional
     public SavedJobResponse save(User user, SavedJobRequest request) {
         if (savedJobRepository.existsByUserIdAndJobId(user.getId(), request.getJobId())) {
-            throw new BadRequestException("Bạn đã lưu công việc này rồi");
+            throw new BadRequestException("savedJob.duplicate");
         }
         SavedJob savedJob = new SavedJob();
         savedJob.setUser(user);
@@ -42,7 +42,7 @@ public class SavedJobService {
     public void delete(Long id, Long userId) {
         SavedJob savedJob = savedJobRepository.findById(id)
                 .filter(found -> found.getUser().getId().equals(userId))
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy công việc đã lưu"));
+                .orElseThrow(() -> new NotFoundException("savedJob.notFound"));
         savedJobRepository.delete(savedJob);
     }
 }
