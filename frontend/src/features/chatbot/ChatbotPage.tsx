@@ -5,7 +5,11 @@ import { Bot, Send, Trash2, User, Loader2, Sparkles, X } from "lucide-react";
 import { chatApi, streamChat } from "../../services/chatbotApi";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
+import ReactMarkdown, { type Components } from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { readAuthUser } from "../../utils/auth";
+import { repairJobLinks } from "../../utils/chatMarkdown";
 
 interface Message {
   id: string;
@@ -23,6 +27,20 @@ const SUGGESTIONS = ["ats", "skills", "summary", "java", "strengths"] as const;
 /** Lỗi không kèm thông báo từ máy chủ: lưu mã, dịch lúc hiển thị. */
 const ERRORS = { "@interrupted": "interrupted", "@unreachable": "unreachable" } as const;
 const isKnownError = (value: string): value is keyof typeof ERRORS => value in ERRORS;
+
+const LINK_CLASS = "font-semibold underline underline-offset-2 text-emerald-700 hover:text-emerald-800";
+
+// Link mở tab mới vì hội thoại của trang này chỉ nằm trong state, rời trang là mất.
+const markdownComponents: Components = {
+  p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
+  ul: ({ children }) => <ul className="list-disc pl-5 mb-2 last:mb-0 space-y-1">{children}</ul>,
+  ol: ({ children }) => <ol className="list-decimal pl-5 mb-2 last:mb-0 space-y-1">{children}</ol>,
+  a: ({ href = "", children }) =>
+    href.startsWith("/")
+      ? <Link href={href} target="_blank" className={LINK_CLASS}>{children}</Link>
+      : <a href={href} target="_blank" rel="noreferrer" className={LINK_CLASS}>{children}</a>,
+  code: ({ children }) => <code className="px-1 py-0.5 rounded bg-slate-100 text-emerald-700 text-xs font-mono">{children}</code>,
+};
 
 export default function ChatbotPage() {
   const router = useRouter();
@@ -225,7 +243,9 @@ export default function ChatbotPage() {
               }`}
             >
               {msg.content || msg.failed
-                ? <span className="whitespace-pre-wrap">{msg.content || chat("failed")}</span>
+                ? msg.role === "assistant"
+                  ? <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>{repairJobLinks(msg.content || chat("failed"))}</ReactMarkdown>
+                  : <span className="whitespace-pre-wrap">{msg.content}</span>
                 : msg.isStreaming
                   ? <span className="flex items-center gap-1.5 text-slate-500">
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
