@@ -35,7 +35,7 @@
 
 - **Project report:** [docs/bai-thu-hoach](docs/bai-thu-hoach) (draft, in Vietnamese)
 - **Module guides:** [backend/README.md](backend/README.md) · [frontend/README.md](frontend/README.md) (in Vietnamese)
-- **Run with Docker Compose / deploy to a VPS:** [DOCKER.md](DOCKER.md) (in Vietnamese)
+- **Docker Compose and VPS deployment plan:** [DOCKER.md](DOCKER.md) (in Vietnamese)
 - **Database ERD:** [docs/db-erd.png](docs/db-erd.png)
 - **Vietnamese README:** [Original Vietnamese version](docs/README.vi.md)
 
