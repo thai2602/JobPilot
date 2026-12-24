@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect, useCallback } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { MessageSquare, X, Send, Bot, User, Loader2, Sparkles, Trash2, ArrowUpRight } from "lucide-react";
 import ReactMarkdown from "react-markdown";
@@ -331,6 +332,13 @@ export default function FloatingChatbot() {
                           ol: ({ children }) => <ol className="list-decimal pl-3.5 mb-1 space-y-0.5">{children}</ol>,
                           li: ({ children }) => <li>{children}</li>,
                           strong: ({ children }) => <strong className="font-bold text-inherit">{children}</strong>,
+                          // Link nội bộ (tin tuyển dụng) chuyển trang không tải lại, khung chat giữ nguyên
+                          a: ({ href = "", children }) => {
+                            const linkClass = `font-bold underline underline-offset-2 ${msg.role === "user" ? "text-white" : "text-emerald-700 hover:text-emerald-800"}`;
+                            return href.startsWith("/")
+                              ? <Link href={href} className={linkClass}>{children}</Link>
+                              : <a href={href} target="_blank" rel="noreferrer" className={linkClass}>{children}</a>;
+                          },
                           code: ({ children }) => (
                             <code className={`px-1 py-0.5 rounded text-[11px] font-mono ${msg.role === 'user' ? 'bg-white/20 text-white' : 'bg-slate-100 text-emerald-700'}`}>
                               {children}

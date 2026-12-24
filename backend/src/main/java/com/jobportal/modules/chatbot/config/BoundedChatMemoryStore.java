@@ -1,5 +1,6 @@
 package com.jobportal.modules.chatbot.config;
 
+import com.jobportal.modules.chatbot.rag.RagContext;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.store.memory.chat.ChatMemoryStore;
 
@@ -45,7 +46,7 @@ public class BoundedChatMemoryStore implements ChatMemoryStore {
     @Override
     public synchronized void updateMessages(Object memoryId, List<ChatMessage> messages) {
         evictIdle();
-        conversations.put(memoryId, new Conversation(new ArrayList<>(messages), clock.millis()));
+        conversations.put(memoryId, new Conversation(RagContext.keepOnLatestOnly(messages), clock.millis()));
         Iterator<Object> eldest = conversations.keySet().iterator();
         while (conversations.size() > maxConversations) {
             eldest.next();

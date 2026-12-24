@@ -9,6 +9,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 
 import dev.langchain4j.data.document.Metadata;
+import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.rag.content.Content;
 import dev.langchain4j.rag.content.retriever.ContentRetriever;
@@ -132,6 +133,107 @@ class ContextAwareContentRetrieverTest {
         assertThat(result.contents()).extracting(item -> item.textSegment().text())
                 .containsExactly("Senior Java Developer");
         assertThat(result.trace().metadataFiltered()).isTrue();
+    }
+
+    @Test
+    void skipsRetrievalForSmallTalk() {
+        AtomicInteger calls = new AtomicInteger();
+        ContentRetriever any = query -> {
+            calls.incrementAndGet();
+            return List.of(content("ATS rules", "hr", "1"));
+        };
+        ContextAwareContentRetriever router = new ContextAwareContentRetriever(any, any, any, 1, 10);
+
+        for (String message : List.of("halo", "Xin chào!", "Cảm ơn bạn nhé", "ok", "hi bot")) {
+            assertThat(router.retrieveWithTrace(Query.from(message)).contents()).as(message).isEmpty();
+        }
+        assertThat(calls).hasValue(0);
+
+        for (String message : List.of("chào bạn, xem CV giúp mình", "phỏng vấn cần chuẩn bị gì", "lương Java")) {
+            assertThat(router.retrieveWithTrace(Query.from(message)).contents()).as(message).isNotEmpty();
+        }
+    }
+
+    @Test
+    void followUpJobRequestIsLookedUpInTheDatabaseUsingEarlierQuestions() {
+        AtomicInteger vectorCalls = new AtomicInteger();
+        ContentRetriever vector = query -> {
+            vectorCalls.incrementAndGet();
+            return List.of(content("Random job", "database_job", "1"));
+        };
+        AtomicReference<List<String>> asked = new AtomicReference<>();
+        ContextAwareContentRetriever router = new ContextAwareContentRetriever(vector, vector, vector, terms -> {
+            asked.set(terms);
+            return "OPEN_JOBS";
+        }, null, 1, 10);
+        // Lịch sử lưu cả tài liệu đính kèm: từ khoá trong tài liệu không được tính là người dùng hỏi
+        UserMessage earlier = UserMessage.from("gợi ý tin tuyển dụng java" + RagContext.MARKER + "Python, Golang");
+
+        UserMessage sent = RagContext.augmentor(router).augment(UserMessage.from("gợi ý lại"),
+                dev.langchain4j.rag.query.Metadata.from(UserMessage.from("gợi ý lại"), "id", List.of(earlier)));
+
+        assertThat(asked.get()).containsExactly("java");
+        assertThat(sent.singleText()).startsWith("gợi ý lại").contains("OPEN_JOBS");
+        assertThat(vectorCalls).hasValue(0);
+    }
+
+    @Test
+    void questionsAboutTheUserAreAnsweredFromTheirCvOnly() {
+        AtomicInteger documentCalls = new AtomicInteger();
+        ContentRetriever documents = query -> {
+            documentCalls.incrementAndGet();
+            return List.of(content("Technical Skill Matrix: Java Developer", "hr", "1"));
+        };
+        ContextAwareContentRetriever router = new ContextAwareContentRetriever(
+                documents, documents, documents, terms -> "OPEN_JOBS", () -> "USER_PROFILE", 1, 10);
+
+        // Câu thật đã khiến chatbot nhận ma trận kỹ năng Java là kỹ năng của người dùng
+        String reported = "bạn biết kỹ năng lập trình tôi đang có là những gì ko";
+        ContextAwareContentRetriever.RetrievalResult result = router.retrieveWithTrace(Query.from(reported));
+        assertThat(result.trace().route()).isEqualTo(ContextAwareContentRetriever.Route.USER_PROFILE);
+        assertThat(texts(result)).containsExactly("USER_PROFILE");
+
+        UserMessage followUp = UserMessage.from("tại sao m biết");
+        Query why = Query.from(followUp.singleText(), dev.langchain4j.rag.query.Metadata.from(
+                followUp, "id", List.of(UserMessage.from(reported))));
+        assertThat(texts(router.retrieveWithTrace(why))).containsExactly("USER_PROFILE");
+        assertThat(documentCalls).hasValue(0);
+
+        assertThat(texts(router.retrieveWithTrace(Query.from("đánh giá CV của tôi"))))
+                .containsExactly("Technical Skill Matrix: Java Developer", "USER_PROFILE");
+        assertThat(texts(router.retrieveWithTrace(Query.from("tìm việc hợp với kỹ năng của tôi"))))
+                .containsExactly("USER_PROFILE", "OPEN_JOBS");
+    }
+
+    @Test
+    void tellsTheModelWhenTheCvCannotBeRead() {
+        ContextAwareContentRetriever router = new ContextAwareContentRetriever(
+                query -> List.of(), query -> List.of(), query -> List.of(), null,
+                () -> { throw new IllegalStateException("db down"); }, 1, 10);
+
+        assertThat(texts(router.retrieveWithTrace(Query.from("tôi có kỹ năng gì"))))
+                .singleElement().asString().startsWith("USER_PROFILE").contains("do not guess");
+    }
+
+    private static List<String> texts(ContextAwareContentRetriever.RetrievalResult result) {
+        return result.contents().stream().map(content -> content.textSegment().text()).toList();
+    }
+
+    @Test
+    void dropsExpiredJobsReturnedByTheVectorStore() {
+        Content expired = content("Expired job", "database_job", "1");
+        expired.textSegment().metadata().put("expired_at", "2000-01-01 00:00:00.0");
+        Content open = content("Open job", "database_job", "2");
+        open.textSegment().metadata().put("expired_at", "2999-01-01 00:00:00.0");
+        ContextAwareContentRetriever router = new ContextAwareContentRetriever(
+                query -> List.of(), query -> List.of(expired, open), 1, 10);
+
+        assertThat(router.retrieve(Query.from("mức lương thế nào"))).containsExactly(open);
+
+        open.textSegment().metadata().put("slug", "open-job-1a2b");
+        assertThat(router.retrieve(Query.from("mức lương thế nào")))
+                .singleElement()
+                .satisfies(content -> assertThat(content.textSegment().text()).endsWith("Link: /tim-viec/open-job-1a2b"));
     }
 
     private Content content(String text, String sourceType, String sourceId) {

@@ -1,16 +1,24 @@
 package com.jobportal.modules.chatbot.rag;
 
+import dev.langchain4j.data.document.Metadata;
+import dev.langchain4j.data.message.UserMessage;
+import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.rag.content.Content;
 import dev.langchain4j.rag.content.retriever.ContentRetriever;
 import dev.langchain4j.rag.query.Query;
 import lombok.extern.slf4j.Slf4j;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * Context-Aware Query Router.
@@ -30,6 +38,10 @@ public class ContextAwareContentRetriever implements ContentRetriever {
     private final ContentRetriever hrRetriever;
     private final ContentRetriever jobRetriever;
     private final ContentRetriever historicalRetriever;
+    /** Tra tin còn hạn theo công nghệ; null thì dùng vector store như câu hỏi khác. */
+    private final Function<List<String>, String> openJobs;
+    /** CV của người đang chat; null thì không có nguồn dữ liệu cá nhân. */
+    private final Supplier<String> userProfile;
     private final int routeScoreMargin;
     private final int mergedMaxResults;
 
@@ -69,6 +81,18 @@ public class ContextAwareContentRetriever implements ContentRetriever {
                                         ContentRetriever historicalRetriever,
                                         int routeScoreMargin,
                                         int mergedMaxResults) {
+        this(hrRetriever, jobRetriever, historicalRetriever, null, null, routeScoreMargin, mergedMaxResults);
+    }
+
+    public ContextAwareContentRetriever(ContentRetriever hrRetriever,
+                                        ContentRetriever jobRetriever,
+                                        ContentRetriever historicalRetriever,
+                                        Function<List<String>, String> openJobs,
+                                        Supplier<String> userProfile,
+                                        int routeScoreMargin,
+                                        int mergedMaxResults) {
+        this.openJobs = openJobs;
+        this.userProfile = userProfile;
         this.hrRetriever = hrRetriever;
         this.jobRetriever = jobRetriever;
         this.historicalRetriever = historicalRetriever;
@@ -92,10 +116,46 @@ public class ContextAwareContentRetriever implements ContentRetriever {
         int hrScore = signalScore(text, HR_SIGNALS);
         int jobScore = signalScore(text, JOB_SIGNALS);
         int historicalScore = signalScore(text, HISTORICAL_SIGNALS);
-        Route route = chooseRoute(hrScore, jobScore, historicalScore);
+        List<String> previous = previousQuestions(query);
+        // Tin nhắn đã kèm sẵn CV (JSON từ trình soạn CV) thì không cần đọc thêm.
+        PersonalQuestion.Kind personal = userProfile == null || originalText.indexOf('{') >= 0
+                ? PersonalQuestion.Kind.NONE : PersonalQuestion.detect(cleanText, previous);
+        List<Content> profile = personal == PersonalQuestion.Kind.FACTS || personal == PersonalQuestion.Kind.ADVICE
+                ? loadUserProfile() : List.of();
+
+        // Xin tin tuyển dụng thì tra thẳng database: đúng công nghệ, còn hạn, có link.
+        if (openJobs != null && historicalScore == 0 && !SmallTalk.matches(cleanText)) {
+            Optional<List<String>> terms = JobRequest.detect(cleanText, previous);
+            if (terms.isPresent()) {
+                List<Content> listing = lookUpOpenJobs(terms.get());
+                if (!listing.isEmpty()) {
+                    List<Content> contents = concat(profile, listing);
+                    RetrievalTrace trace = new RetrievalTrace(Route.OPEN_JOBS, hrScore, jobScore, historicalScore,
+                            0, listing.size(), 0, 0, contents.size(), false);
+                    log.info("[RAG Retrieval] route=OPEN_JOBS, terms={}", terms.get());
+                    return new RetrievalResult(contents, trace);
+                }
+            }
+        }
+
+        if (personal == PersonalQuestion.Kind.FACTS || personal == PersonalQuestion.Kind.SOURCE) {
+            Route route = personal == PersonalQuestion.Kind.FACTS ? Route.USER_PROFILE : Route.NONE;
+            RetrievalTrace trace = new RetrievalTrace(route, hrScore, jobScore, historicalScore,
+                    0, 0, 0, 0, profile.size(), false);
+            log.info("[RAG Retrieval] route={}, câu hỏi về người dùng hoặc về nguồn câu trả lời", route);
+            return new RetrievalResult(profile, trace);
+        }
+
+        // Câu chào, cảm ơn... không cần tài liệu; đính vào chỉ làm model trả lời lạc đề.
+        Route route = SmallTalk.matches(cleanText) ? Route.NONE : chooseRoute(hrScore, jobScore, historicalScore);
 
         List<Content> hrResults = usesHr(route) ? safeRetrieve(hrRetriever, cleanQuery) : List.of();
-        List<Content> jobResults = usesJob(route) ? safeRetrieve(jobRetriever, cleanQuery) : List.of();
+        List<Content> jobResults = usesJob(route)
+                ? safeRetrieve(jobRetriever, cleanQuery).stream()
+                .filter(content -> !isClosed(content))
+                .map(ContextAwareContentRetriever::withLink)
+                .toList()
+                : List.of();
         List<Content> historicalResults = usesHistorical(route)
                 ? safeRetrieve(historicalRetriever, cleanQuery) : List.of();
 
@@ -133,6 +193,8 @@ public class ContextAwareContentRetriever implements ContentRetriever {
             }
         }
 
+        // CV đặt cuối, sau tài liệu chung, để không bị chìm giữa nhiều đoạn dài
+        retrieved = concat(retrieved, profile);
         RetrievalTrace trace = new RetrievalTrace(
                 route, hrScore, jobScore, historicalScore,
                 hrResults.size(), jobResults.size(), historicalResults.size(),
@@ -142,6 +204,81 @@ public class ContextAwareContentRetriever implements ContentRetriever {
                 hrResults.size(), jobResults.size(), historicalResults.size(), retrieved.size(),
                 duplicatesRemoved, metadataFiltered, truncate(cleanText));
         return new RetrievalResult(List.copyOf(retrieved), trace);
+    }
+
+    /** Lỗi đọc CV vẫn phải báo cho model, nếu không nó sẽ tự đoán về người dùng. */
+    private List<Content> loadUserProfile() {
+        String text;
+        try {
+            text = userProfile.get();
+        } catch (RuntimeException exception) {
+            log.warn("[RAG Retrieval] không đọc được CV của người dùng", exception);
+            text = "USER_PROFILE: the user's CV could not be read right now. Say so; do not guess.";
+        }
+        Metadata metadata = new Metadata();
+        metadata.put("source_type", "user_profile");
+        metadata.put("source_id", "current-user");
+        return List.of(Content.from(TextSegment.from(text, metadata)));
+    }
+
+    private static List<Content> concat(List<Content> first, List<Content> second) {
+        List<Content> all = new ArrayList<>(first);
+        all.addAll(second);
+        return List.copyOf(all);
+    }
+
+    private List<Content> lookUpOpenJobs(List<String> terms) {
+        try {
+            Metadata metadata = new Metadata();
+            metadata.put("source_type", "database_job");
+            metadata.put("source_id", "open-jobs");
+            return List.of(Content.from(TextSegment.from(openJobs.apply(terms), metadata)));
+        } catch (RuntimeException exception) {
+            log.warn("[RAG Retrieval] không tra được tin đang tuyển, dùng vector store", exception);
+            return List.of();
+        }
+    }
+
+    /** Các câu người dùng đã hỏi trước câu này, đã bỏ phần tài liệu đính kèm. */
+    private List<String> previousQuestions(Query query) {
+        if (query.metadata() == null || query.metadata().chatMemory() == null) {
+            return List.of();
+        }
+        return query.metadata().chatMemory().stream()
+                .filter(UserMessage.class::isInstance)
+                .map(message -> cleanQueryText(RagContext.question((UserMessage) message)))
+                .filter(text -> !text.isBlank())
+                .toList();
+    }
+
+    /** Vector store tin đang tuyển có thể chưa được đồng bộ lại: bỏ tin đã đóng hoặc quá hạn. */
+    private static boolean isClosed(Content content) {
+        if (content.textSegment() == null || content.textSegment().metadata() == null) {
+            return false;
+        }
+        String status = content.textSegment().metadata().getString("status");
+        if (status != null && !status.isBlank() && !"PUBLISHED".equals(status)) {
+            return true;
+        }
+        String deadline = content.textSegment().metadata().getString("expired_at");
+        if (deadline == null || deadline.length() < 10) {
+            return false;
+        }
+        try {
+            return LocalDate.parse(deadline.substring(0, 10)).isBefore(LocalDate.now());
+        } catch (DateTimeParseException exception) {
+            return false;
+        }
+    }
+
+    /** Đưa link thật vào tài liệu để model không phải tự đoán đường dẫn của tin. */
+    private static Content withLink(Content content) {
+        TextSegment segment = content.textSegment();
+        String slug = segment.metadata().getString("slug");
+        if (slug == null || slug.isBlank()) {
+            return content;
+        }
+        return Content.from(TextSegment.from(segment.text() + "\nLink: /tim-viec/" + slug, segment.metadata()));
     }
 
     private Route chooseRoute(int hrScore, int jobScore, int historicalScore) {
@@ -283,6 +420,9 @@ public class ContextAwareContentRetriever implements ContentRetriever {
     }
 
     public enum Route {
+        NONE,
+        OPEN_JOBS,
+        USER_PROFILE,
         HR,
         JOB,
         HISTORICAL,

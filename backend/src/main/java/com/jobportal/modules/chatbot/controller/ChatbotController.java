@@ -248,6 +248,8 @@ public class ChatbotController {
         String memoryId = resolveMemoryId(request.getConversationId());
         Long ownerUserId = currentUserService.currentUserId().orElse(null);
         try {
+            // Always bind the JWT user so CV tools can enforce ownership (null = anonymous → no CV access)
+            CvContextHolder.set(request.getActiveCvId(), ownerUserId);
             // 1. Retrieve RAG contexts
             Query query = Query.from(request.getMessage());
             ContextAwareContentRetriever.RetrievalResult retrieval = contentRetriever.retrieveWithTrace(query);
@@ -259,8 +261,6 @@ public class ChatbotController {
 
             // 2. Generate LLM answer
             String answer;
-            // Always bind the JWT user so CV tools can enforce ownership (null = anonymous → no CV access)
-            CvContextHolder.set(request.getActiveCvId(), ownerUserId);
             if (request.getActiveCvId() != null) {
                 answer = cvAiService.chatWithCv(memoryId, request.getMessage());
             } else {

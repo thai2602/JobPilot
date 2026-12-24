@@ -14,6 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -28,6 +29,9 @@ import java.util.stream.Collectors;
 public class CvAgentTools {
 
     static final String LOGIN_REQUIRED = "[The user is not logged in. Ask them to log in to access their CVs.]";
+
+    /** Số CV đọc đầy đủ khi trả lời câu hỏi về người dùng; các CV còn lại chỉ nêu tên. */
+    private static final int PROFILE_MAX_CVS = 3;
 
     private final CvService cvService;
     private final UserCvRepository userCvRepository;
@@ -111,6 +115,40 @@ public class CvAgentTools {
         } catch (Exception e) {
             return "Failed to update CV: " + e.getMessage();
         }
+    }
+
+    // ──────────────────────────────────────────────────────────────────────────
+    // Dữ liệu người dùng cho RAG router (không phải tool: luôn có sẵn, model không cần tự gọi)
+    // ──────────────────────────────────────────────────────────────────────────
+
+    /** Những gì hệ thống biết về người đang chat, hoặc lời nói rõ là chưa biết gì. */
+    @Transactional(readOnly = true)
+    public String describeCurrentUser() {
+        Long ownerId = CvContextHolder.getOwnerUserId();
+        if (ownerId == null) {
+            return "USER_PROFILE: empty. The user is not logged in, so nothing is known about them except what they "
+                    + "typed in this chat. Say that, and suggest logging in or telling you directly.";
+        }
+        Long activeId = CvContextHolder.get();
+        List<UserCv> cvs = cvService.getUserCvs(ownerId).stream()
+                .sorted(Comparator.comparing((UserCv cv) -> !cv.getId().equals(activeId))
+                        .thenComparing(UserCv::getUpdatedAt, Comparator.nullsLast(Comparator.reverseOrder())))
+                .toList();
+        if (cvs.isEmpty()) {
+            return "USER_PROFILE: empty. The user is logged in but has no saved CV, so nothing is known about them "
+                    + "except what they typed in this chat. Say that, and suggest creating a CV or telling you directly.";
+        }
+        StringBuilder sb = new StringBuilder("USER_PROFILE: the user's own saved CVs, read from the database for this "
+                + "request. You already have these CVs: use them, never ask the user to upload or paste one. "
+                + "This is everything known about the user: a skill missing here is not known to be theirs, even if "
+                + "other reference material mentions it. Name the CV each fact comes from.\n");
+        cvs.stream().limit(PROFILE_MAX_CVS).forEach(cv -> sb.append("CV name: ").append(cv.getCvName()).append('\n')
+                .append(buildCvSnapshot(cv.getId())).append('\n'));
+        if (cvs.size() > PROFILE_MAX_CVS) {
+            sb.append("Other saved CVs, not read: ").append(cvs.stream().skip(PROFILE_MAX_CVS)
+                    .map(UserCv::getCvName).collect(Collectors.joining(", "))).append('\n');
+        }
+        return sb.toString();
     }
 
     // ──────────────────────────────────────────────────────────────────────────

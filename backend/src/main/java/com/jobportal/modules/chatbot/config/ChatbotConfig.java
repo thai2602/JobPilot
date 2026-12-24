@@ -3,12 +3,13 @@ package com.jobportal.modules.chatbot.config;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jobportal.modules.chatbot.rag.ContextAwareContentRetriever;
 import com.jobportal.modules.chatbot.rag.HybridContentRetriever;
+import com.jobportal.modules.chatbot.rag.OpenJobListing;
 import com.jobportal.modules.chatbot.rag.PostgresFullTextContentRetriever;
+import com.jobportal.modules.chatbot.rag.RagContext;
 import com.jobportal.modules.chatbot.rag.RerankContentRetriever;
 import com.jobportal.modules.chatbot.service.CvAiService;
 import com.jobportal.modules.chatbot.service.RagService;
 import com.jobportal.modules.chatbot.tools.CvAgentTools;
-import com.jobportal.modules.recommendation.JobRecommendationTools;
 import dev.langchain4j.memory.chat.ChatMemoryProvider;
 import dev.langchain4j.memory.chat.MessageWindowChatMemory;
 import dev.langchain4j.model.chat.ChatLanguageModel;
@@ -158,11 +159,15 @@ public class ChatbotConfig {
             @org.springframework.beans.factory.annotation.Qualifier("hrContentRetriever") ContentRetriever hrRetriever,
             @org.springframework.beans.factory.annotation.Qualifier("jobContentRetriever") ContentRetriever jobRetriever,
             @org.springframework.beans.factory.annotation.Qualifier("historicalJobContentRetriever") ContentRetriever historicalRetriever,
+            OpenJobListing openJobListing,
+            CvAgentTools cvAgentTools,
             RagRetrievalProperties properties) {
         return new ContextAwareContentRetriever(
                 hrRetriever,
                 jobRetriever,
                 historicalRetriever,
+                openJobListing::describe,
+                cvAgentTools::describeCurrentUser,
                 properties.getRouter().getScoreMargin(),
                 properties.getRouter().getMergedMaxResults());
     }
@@ -173,13 +178,12 @@ public class ChatbotConfig {
     public CvAiService cvAiService(ChatLanguageModel chatLanguageModel,
             ChatMemoryProvider chatMemoryProvider,
             CvAgentTools cvAgentTools,
-            JobRecommendationTools jobRecommendationTools,
             ContentRetriever contentRetriever) {
         return AiServices.builder(CvAiService.class)
                 .chatLanguageModel(chatLanguageModel)
                 .chatMemoryProvider(chatMemoryProvider)
-                .tools(cvAgentTools, jobRecommendationTools)
-                .contentRetriever(contentRetriever)
+                .tools(cvAgentTools)
+                .retrievalAugmentor(RagContext.augmentor(contentRetriever))
                 .build();
     }
 
