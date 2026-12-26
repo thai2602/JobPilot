@@ -280,7 +280,7 @@ export default function ChatbotPage() {
             onKeyDown={handleKeyDown}
             placeholder={t("placeholder")}
             disabled={isLoading}
-            className="flex-1 resize-none bg-transparent text-sm text-slate-700 placeholder:text-slate-500 outline-none disabled:opacity-50 max-h-40 leading-relaxed"
+            className="flex-1 resize-none bg-transparent text-sm text-slate-700 placeholder:text-slate-500 placeholder:truncate outline-none disabled:opacity-50 max-h-40 leading-relaxed"
             style={{ height: "24px" }}
           />
           <button

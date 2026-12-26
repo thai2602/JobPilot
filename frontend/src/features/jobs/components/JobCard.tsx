@@ -18,11 +18,11 @@ function CompanyLogo({ job }: { job: Job }) {
    const src = typeof job.image === "string" ? getLogoUrl(job.image) : "";
    const initial = job.company.trim().charAt(0).toUpperCase() || "?";
    return (
-      <div className="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center shrink-0 overflow-hidden">
+      <div className="w-11 h-11 rounded-xl sm:w-14 sm:h-14 sm:rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center shrink-0 overflow-hidden">
          {src ? (
             <img
                src={src}
-               className="w-full h-full object-contain p-2"
+               className="w-full h-full object-contain p-1.5 sm:p-2"
                alt=""
                onError={(e) => { e.currentTarget.style.display = "none"; }}
             />
@@ -41,7 +41,7 @@ type Props = {
    onToggleSaved: () => void;
 };
 
-const metaChip = "inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-50 text-slate-700 border border-slate-200/70 text-[12px] font-semibold";
+const metaChip = "inline-flex items-center gap-1.5 px-2 py-0.5 sm:px-3 sm:py-1 rounded-lg sm:rounded-xl bg-slate-50 text-slate-700 border border-slate-200/70 text-[12px] font-semibold";
 
 export default function JobCard({ job, saved, saving, onOpen, onToggleSaved }: Props) {
    // Các nút nằm trong thẻ có thể bấm được, nên không để click lan lên mở trang chi tiết
@@ -55,7 +55,7 @@ export default function JobCard({ job, saved, saving, onOpen, onToggleSaved }: P
    return (
       <article
          onClick={onOpen}
-         className={`group relative border rounded-[24px] p-5 sm:p-6 transition-all duration-300 cursor-pointer flex flex-col sm:flex-row gap-5 items-start sm:items-center ${expired
+         className={`group relative border rounded-[20px] p-4 sm:rounded-[24px] sm:p-6 transition-all duration-300 cursor-pointer flex flex-row flex-wrap sm:flex-nowrap gap-3 sm:gap-5 items-start sm:items-center ${expired
             ? "bg-slate-50/60 border-slate-200 hover:border-slate-300"
             : "bg-white border-slate-100 shadow-sm hover:border-emerald-500/20 hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-500/5"
             }`}
@@ -65,7 +65,7 @@ export default function JobCard({ job, saved, saving, onOpen, onToggleSaved }: P
             <CompanyLogo job={job} />
          </div>
 
-         <div className="w-full flex-1 min-w-0 space-y-2">
+         <div className="flex-1 min-w-0 space-y-1.5 sm:space-y-2">
             <div className="flex items-center gap-2 flex-wrap">
                <span className="text-[13px] font-semibold text-slate-600">{job.company}</span>
                {job.hot && !expired && (
@@ -79,23 +79,23 @@ export default function JobCard({ job, saved, saving, onOpen, onToggleSaved }: P
                   </span>
                )}
             </div>
-            <h3 className={`text-lg font-black leading-snug transition-colors sm:truncate ${expired ? "text-slate-600" : "text-slate-900 group-hover:text-emerald-800"}`}>
+            <h3 className={`text-base sm:text-lg font-black leading-snug transition-colors sm:truncate ${expired ? "text-slate-600" : "text-slate-900 group-hover:text-emerald-800"}`}>
                {job.title}
             </h3>
 
-            <div className="flex flex-wrap gap-2 pt-1">
+            <div className="flex flex-wrap gap-1.5 sm:gap-2 pt-0.5 sm:pt-1">
                <span className={metaChip}><MapPin className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" /> {job.place}</span>
                <span className={metaChip}><Wallet className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" /> {job.salary}</span>
                <span className={metaChip}><Clock3 className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" /> {job.type}</span>
                {job.tags.slice(0, 2).map((tag) => (
-                  <span key={tag} className="inline-flex items-center px-3 py-1 rounded-xl bg-white text-slate-600 border border-slate-200 text-[12px] font-medium">
+                  <span key={tag} className="inline-flex items-center px-2 py-0.5 sm:px-3 sm:py-1 rounded-lg sm:rounded-xl bg-white text-slate-600 border border-slate-200 text-[12px] font-medium">
                      {tag}
                   </span>
                ))}
             </div>
          </div>
 
-         <div className="w-full sm:w-auto shrink-0 flex sm:flex-col gap-2.5 items-center sm:items-end justify-between border-t border-slate-100 sm:border-t-0 pt-4 sm:pt-0">
+         <div className="w-full sm:w-auto shrink-0 flex sm:flex-col gap-2.5 items-center sm:items-end justify-between border-t border-slate-100 sm:border-t-0 pt-3 sm:pt-0">
             <span className={`text-[12px] font-semibold ${expired ? "text-slate-600" : "text-slate-500"}`}>{job.posted}</span>
             <div className="flex items-center gap-2">
                <button
@@ -104,7 +104,7 @@ export default function JobCard({ job, saved, saving, onOpen, onToggleSaved }: P
                   disabled={saving}
                   aria-pressed={saved}
                   aria-label={saved ? t("unsaveLabel", { title: job.title }) : t("saveLabel", { title: job.title })}
-                  className={`p-3 rounded-xl border transition-all active:scale-95 cursor-pointer disabled:cursor-wait disabled:opacity-60 ${saved
+                  className={`p-2.5 sm:p-3 rounded-xl border transition-all active:scale-95 cursor-pointer disabled:cursor-wait disabled:opacity-60 ${saved
                      ? "bg-rose-50 border-rose-100 text-rose-500 shadow-sm"
                      : "bg-white border-slate-200 text-slate-500 hover:text-slate-700 hover:border-slate-300"
                      }`}
@@ -116,8 +116,8 @@ export default function JobCard({ job, saved, saving, onOpen, onToggleSaved }: P
                   type="button"
                   onClick={stop(onOpen)}
                   className={expired
-                     ? "px-5 py-3 bg-white text-slate-700 font-extrabold text-[13.5px] rounded-xl border border-slate-300 hover:bg-slate-100 transition-colors cursor-pointer"
-                     : "px-5 py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-[13.5px] rounded-xl transition-all shadow-md active:scale-95 cursor-pointer"}
+                     ? "px-4 py-2.5 sm:px-5 sm:py-3 bg-white text-slate-700 font-extrabold text-[13.5px] rounded-xl border border-slate-300 hover:bg-slate-100 transition-colors cursor-pointer"
+                     : "px-4 py-2.5 sm:px-5 sm:py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-[13.5px] rounded-xl transition-all shadow-md active:scale-95 cursor-pointer"}
                >
                   {t("details")}
                </button>

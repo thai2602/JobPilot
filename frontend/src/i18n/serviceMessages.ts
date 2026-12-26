@@ -2,6 +2,8 @@
  * Ngôn ngữ và thông báo cho tầng gọi API, nơi nằm ngoài React nên không dùng được next-intl.
  * Lỗi do máy chủ trả về đã đúng ngôn ngữ nhờ header Accept-Language; ở đây chỉ còn lỗi phát sinh phía trình duyệt.
  */
+import { DEFAULT_LOCALE } from "./config";
+
 const MESSAGES = {
    unreachable: {
       vi: "Không thể kết nối backend tại {url}. Hãy kiểm tra kết nối và thử lại.",
@@ -24,8 +26,8 @@ const MESSAGES = {
    },
 } as const;
 
-/** Ngôn ngữ đang hiển thị, lấy từ <html lang>; khi chạy phía server thì là tiếng Việt. */
+/** Ngôn ngữ đang hiển thị, lấy từ <html lang>; không đọc được thì dùng ngôn ngữ mặc định. */
 export const getUiLocale = (): "vi" | "en" =>
-   typeof document !== "undefined" && document.documentElement.lang === "en" ? "en" : "vi";
+   typeof document !== "undefined" && document.documentElement.lang === "vi" ? "vi" : DEFAULT_LOCALE;
 
 export const serviceMessage = (key: keyof typeof MESSAGES): string => MESSAGES[key][getUiLocale()];

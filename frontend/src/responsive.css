@@ -23,8 +23,8 @@
 
   /* Reduce the outer main padding on mobile */
   main {
-    padding-top: 1.25rem !important;
-    padding-bottom: 2rem !important;
+    padding-top: 1rem !important;
+    padding-bottom: 1.5rem !important;
   }
 
   /* ------------------------------------------------------------------ */
@@ -223,11 +223,11 @@
 }
 
 /* ============================================================
-   FLOATING WIDGETS — Chatbot & Saved Tray
+   FLOATING WIDGETS — Chatbot
    ============================================================ */
 
 /* Desktop / Default styles */
-.saved-tray-toggle {
+.chatbot-toggle {
   position: fixed !important;
   z-index: 1000 !important;
   right: 24px !important;
@@ -236,55 +236,21 @@
   height: 60px !important;
 }
 
-.saved-tray-panel {
-  position: fixed !important;
-  right: 24px !important;
-  bottom: 94px !important;
-  width: min(420px, calc(100vw - 32px)) !important;
-  max-height: 72vh !important;
-  z-index: 1101 !important;
-}
-
-/* Hai nút nổi xếp dọc ở góc phải để chiếm ít bề ngang nội dung nhất. */
-.chatbot-toggle {
-  position: fixed !important;
-  z-index: 1000 !important;
-  right: 24px !important;
-  bottom: 96px !important;
-  width: 60px !important;
-  height: 60px !important;
-}
-
 .chatbot-panel {
   position: fixed !important;
   right: 24px !important;
-  bottom: 94px !important;
+  bottom: 24px !important;
   width: min(390px, calc(100vw - 32px)) !important;
-  /* Navbar dính trên cùng kết thúc ở ~88px; panel đáy ở 94px → chừa ~12px dưới navbar */
-  height: min(600px, calc(100vh - 200px)) !important;
+  /* Navbar dính trên cùng kết thúc ở ~88px; panel đáy ở 24px → chừa ~18px dưới navbar */
+  height: min(600px, calc(100vh - 130px)) !important;
   z-index: 1100 !important;
 }
 
 /* Mobile responsive overrides (< 640px) */
 @media (max-width: 639px) {
-  .saved-tray-toggle {
-    right: 16px !important;
-    bottom: 16px !important;
-    width: 48px !important;
-    height: 48px !important;
-  }
-
-  .saved-tray-panel {
-    right: 16px !important;
-    bottom: 82px !important;
-    width: calc(100vw - 32px) !important;
-    max-height: 80vh !important;
-    border-radius: 20px !important;
-  }
-
   .chatbot-toggle {
     right: 16px !important;
-    bottom: 76px !important; /* 16px + 48px + 12px khoảng cách */
+    bottom: 16px !important;
     width: 48px !important;
     height: 48px !important;
   }
@@ -296,10 +262,10 @@
 
   .chatbot-panel {
     right: 16px !important;
-    bottom: 82px !important;
+    bottom: 16px !important;
     width: calc(100vw - 32px) !important;
-    height: calc(100vh - 182px) !important; /* đáy 82px + navbar ~88px + 12px */
-    max-height: 520px !important;
+    height: calc(100dvh - 100px) !important; /* đáy 16px + navbar ~72px + 12px */
+    max-height: 560px !important;
     border-radius: 20px !important;
   }
 }

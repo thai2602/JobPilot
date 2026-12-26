@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import LanguageToggle from "../components/LanguageToggle";
+import NotificationBell from "../features/notifications/NotificationBell";
 import {
    clearAuthUser,
    hasStoredAuthUser,
@@ -46,7 +47,6 @@ export default function Header() {
    const pathname = usePathname();
    const editorWorkspace = isCvEditorRoute(pathname);
    const router = useRouter();
-   const profileMenuRef = useRef<HTMLDivElement | null>(null);
 
    useEffect(() => {
       if (isAuthRoute(pathname)) resetIntentionalLogout();
@@ -119,7 +119,8 @@ export default function Header() {
       }
 
       const handleClickOutside = (event: MouseEvent) => {
-         if (!profileMenuRef.current?.contains(event.target as Node)) {
+         // Desktop và mobile mỗi bên có một khối tài khoản riêng, bấm trong khối nào cũng không tính là bấm ra ngoài
+         if (!(event.target as Element).closest("[data-account-menu]")) {
             setProfileMenuOpen(false);
          }
       };
@@ -197,15 +198,15 @@ export default function Header() {
 
    return (
       <header className="sticky top-3 z-50 w-full px-3">
-         <div className="max-w-[1200px] mx-auto px-4 md:px-6 h-[76px] flex items-center justify-between gap-4">
-            <div className="flex h-[76px] w-full items-center justify-between gap-4 rounded-[24px] border border-white/35 bg-white/70 px-4 shadow-[0_18px_45px_-24px_rgba(15,23,42,0.45)] backdrop-blur-xl md:px-6">
+         <div className="max-w-[1200px] mx-auto px-4 md:px-6 h-[60px] lg:h-[76px] flex items-center justify-between gap-4">
+            <div className="flex h-[60px] lg:h-[76px] w-full items-center justify-between gap-4 rounded-[20px] lg:rounded-[24px] border border-white/35 bg-white/70 px-4 shadow-[0_18px_45px_-24px_rgba(15,23,42,0.45)] backdrop-blur-xl md:px-6">
                {/* Logo */}
                <div className="flex items-center flex-shrink-0">
                   <Link href="/" className="flex items-center gap-2.5">
                      <img
                         src={logoSrc}
                         alt="JobPilot Logo"
-                        className="h-10 w-10 object-contain"
+                        className="h-9 w-9 object-contain lg:h-10 lg:w-10"
                      />
                      <div>
                         <p className="text-slate-900 font-extrabold tracking-tight leading-none">JobPilot</p>
@@ -215,14 +216,14 @@ export default function Header() {
 
                {/* Desktop Nav */}
                <nav className="hidden lg:flex items-center flex-1 justify-center">
-                  <ul className="flex items-center gap-3">
+                  <ul className="flex items-center gap-0 xl:gap-3">
                      {navLinks.map((link) => {
                         const isActive = isNavLinkActive(pathname, link.href);
                         return (
                            <li key={link.href}>
                               <Link
                                  href={link.href}
-                                 className={`px-3.5 py-2 text-sm font-semibold leading-5 transition-colors rounded-full whitespace-nowrap ${isActive
+                                 className={`px-2.5 xl:px-3.5 py-2 text-sm font-semibold leading-5 transition-colors rounded-full whitespace-nowrap ${isActive
                                     ? "bg-[#0f4c51] text-white shadow-sm"
                                     : "text-[#0f4c51] hover:bg-[#0f4c51]/10"
                                     }`}
@@ -235,11 +236,16 @@ export default function Header() {
                   </ul>
                </nav>
 
+               {/* Thông báo: một nút dùng chung cho cả mobile và desktop */}
+               <div className="ml-auto flex shrink-0 items-center lg:-mr-2 lg:ml-0">
+                  <NotificationBell onOpen={() => { setMobileOpen(false); setProfileMenuOpen(false); }} />
+               </div>
+
                {/* Desktop Right Section */}
                <div className="hidden lg:flex items-center gap-2 flex-shrink-0">
                   <LanguageToggle />
                   {currentUser ? (
-                     <div className="relative" ref={profileMenuRef}>
+                     <div className="relative" data-account-menu>
                         <button
                            onClick={() => setProfileMenuOpen((prev) => !prev)}
                            type="button"
@@ -331,7 +337,7 @@ export default function Header() {
 
                {/* Mobile Toggle */}
                <button
-                  className="lg:hidden grid h-10 w-10 place-items-center rounded-full border border-white/50 bg-white/55 text-slate-800 backdrop-blur-md"
+                  className="lg:hidden -ml-2 grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/50 bg-white/55 text-slate-800 backdrop-blur-md"
                   onClick={() => setMobileOpen(!mobileOpen)}
                   type="button"
                   aria-label={mobileOpen ? t("closeMenu") : t("openMenu")}
@@ -346,7 +352,7 @@ export default function Header() {
          {/* Mobile Menu */}
          {mobileOpen && (
             <div className="mx-auto mt-3 max-w-[1200px] px-3 lg:hidden">
-               <div id="mobile-navigation" className="rounded-[22px] border border-white/40 bg-white/75 px-4 pb-4 pt-3 shadow-[0_18px_45px_-24px_rgba(15,23,42,0.45)] backdrop-blur-xl">
+               <div id="mobile-navigation" className="max-h-[calc(100dvh-88px)] overflow-y-auto overscroll-contain rounded-[22px] border border-white/40 bg-white/75 px-4 pb-4 pt-3 shadow-[0_18px_45px_-24px_rgba(15,23,42,0.45)] backdrop-blur-xl">
                   <nav className="flex flex-col gap-1 pt-2">
                      {navLinks.map((link) => {
                         const isActive = isNavLinkActive(pathname, link.href);
@@ -368,7 +374,7 @@ export default function Header() {
                   <div className="flex flex-col gap-2 mt-4 pt-4 border-t border-white/50">
                      <LanguageToggle className="self-center" />
                      {currentUser ? (
-                        <>
+                        <div className="flex flex-col gap-2" data-account-menu>
                            <button
                               onClick={() => setProfileMenuOpen((prev) => !prev)}
                               type="button"
@@ -441,7 +447,7 @@ export default function Header() {
                                  </button>
                               </div>
                            )}
-                        </>
+                        </div>
                      ) : (
                         <>
                            <Link

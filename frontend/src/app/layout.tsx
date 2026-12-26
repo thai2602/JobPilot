@@ -2,10 +2,9 @@ import "../index.css";
 import "../responsive.css";
 import Header from "../layouts/Header";
 import Footer from "../layouts/Footer";
-import GlobalSavedTray from "../components/GlobalSavedTray";
 import FloatingChatbot from "../components/FloatingChatbot";
 import RouteAwareMain from "../components/RouteAwareMain";
-import { Metadata } from "next";
+import { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import Script from "next/script";
@@ -14,6 +13,9 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
   return { title: t("title"), description: t("description") };
 }
+
+// Thu nhỏ 10% trên điện thoại để mỗi màn hình hiện được nhiều nội dung hơn (desktop bỏ qua thẻ này)
+export const viewport: Viewport = { width: "device-width", initialScale: 0.9 };
 
 export default async function RootLayout({
   children,
@@ -32,7 +34,6 @@ export default async function RootLayout({
           <RouteAwareMain>
             {children}
           </RouteAwareMain>
-          <GlobalSavedTray />
           <FloatingChatbot />
           <Footer />
         </div>

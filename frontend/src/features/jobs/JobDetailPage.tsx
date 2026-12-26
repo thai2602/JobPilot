@@ -181,15 +181,15 @@ export default function JobDetailPage() {
          </nav>
 
          {/* Header Card */}
-         <div className="rounded-[24px] border border-slate-200/80 bg-white p-6 md:p-8 shadow-sm space-y-6">
-            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-               <div className="flex items-start gap-4 flex-1">
-                  <div className="w-16 h-16 rounded-2xl border border-slate-100 flex items-center justify-center bg-slate-50 p-2 shrink-0">
-                     <Building2 className="w-8 h-8 text-emerald-700" />
+         <div className="rounded-[24px] border border-slate-200/80 bg-white p-4 md:p-8 shadow-sm space-y-4 md:space-y-6">
+            <div className={`flex ${job.expired ? "flex-col" : "flex-row"} md:flex-row items-start md:items-center justify-between gap-3 md:gap-6`}>
+               <div className="flex items-start gap-3 md:gap-4 flex-1 min-w-0">
+                  <div className="w-11 h-11 rounded-xl md:w-16 md:h-16 md:rounded-2xl border border-slate-100 flex items-center justify-center bg-slate-50 p-2 shrink-0">
+                     <Building2 className="w-6 h-6 md:w-8 md:h-8 text-emerald-700" />
                   </div>
                   <div className="space-y-1.5 flex-1">
                      <div className="flex items-center gap-2 flex-wrap">
-                        <h1 className="text-xl md:text-2xl font-black text-slate-900 leading-tight">
+                        <h1 className="text-lg md:text-2xl font-black text-slate-900 leading-tight">
                            {text.title(job.title)}
                         </h1>
                         {job.hot && (
@@ -198,7 +198,7 @@ export default function JobDetailPage() {
                            </span>
                         )}
                      </div>
-                     <p className="text-sm font-bold text-slate-600 flex items-center gap-2">
+                     <p className="text-[13px] md:text-sm font-bold text-slate-600 flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span>{job.company}</span>
                         {job.companyUrl && (
                            <Link href={job.companyUrl} className="text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1 text-xs">
@@ -210,10 +210,10 @@ export default function JobDetailPage() {
                </div>
 
                {/* Actions */}
-               <div className="flex items-center gap-3 w-full md:w-auto">
+               <div className={`flex items-center gap-3 ${job.expired ? "w-full" : "shrink-0"} md:w-auto`}>
                   <button
                      onClick={handleToggleSave}
-                     className={`p-3 rounded-xl border transition-all cursor-pointer ${
+                     className={`p-2.5 md:p-3 rounded-xl border transition-all cursor-pointer ${
                         isSaved ? "bg-rose-50 border-rose-200 text-rose-600" : "border-slate-200 text-slate-500 hover:bg-slate-50"
                      }`}
                      title={isSaved ? t("detail.unsave") : t("detail.save")}
@@ -259,9 +259,9 @@ export default function JobDetailPage() {
          </div>
 
          {/* Content Tabs */}
-         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-8">
             <div className="lg:col-span-2 space-y-6">
-               <div className="rounded-[24px] border border-slate-200/80 bg-white p-6 md:p-8 shadow-sm space-y-6">
+               <div className="rounded-[24px] border border-slate-200/80 bg-white p-4 md:p-8 shadow-sm space-y-4 md:space-y-6">
                   {/* Tab Navigation */}
                   <div className="flex border-b border-slate-100 gap-6">
                      {[
@@ -307,7 +307,7 @@ export default function JobDetailPage() {
             {/* Sidebar */}
             <div className="space-y-6">
                {/* Company Info Box */}
-               <div className="rounded-[24px] border border-slate-200/80 bg-white p-6 shadow-sm space-y-4">
+               <div className="rounded-[24px] border border-slate-200/80 bg-white p-4 md:p-6 shadow-sm space-y-3 md:space-y-4">
                   <h3 className="text-base font-extrabold text-slate-900 border-b border-slate-100 pb-3">{t("detail.about")}</h3>
                   <p className={`text-xs leading-relaxed font-medium ${job.companyDescription ? "text-slate-600" : "text-slate-500 italic"}`}>
                      {job.companyDescription || t("detail.noAbout")}
@@ -316,7 +316,7 @@ export default function JobDetailPage() {
 
                {/* Related Jobs */}
                {relatedJobs.length > 0 && (
-                  <div className="rounded-[24px] border border-slate-200/80 bg-white p-6 shadow-sm space-y-4">
+                  <div className="rounded-[24px] border border-slate-200/80 bg-white p-4 md:p-6 shadow-sm space-y-3 md:space-y-4">
                      <h3 className="text-base font-extrabold text-slate-900 border-b border-slate-100 pb-3">{t("detail.related")}</h3>
                      <div className="space-y-3">
                         {relatedJobs.map((rj) => (
@@ -338,7 +338,7 @@ export default function JobDetailPage() {
 
          {/* Toast Notification */}
          {toast && (
-            <div className="fixed bottom-6 right-6 z-50 animate-bounce">
+            <div className="fixed bottom-24 left-4 right-4 z-[2000] flex justify-end animate-bounce sm:left-auto sm:right-6">
                <div className={`px-5 py-3 rounded-2xl shadow-xl text-xs font-bold text-white ${toast.kind === "success" ? "bg-emerald-700" : "bg-rose-600"}`}>
                   {toast.message}
                </div>

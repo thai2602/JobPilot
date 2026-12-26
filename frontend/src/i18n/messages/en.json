@@ -450,18 +450,40 @@
     "remoteType": "Remote",
     "hybridType": "Hybrid"
   },
-  "tray": {
-    "open": "Profile and saved items",
-    "title": "Saved jobs",
-    "subtitle": "Posts you kept for later",
-    "count": "Saved jobs ({count})",
-    "empty": "No saved jobs yet.",
-    "untitled": "Saved job",
-    "noCompany": "No company",
-    "noTime": "Time unknown",
-    "remove": "Remove saved item",
-    "invalidId": "Invalid saved job ID.",
-    "removeFailed": "Could not remove the saved job."
+  "notifications": {
+    "title": "Notifications",
+    "open": "Open notifications",
+    "openUnread": "Open notifications ({count} unread)",
+    "close": "Close",
+    "tabs": {
+      "all": "All",
+      "unread": "Unread"
+    },
+    "markAll": "Mark all as read",
+    "settings": "Notification settings",
+    "back": "Back",
+    "markRead": "Mark as read",
+    "dismiss": "Remove notification",
+    "loading": "Loading notifications",
+    "error": "Could not load notifications.",
+    "retry": "Try again",
+    "empty": "No notifications yet.",
+    "emptyUnread": "You're all caught up.",
+    "guest": "Sign in to get reminders about your saved jobs.",
+    "signIn": "Sign in",
+    "unknownCompany": "Unknown company",
+    "kind": {
+      "new": "New job",
+      "closing": "Saved job closing soon",
+      "closed": "Saved job has closed"
+    },
+    "prefs": {
+      "new": "New jobs",
+      "newHint": "The latest posts added to JobPilot",
+      "saved": "Saved job reminders",
+      "savedHint": "When a saved job is closing soon or has closed"
+    },
+    "restore": "Restore removed notifications"
   },
   "companies": {
     "sort": {

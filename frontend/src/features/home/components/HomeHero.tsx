@@ -15,11 +15,11 @@ function HeroActions() {
    const t = useTranslations("home.hero");
 
    return (
-      <div className="flex flex-wrap gap-3">
-         <Link href="/tim-viec" className="rounded-full bg-emerald-700 px-7 py-3.5 text-[15px] font-bold text-white hover:bg-emerald-800">
+      <div className="flex flex-wrap gap-2 sm:gap-3">
+         <Link href="/tim-viec" className="rounded-full bg-emerald-700 px-5 py-3 text-[14px] sm:px-7 sm:py-3.5 sm:text-[15px] font-bold text-white hover:bg-emerald-800">
             {t("findJobs")}
          </Link>
-         <Link href="/cv-mau" className="rounded-full border border-slate-300 bg-white px-7 py-3.5 text-[15px] font-bold text-slate-900 hover:bg-slate-50">
+         <Link href="/cv-mau" className="rounded-full border border-slate-300 bg-white px-5 py-3 text-[14px] sm:px-7 sm:py-3.5 sm:text-[15px] font-bold text-slate-900 hover:bg-slate-50">
             {t("createCv")}
          </Link>
       </div>
@@ -61,14 +61,14 @@ export default function HomeHero({ insights }: { insights: SalaryInsights | null
          <div className="grid items-center gap-8 xl:grid-cols-[minmax(0,1fr)_400px]">
             <div className="max-w-2xl">
                <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700 sm:text-sm">JobPilot</p>
-               <h1 className="mt-3 text-3xl font-black leading-[1.1] tracking-tight text-slate-900 sm:text-5xl xl:text-[3.5rem]">
+               <h1 className="mt-2 text-[27px] font-black leading-[1.15] sm:mt-3 tracking-tight text-slate-900 sm:text-5xl xl:text-[3.5rem]">
                   <span className="block">{t("titleLine1")}</span>
                   <span className="block text-emerald-700">{t("titleLine2")}</span>
                </h1>
-               <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-lg">
+               <p className="mt-3 max-w-xl text-sm sm:mt-4 leading-relaxed text-slate-600 sm:text-lg">
                   {t("lead")}
                </p>
-               <div className="mt-6 sm:hidden">
+               <div className="mt-4 sm:hidden">
                   <HeroActions />
                </div>
             </div>
@@ -117,7 +117,7 @@ export function HomeSearch({ insights }: { insights: SalaryInsights | null }) {
       <HeroBackdrop className="min-h-[300px] justify-center gap-6">
          <div className="max-w-3xl">
             <p className="text-sm font-bold uppercase tracking-[0.2em] text-emerald-700">{t("eyebrow")}</p>
-            <h2 className="mt-2 text-3xl font-black leading-tight tracking-tight text-slate-900 sm:text-5xl">
+            <h2 className="mt-2 text-2xl font-black leading-tight tracking-tight text-slate-900 sm:text-5xl">
                {t("title")}
             </h2>
             <p className="mt-3 text-base text-slate-600 sm:text-lg">
@@ -191,7 +191,7 @@ function HeroBackdrop({ className, children, overlay }: { className: string; chi
                className="absolute inset-0 bg-[radial-gradient(#05966933_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_left,black,transparent_65%)]"
                aria-hidden="true"
             />
-            <div className={`relative flex flex-col px-5 py-10 sm:px-10 sm:py-12 ${className}`}>
+            <div className={`relative flex flex-col px-4 py-6 sm:px-10 sm:py-12 ${className}`}>
                {children}
             </div>
          </div>

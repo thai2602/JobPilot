@@ -7,7 +7,7 @@ import type { Job } from "./jobMapping";
 const SAVED_JOBS_STORAGE_KEY = "jobpilot_saved_jobs";
 const DATA_UPDATED_EVENT = "jobpilot-data-updated";
 
-/** Bản ghi lưu trong localStorage; GlobalSavedTray và các trang khác cũng đọc chung khoá này. */
+/** Bản ghi lưu trong localStorage; các trang khác cũng đọc chung khoá này. */
 type StoredJob = Partial<Omit<Job, "id">> & { title: string; company: string; id?: number | string; jobId?: number; serverId?: number; [key: string]: unknown };
 
 export type Toast = { kind: "success" | "error"; message: string };
