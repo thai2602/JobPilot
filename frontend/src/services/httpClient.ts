@@ -88,6 +88,10 @@ export async function apiRequest<T = void>(path: string, options: ApiRequestOpti
   if (json !== undefined && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
+  // ngrok miễn phí chèn trang cảnh báo vào yêu cầu GET từ trình duyệt nếu thiếu header này
+  if (new URL(API_URL).hostname.includes(".ngrok")) {
+    headers.set("ngrok-skip-browser-warning", "1");
+  }
 
   let response: Response;
   try {
