@@ -9,6 +9,7 @@ import ReactMarkdown from "react-markdown";
 import { repairJobLinks } from "../utils/chatMarkdown";
 import remarkGfm from "remark-gfm";
 import { chatApi, streamChat } from "../services/chatbotApi";
+import { useChatHistory } from "../features/chatbot/useChatHistory";
 import { readAuthUser, subscribeAuthUserChange, type AuthUser } from "../utils/auth";
 
 interface Message {
@@ -57,6 +58,8 @@ export default function FloatingChatbot() {
       }
     });
   }, []);
+
+  useChatHistory(setMessages, isOpen && authUser ? authUser.email : null);
 
   // Quyết định trang nào hiển thị bong bóng
   const allowedPaths = [

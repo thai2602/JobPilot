@@ -1,5 +1,7 @@
 package com.jobportal.modules.chatbot.controller;
 
+import com.jobportal.modules.chatbot.rag.RagContext;
+import java.util.ArrayList;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.context.MessageSource;
 import com.jobportal.modules.chatbot.config.ChatbotRateLimitProperties;
@@ -169,7 +171,7 @@ public class ChatbotController {
 
     /**
      * GET /api/chatbot/history  (cần JWT)
-     * Trả về lịch sử hội thoại chính của user đang đăng nhập (tối đa 20 messages theo MessageWindowChatMemory).
+     * Trả về lịch sử hội thoại chính của user đang đăng nhập (tối đa 40 messages theo MessageWindowChatMemory).
      */
     @GetMapping("/history")
     public ResponseEntity<List<HistoryMessage>> getHistory() {
@@ -178,17 +180,15 @@ public class ChatbotController {
         try {
             // Lấy memory của user — ChatMemoryProvider tạo mới nếu chưa tồn tại
             ChatMemory memory = chatMemoryProvider.get(memoryId);
-            List<HistoryMessage> history = memory.messages().stream()
-                    .map(msg -> {
-                        String role = (msg instanceof AiMessage)   ? "assistant"
-                                    : (msg instanceof UserMessage) ? "user"
-                                    : "system";
-                        String text = msg instanceof AiMessage
-                                ? ((AiMessage) msg).text()
-                                : msg.toString();
-                        return new HistoryMessage(role, text);
-                    })
-                    .collect(Collectors.toList());
+            // Chỉ trả những gì người dùng thật sự thấy: bỏ tài liệu RAG kèm theo, lời gọi và kết quả công cụ
+            List<HistoryMessage> history = new ArrayList<>();
+            for (var message : memory.messages()) {
+                if (message instanceof UserMessage user) {
+                    history.add(new HistoryMessage("user", RagContext.question(user)));
+                } else if (message instanceof AiMessage ai && ai.text() != null && !ai.text().isBlank()) {
+                    history.add(new HistoryMessage("assistant", ai.text()));
+                }
+            }
             return ResponseEntity.ok(history);
         } catch (Exception e) {
             log.error("History fetch error for memoryId={}: {}", memoryId, e.getMessage());

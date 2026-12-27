@@ -54,7 +54,7 @@ public final class RagContext {
     }
 
     /** Câu người dùng thật sự gõ, không kèm tài liệu. */
-    static String question(UserMessage message) {
+    public static String question(UserMessage message) {
         UserMessage original = strip(message);
         return original.contents().size() == 1 && original.contents().get(0) instanceof TextContent content
                 ? content.text() : "";

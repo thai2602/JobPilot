@@ -37,6 +37,20 @@ class JobRequestTest {
     }
 
     @Test
+    void understandsEnglishRequests() {
+        assertThat(JobRequest.detect("any openings for me?", List.of("I want to move into DevOps")))
+                .hasValue(List.of("devops"));
+        assertThat(JobRequest.detect("Are there any React jobs open right now?", List.of()))
+                .hasValue(List.of("react"));
+        assertThat(JobRequest.detect("any openings for devops?", List.of("tìm việc java ở Đà Nẵng")))
+                .hasValue(List.of("devops"));
+        for (String question : List.of("Is changing jobs often a red flag?",
+                "How do I answer interview questions about open positions?")) {
+            assertThat(JobRequest.detect(question, List.of())).as(question).isEmpty();
+        }
+    }
+
+    @Test
     void matchesTechnologiesAsWholeWords() {
         assertThat(JobRequest.mentioned(List.of("java"), "Thành thạo JavaScript/TypeScript")).isEmpty();
         assertThat(JobRequest.mentioned(List.of("java", "c#"), "Java, C# và .NET")).containsExactly("java", "c#");

@@ -65,7 +65,7 @@ public class ChatbotConfig {
                 new BoundedChatMemoryStore(maxConversations, idleTimeout, java.time.Clock.systemUTC());
         return memoryId -> MessageWindowChatMemory.builder()
                 .id(memoryId)
-                .maxMessages(20)
+                .maxMessages(40)
                 .chatMemoryStore(sharedStore)
                 .build();
     }

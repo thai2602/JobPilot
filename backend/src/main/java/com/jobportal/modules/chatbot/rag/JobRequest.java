@@ -24,10 +24,13 @@ public final class JobRequest {
     /** Đã nói thẳng là muốn xem việc. */
     private static final List<String> STRONG = List.of(
             "tin tuyển", "tìm việc", "gợi ý việc", "gợi ý công việc", "việc làm nào", "công việc phù hợp",
-            "việc phù hợp", "đang tuyển", "vị trí tuyển");
+            "việc phù hợp", "đang tuyển", "vị trí tuyển",
+            // Tiếng Anh: tránh "jobs" đứng một mình ("changing jobs often" không phải xin tin)
+            "any openings", "job openings", "any jobs", "jobs open",
+            "find me a job", "find me jobs", "openings for me", "who is hiring", "who's hiring", "latest jobs");
     /** Chỉ tính là xin việc khi câu không nói về CV hay phỏng vấn. */
-    private static final List<String> WEAK = List.of("tuyển dụng", "việc làm", "job");
-    private static final List<String> OTHER_TOPICS = List.of("cv", "resume", "hồ sơ", "phỏng vấn");
+    private static final List<String> WEAK = List.of("tuyển dụng", "việc làm", "job", "open positions", "vacancies");
+    private static final List<String> OTHER_TOPICS = List.of("cv", "resume", "hồ sơ", "phỏng vấn", "interview");
     private static final List<String> FOLLOW_UP = List.of(
             "gợi ý lại", "gợi ý thêm", "tìm lại", "lọc lại", "tin khác", "việc khác", "còn tin", "còn việc",
             "còn nữa", "còn không", "thêm đi", "xem thêm", "khác đi", "thì sao");
@@ -73,8 +76,9 @@ public final class JobRequest {
             return Optional.empty();
         }
         List<String> terms = find(TECHNOLOGIES, List.of(text));
-        if (terms.isEmpty()) terms = find(TECHNOLOGIES, recent);
+        // Vị trí nêu ngay trong câu này phải thắng công nghệ của câu cũ ("devops" sau khi hỏi Java)
         if (terms.isEmpty()) terms = find(ROLES, List.of(text));
+        if (terms.isEmpty()) terms = find(TECHNOLOGIES, recent);
         if (terms.isEmpty()) terms = find(ROLES, recent);
         return Optional.of(terms);
     }

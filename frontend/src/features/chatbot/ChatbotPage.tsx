@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Bot, Send, Trash2, User, Loader2, Sparkles, X } from "lucide-react";
 import { chatApi, streamChat } from "../../services/chatbotApi";
+import { useChatHistory } from "./useChatHistory";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -67,10 +68,13 @@ export default function ChatbotPage() {
   const cleanupRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    // "nearest": chỉ cuộn khung tin nhắn, không kéo cả trang xuống footer
+    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [messages]);
 
   useEffect(() => () => cleanupRef.current?.(), []);
+
+  useChatHistory(setMessages, currentUser ? String(currentUser.email) : null);
 
   const sendMessage = useCallback(
     async (text: string) => {
