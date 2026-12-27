@@ -29,7 +29,7 @@ export default function JobsPage() {
       // Chừa chỗ dưới cùng cho nút chat / yêu thích nổi ở góc phải
       <div className="space-y-8 pb-28">
          {toast && (
-            <div role={toast.kind === "error" ? "alert" : "status"} className={`fixed bottom-6 right-6 z-[2000] px-5 py-4 rounded-2xl shadow-xl flex items-center gap-3 animate-slide-up border transition-all ${toast.kind === "success"
+            <div role={toast.kind === "error" ? "alert" : "status"} className={`fixed bottom-24 right-4 sm:right-6 z-[2000] px-5 py-4 rounded-2xl shadow-xl flex items-center gap-3 animate-slide-up border transition-all ${toast.kind === "success"
                ? "bg-slate-900 border-slate-800 text-white"
                : "bg-rose-50 border-rose-100 text-rose-800"
                }`}>

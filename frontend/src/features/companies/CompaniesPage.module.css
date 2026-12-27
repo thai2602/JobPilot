@@ -985,24 +985,24 @@
 
   .heroGrid {
     gap: 0;
-    padding: 25px 20px;
+    padding: 20px 16px;
   }
 
   .heroTitle {
-    margin-top: 14px;
-    font-size: 32px;
+    margin-top: 10px;
+    font-size: 27px;
     letter-spacing: -0.045em;
   }
 
   .heroDescription {
-    margin-top: 15px;
+    margin-top: 10px;
     font-size: 13px;
     line-height: 1.65;
   }
 
   .heroSearch {
     grid-template-columns: auto minmax(0, 1fr) auto;
-    margin-top: 21px;
+    margin-top: 16px;
   }
 
   .searchSubmit {
@@ -1014,7 +1014,7 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
-    margin-top: 20px;
+    margin-top: 16px;
   }
 
   .heroStats div {
@@ -1054,11 +1054,11 @@
   }
 
   .directoryHeader h2 {
-    font-size: 26px;
+    font-size: 22px;
   }
 
   .companyVisual {
-    height: 166px;
+    height: 140px;
   }
 
   .companyBody {

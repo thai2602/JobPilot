@@ -450,18 +450,40 @@
     "remoteType": "Làm việc từ xa",
     "hybridType": "Làm việc linh hoạt"
   },
-  "tray": {
-    "open": "Thông tin cá nhân & Đã lưu",
-    "title": "Việc làm đã lưu",
-    "subtitle": "Các tin bạn lưu lại để tham khảo",
-    "count": "Công việc đã lưu ({count})",
-    "empty": "Chưa có công việc nào được lưu.",
-    "untitled": "Công việc đã lưu",
-    "noCompany": "Chưa có công ty",
-    "noTime": "Chưa xác định thời gian",
-    "remove": "Xóa mục đã lưu",
-    "invalidId": "ID công việc đã lưu không hợp lệ.",
-    "removeFailed": "Không thể xóa công việc đã lưu."
+  "notifications": {
+    "title": "Thông báo",
+    "open": "Mở thông báo",
+    "openUnread": "Mở thông báo ({count} chưa đọc)",
+    "close": "Đóng",
+    "tabs": {
+      "all": "Tất cả",
+      "unread": "Chưa đọc"
+    },
+    "markAll": "Đánh dấu đã đọc hết",
+    "settings": "Cài đặt thông báo",
+    "back": "Quay lại",
+    "markRead": "Đánh dấu đã đọc",
+    "dismiss": "Xóa thông báo",
+    "loading": "Đang tải thông báo",
+    "error": "Không tải được thông báo.",
+    "retry": "Thử lại",
+    "empty": "Chưa có thông báo nào.",
+    "emptyUnread": "Bạn đã đọc hết thông báo.",
+    "guest": "Đăng nhập để được nhắc về các việc làm đã lưu.",
+    "signIn": "Đăng nhập",
+    "unknownCompany": "Chưa rõ công ty",
+    "kind": {
+      "new": "Việc làm mới",
+      "closing": "Tin đã lưu sắp hết hạn",
+      "closed": "Tin đã lưu đã đóng"
+    },
+    "prefs": {
+      "new": "Việc làm mới",
+      "newHint": "Các tin mới nhất trên JobPilot",
+      "saved": "Nhắc việc làm đã lưu",
+      "savedHint": "Khi tin đã lưu sắp hết hạn hoặc đã đóng"
+    },
+    "restore": "Khôi phục thông báo đã xóa"
   },
   "companies": {
     "sort": {

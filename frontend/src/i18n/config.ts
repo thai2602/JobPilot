@@ -1,7 +1,7 @@
 export const LOCALES = ["vi", "en"] as const;
 export type Locale = (typeof LOCALES)[number];
 
-export const DEFAULT_LOCALE: Locale = "vi";
+export const DEFAULT_LOCALE: Locale = "en";
 /** Ngôn ngữ người dùng chọn được lưu trong cookie, địa chỉ trang giữ nguyên. */
 export const LOCALE_COOKIE = "NEXT_LOCALE";
 

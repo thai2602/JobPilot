@@ -291,7 +291,7 @@ export default function CompanyDetailPage() {
                         onClick={() => setShowFullOverview((open) => !open)}
                         aria-expanded={showFullOverview}
                         aria-controls="company-overview"
-                        className="text-sm font-bold text-emerald-700 hover:text-emerald-800"
+                        className="-my-1 py-2 text-sm font-bold text-emerald-700 hover:text-emerald-800"
                      >
                         {showFullOverview ? t("collapse") : t("expand")}
                      </button>

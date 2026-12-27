@@ -66,7 +66,7 @@ export default function JobFiltersPanel({ filters, onChange, onClear, hasActiveF
                onClick={() => setOpen((value) => !value)}
                aria-expanded={open}
                aria-controls="job-filter-groups"
-               className="flex items-center gap-2 text-[15px] font-black text-slate-900 cursor-pointer lg:cursor-default"
+               className="flex flex-1 items-center gap-2 -my-2 py-2 text-[15px] font-black text-slate-900 cursor-pointer lg:cursor-default"
             >
                <SlidersHorizontal className="w-4.5 h-4.5 text-slate-500" aria-hidden="true" />
                {t("title")}
