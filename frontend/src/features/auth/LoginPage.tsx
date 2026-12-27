@@ -18,7 +18,7 @@ import AuthShell, {
    authToggleClass,
 } from "./AuthShell";
 import { useGooglePromptReason } from "./useGooglePromptReason";
-import { GOOGLE_CLIENT_ID } from "../../config/env";
+import { GOOGLE_CLIENT_ID, GOOGLE_LOGIN_PAUSED } from "../../config/env";
 
 interface GoogleCredentialResponse {
    credential?: string;
@@ -162,6 +162,11 @@ export default function LoginPage() {
 
    const handleGoogleLogin = async () => {
       setErrorMessage("");
+
+      if (GOOGLE_LOGIN_PAUSED) {
+         setErrorMessage(tGoogle("paused"));
+         return;
+      }
 
       if (!GOOGLE_CLIENT_ID) {
          setErrorMessage(tGoogle("missingClientId"));

@@ -130,6 +130,7 @@
       "googleFailed": "Google sign-up failed."
     },
     "google": {
+      "paused": "Google sign-in is temporarily unavailable. Please use your email and password.",
       "missingClientId": "NEXT_PUBLIC_GOOGLE_CLIENT_ID isn't set for the frontend.",
       "sdkNotReady": "The Google SDK isn't ready yet. Please reload the page.",
       "noResponse": "Google hasn't responded. Check the popup/FedCM settings, the Google Client ID and the Authorized JavaScript origins.",

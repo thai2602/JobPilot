@@ -19,7 +19,7 @@ import AuthShell, {
 import { useGooglePromptReason } from "./useGooglePromptReason";
 import { loginWithGoogle, registerUser } from "../../services/authApi";
 import { readAuthUser, saveAccountProfile, setAuthSession } from "../../utils/auth";
-import { GOOGLE_CLIENT_ID } from "../../config/env";
+import { GOOGLE_CLIENT_ID, GOOGLE_LOGIN_PAUSED } from "../../config/env";
 
 interface GoogleCredentialResponse {
    credential?: string;
@@ -207,6 +207,11 @@ export default function RegisterPage() {
    const handleGoogleRegister = async () => {
       setErrorMessage("");
       setSuccessMessage("");
+
+      if (GOOGLE_LOGIN_PAUSED) {
+         setErrorMessage(tGoogle("paused"));
+         return;
+      }
 
       if (!acceptedTerms) {
          setErrorMessage(tPage("termsRequiredGoogle"));

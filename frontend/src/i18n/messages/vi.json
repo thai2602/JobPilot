@@ -130,6 +130,7 @@
       "googleFailed": "Đăng ký bằng Google thất bại."
     },
     "google": {
+      "paused": "Đăng nhập bằng Google đang tạm ngưng. Vui lòng dùng email và mật khẩu.",
       "missingClientId": "Thiếu cấu hình NEXT_PUBLIC_GOOGLE_CLIENT_ID ở frontend.",
       "sdkNotReady": "Google SDK chưa sẵn sàng. Vui lòng tải lại trang.",
       "noResponse": "Google chưa phản hồi. Hãy kiểm tra popup/FedCM, cấu hình Google Client ID và Authorized JavaScript origins.",
